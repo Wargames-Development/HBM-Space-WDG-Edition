@@ -96,10 +96,10 @@ public abstract class EntityMissileTier2 extends EntityMissileBaseNT {
 			super(world, x, y, z, a, b, ownerParty);
 		}
 		@Override public void onMissileImpact(MovingObjectPosition mop) {
-			this.explodeBunkerBuster(30F, 32, 45F);
+			this.explodeBunkerBuster(60F, 32, 90F);
 			ExplosionCreator.composeEffectStandard(worldObj, posX, posY, posZ);
 		}
-		@Override protected double maxBunkerBusterHealth() { return 1000D; }
+		@Override protected double maxBunkerBusterHealth() { return 500D; }
 		@Override public ItemStack getDebrisRareDrop() { return new ItemStack(ModItems.warhead_buster_medium); }
 		@Override public ItemStack getMissileItemForInfo() { return new ItemStack(ModItems.missile_buster_strong); }
 	}

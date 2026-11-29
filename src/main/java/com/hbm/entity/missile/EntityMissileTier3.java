@@ -112,7 +112,7 @@ public abstract class EntityMissileTier3 extends EntityMissileBaseNT {
 	}
 
 	public static class EntityMissileDrill extends EntityMissileTier3 {
-		private static final int TERRAIN_STRENGTH = 65;
+		private static final int TERRAIN_STRENGTH = 130;
 		public EntityMissileDrill(World world) {
 			super(world);
 		}
@@ -132,7 +132,7 @@ public abstract class EntityMissileTier3 extends EntityMissileBaseNT {
 					}
 				});
 			} else {
-				worldObj.spawnEntityInWorld(EntityNukeExplosionMK5.statFacNoRad(worldObj, 45, posX, posY, posZ, ownerParty));
+				worldObj.spawnEntityInWorld(EntityNukeExplosionMK5.statFacNoRad(worldObj, 90, posX, posY, posZ, ownerParty));
 			}
 			ExplosionLarge.spawnParticles(worldObj, this.posX, this.posY, this.posZ, 8);
 			ExplosionLarge.spawnShrapnels(worldObj, this.posX, this.posY, this.posZ, 8,ownerParty);
@@ -143,7 +143,7 @@ public abstract class EntityMissileTier3 extends EntityMissileBaseNT {
 				ExplosionLarge.jolt(worldObj, posX, posY, posZ, 10, 50, 1);
 			}
 		}
-		@Override protected double maxBunkerBusterHealth() { return 2000D; }
+		@Override protected double maxBunkerBusterHealth() { return 1000D; }
 		@Override public ItemStack getDebrisRareDrop() { return new ItemStack(ModItems.warhead_buster_large); }
 		@Override public ItemStack getMissileItemForInfo() { return new ItemStack(ModItems.missile_drill); }
 	}

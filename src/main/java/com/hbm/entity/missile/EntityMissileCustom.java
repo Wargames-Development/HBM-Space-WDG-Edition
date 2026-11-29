@@ -188,7 +188,8 @@ public class EntityMissileCustom extends EntityMissileBaseNT implements IChunkLo
 		case CLUSTER:
 			break;
 		case BUSTER:
-			ExplosionLarge.buster(worldObj, posX, posY, posZ, Vec3.createVectorHelper(motionX, motionY, motionZ), strength, strength * 4);
+			ExplosionLarge.buster(worldObj, posX, posY, posZ, Vec3.createVectorHelper(motionX, motionY, motionZ),
+					strength, strength);
 			break;
 		case NUCLEAR:
 		case TX:

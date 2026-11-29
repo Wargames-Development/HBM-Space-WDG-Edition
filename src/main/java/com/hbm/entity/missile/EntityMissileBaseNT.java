@@ -29,11 +29,13 @@ import net.minecraft.entity.EntityTrackerEntry;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.ChunkCoordIntPair;
+import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.ForgeChunkManager;
@@ -55,10 +57,18 @@ public abstract class EntityMissileBaseNT extends EntityThrowableInterp implemen
 	protected UUID ownerParty;
 	private static final double BUNKER_MAX_DEPTH = 100D;
 	private static final double BUNKER_HEALTH_EPSILON = 1.0E-9D;
-	// Keep the version-one disk scale so in-flight missiles preserve their remaining fraction.
-	private static final double BUNKER_SAVED_HEALTH_SCALE = 35D / 20D;
+	// The drill pool was halved, so keep saved values at the old scale to preserve the remaining fraction.
+	private static final double BUNKER_SAVED_HEALTH_SCALE = 35D / 10D;
 	private double firstBunkerImpactY = Double.NaN;
 	private double remainingBunkerHealth;
+	private boolean mopDrilling;
+	private boolean mopCavityEnabled;
+	private int mopSearchDepth;
+	private int mopCavityHeight = 3;
+	private int lastMopDrillTick = Integer.MIN_VALUE;
+	private int mopAirTopY = Integer.MIN_VALUE;
+	private int mopAirX, mopAirZ;
+	private final List<ChunkPosition> mopTunnelLayer = new ArrayList<>();
 
 	public EntityMissileBaseNT(World world) {
 		super(world);
@@ -191,6 +201,10 @@ public abstract class EntityMissileBaseNT extends EntityThrowableInterp implemen
 
 	@Override
 	public void onBlockCollide(MovingObjectPosition hit, Vec3 start, Vec3 clippedEnd) {
+		if (mopDrilling && hit.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+			drillMopStep(start);
+			return;
+		}
 		double capacity = maxBunkerBusterHealth();
 		if (capacity == 0D) {
 			super.onBlockCollide(hit, start, clippedEnd);
@@ -255,6 +269,10 @@ public abstract class EntityMissileBaseNT extends EntityThrowableInterp implemen
 
 	@Override
 	public void airburstCheck(Vec3 start, Vec3 clippedEnd) {
+		if (mopDrilling) {
+			drillMopStep(start);
+			return;
+		}
 		if (isDead || Double.isNaN(firstBunkerImpactY)) return;
 		double depthY = firstBunkerImpactY - BUNKER_MAX_DEPTH;
 		double verticalStep = motionY * motionMult();
@@ -270,6 +288,187 @@ public abstract class EntityMissileBaseNT extends EntityThrowableInterp implemen
 	private void detonateBunkerBuster(MovingObjectPosition impact) {
 		setPosition(impact.hitVec.xCoord, impact.hitVec.yCoord, impact.hitVec.zCoord);
 		onImpact(impact);
+	}
+
+	/** Called only by MCHR's server-side GBU-57 handoff, including when cavity search is disabled. */
+	public void configureMopFuse(boolean enabled, int depth, int height) {
+		if (!(this instanceof EntityMissileTier3.EntityMissileDrill)
+				|| depth < 0 || depth >= 200 || height < 1 || height > 200) {
+			throw new IllegalArgumentException("Invalid MOP fuse");
+		}
+		mopDrilling = true;
+		mopCavityEnabled = enabled;
+		mopSearchDepth = depth;
+		mopCavityHeight = height;
+	}
+
+	private void drillMopStep(Vec3 start) {
+		if (worldObj.isRemote || isDead || lastMopDrillTick == ticksExisted) return;
+		lastMopDrillTick = ticksExisted;
+		MopPath path = new MopPath(start, motionX * motionMult(), motionY * motionMult(), motionZ * motionMult());
+		if (!Double.isFinite(path.dx) || !Double.isFinite(path.dy) || !Double.isFinite(path.dz)) {
+			setDead();
+			return;
+		}
+		for (int steps = 0; steps < 512 && path.entry < 1D; steps++) {
+			double exit = Math.min(1D, path.exit());
+			if (exit > path.entry + 1.0E-12D) {
+				if (!mopTunnelLayer.isEmpty() && mopTunnelLayer.get(0).chunkPosY != path.y) widenMopLayer();
+				if (!worldObj.blockExists(path.x, path.y, path.z)) {
+					detonateMop(path.position(path.entry));
+					return;
+				}
+				Block block = worldObj.getBlock(path.x, path.y, path.z);
+				boolean air = block.isAir(worldObj, path.x, path.y, path.z);
+				boolean naturalAir = air && !mopTunnelLayer.contains(new ChunkPosition(path.x, path.y, path.z));
+				boolean terrain = !air && !block.getMaterial().isLiquid();
+				if (naturalAir) {
+					if (mopAirTopY == Integer.MIN_VALUE || mopAirX != path.x || mopAirZ != path.z) {
+						mopAirTopY = path.y;
+						mopAirX = path.x;
+						mopAirZ = path.z;
+					}
+				} else {
+					mopAirTopY = Integer.MIN_VALUE;
+				}
+				if (terrain && Double.isNaN(firstBunkerImpactY)) {
+					firstBunkerImpactY = path.position(path.entry).yCoord;
+					remainingBunkerHealth = maxBunkerBusterHealth();
+				}
+				double safety = Double.POSITIVE_INFINITY;
+				if (!Double.isNaN(firstBunkerImpactY) && path.dy < 0D) {
+					double detonationDepth = mopCavityEnabled ? 200D : mopSearchDepth;
+					safety = (firstBunkerImpactY - detonationDepth - start.yCoord) / path.dy;
+					if (safety <= path.entry) {
+						detonateMop(path.position(path.entry));
+						return;
+					}
+					double armed = (firstBunkerImpactY - mopSearchDepth - start.yCoord) / path.dy;
+					double candidate = Math.max(path.entry, armed);
+					// Inspect untouched air ahead. Waiting until three blocks have been crossed misses short rooms.
+					if (mopCavityEnabled && naturalAir && candidate < exit && candidate < safety
+							&& hasMopCavity(path.x, path.y, path.z)) {
+						detonateMop(path.position(candidate + Math.min(0.01D, (exit - candidate) * 0.5D)));
+						return;
+					}
+				}
+				if (terrain) {
+					if (block == Blocks.portal) {
+						setInPortal();
+						return;
+					}
+					double cost = getBunkerBusterCost(block, path.x, path.y, path.z);
+					if (!canMopRemove(path.x, path.y, path.z)
+							|| !(cost > 0D && cost <= remainingBunkerHealth + BUNKER_HEALTH_EPSILON)
+							|| !worldObj.setBlockToAir(path.x, path.y, path.z)) {
+						detonateMop(path.position(path.entry));
+						return;
+					}
+					remainingBunkerHealth -= cost;
+					mopTunnelLayer.add(new ChunkPosition(path.x, path.y, path.z));
+					if (remainingBunkerHealth <= BUNKER_HEALTH_EPSILON || mopTunnelLayer.size() >= 512) {
+						detonateMop(path.position(path.entry));
+						return;
+					}
+				}
+				if (safety <= exit) {
+					detonateMop(path.position(safety));
+					return;
+				}
+			}
+			if (exit >= 1D - 1.0E-12D) return;
+			path.advance();
+		}
+		// A malformed speed must never skip unchecked terrain.
+		if (path.entry < 1D) detonateMop(path.position(path.entry));
+	}
+
+	private boolean hasMopCavity(int x, int y, int z) {
+		// Count air already traversed in this column, capped at the untouched cavity entrance.
+		int top = Math.min(mopAirTopY, y + mopCavityHeight - 1);
+		for (int offset = 0; offset < mopCavityHeight; offset++) {
+			int checkY = top - offset;
+			if (!worldObj.blockExists(x, checkY, z)
+					|| !worldObj.getBlock(x, checkY, z).isAir(worldObj, x, checkY, z)) return false;
+		}
+		return true;
+	}
+
+	private boolean canMopRemove(int x, int y, int z) {
+		if (!worldObj.blockExists(x, y, z)) return false;
+		Block block = worldObj.getBlock(x, y, z);
+		return block != Blocks.portal && block.getBlockHardness(worldObj, x, y, z) >= 0F
+			&& Integrations.canTargetChunkWGC(getOwner(), worldObj, new ChunkCoordIntPair(x >> 4, z >> 4))
+			&& Integrations.canExplodeBlockWGC(getOwner(), worldObj, x, z)
+			&& !Integrations.isBunkerBusterProtected(worldObj, x, y, z)
+			&& Double.isFinite(getBunkerBusterCost(block, x, y, z));
+	}
+
+	private void widenMopLayer() {
+		// Finish the central path through this Y layer first. Side clearance must not erase future drill costs.
+		for (ChunkPosition center : mopTunnelLayer) {
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					int x = center.chunkPosX + dx;
+					int y = center.chunkPosY;
+					int z = center.chunkPosZ + dz;
+					if (canMopRemove(x, y, z)) worldObj.setBlockToAir(x, y, z);
+				}
+			}
+		}
+		mopTunnelLayer.clear();
+	}
+
+	private void detonateMop(Vec3 impact) {
+		widenMopLayer();
+		detonateBunkerBuster(new MovingObjectPosition(MathHelper.floor_double(impact.xCoord),
+			MathHelper.floor_double(impact.yCoord), MathHelper.floor_double(impact.zCoord), 1, impact));
+	}
+
+	/** Visits every crossed voxel, including air, in movement order using grid-boundary intersections. */
+	private static final class MopPath {
+		final Vec3 start;
+		final double dx, dy, dz;
+		final int stepX, stepY, stepZ;
+		final double deltaX, deltaY, deltaZ;
+		int x, y, z;
+		double entry, nextX, nextY, nextZ;
+
+		MopPath(Vec3 start, double dx, double dy, double dz) {
+			this.start = start;
+			this.dx = dx;
+			this.dy = dy;
+			this.dz = dz;
+			x = MathHelper.floor_double(start.xCoord);
+			y = MathHelper.floor_double(start.yCoord);
+			z = MathHelper.floor_double(start.zCoord);
+			stepX = dx >= 0 ? 1 : -1;
+			stepY = dy >= 0 ? 1 : -1;
+			stepZ = dz >= 0 ? 1 : -1;
+			deltaX = dx == 0D ? Double.POSITIVE_INFINITY : 1D / Math.abs(dx);
+			deltaY = dy == 0D ? Double.POSITIVE_INFINITY : 1D / Math.abs(dy);
+			deltaZ = dz == 0D ? Double.POSITIVE_INFINITY : 1D / Math.abs(dz);
+			nextX = crossing(start.xCoord, x, stepX, deltaX);
+			nextY = crossing(start.yCoord, y, stepY, deltaY);
+			nextZ = crossing(start.zCoord, z, stepZ, deltaZ);
+		}
+
+		private static double crossing(double origin, int block, int step, double delta) {
+			return Double.isInfinite(delta) ? delta : (step > 0 ? block + 1D - origin : origin - block) * delta;
+		}
+
+		Vec3 position(double fraction) {
+			return start.addVector(dx * fraction, dy * fraction, dz * fraction);
+		}
+
+		double exit() { return Math.min(nextX, Math.min(nextY, nextZ)); }
+
+		void advance() {
+			entry = exit();
+			if (nextX == entry) { x += stepX; nextX += deltaX; }
+			if (nextY == entry) { y += stepY; nextY += deltaY; }
+			if (nextZ == entry) { z += stepZ; nextZ += deltaZ; }
+		}
 	}
 
 	private double getBunkerBusterCost(Block block, int x, int y, int z) {
@@ -346,6 +545,26 @@ public abstract class EntityMissileBaseNT extends EntityThrowableInterp implemen
 		startX = nbt.getInteger("sX");
 		startZ = nbt.getInteger("sZ");
 		velocity = nbt.getDouble("veloc");
+		if (nbt.hasKey("mopFuse", 10) && this instanceof EntityMissileTier3.EntityMissileDrill) {
+			NBTTagCompound fuse = nbt.getCompoundTag("mopFuse");
+			int depth = fuse.getInteger("depth");
+			int height = fuse.getInteger("height");
+			if (fuse.getInteger("version") == 1 && depth >= 0 && depth < 200 && height >= 1 && height <= 200) {
+				configureMopFuse(fuse.getBoolean("enabled"), depth, height);
+				if (fuse.hasKey("airTopY")) {
+					mopAirTopY = fuse.getInteger("airTopY");
+					mopAirX = fuse.getInteger("airX");
+					mopAirZ = fuse.getInteger("airZ");
+				}
+				NBTTagList layer = fuse.getTagList("tunnelLayer", 10);
+				for (int i = 0; i < Math.min(512, layer.tagCount()); i++) {
+					NBTTagCompound position = layer.getCompoundTagAt(i);
+					int x = position.getInteger("x"), y = position.getInteger("y"), z = position.getInteger("z");
+					if (Math.abs((double)x - posX) <= 512 && Math.abs((double)y - posY) <= 1
+							&& Math.abs((double)z - posZ) <= 512) mopTunnelLayer.add(new ChunkPosition(x, y, z));
+				}
+			}
+		}
 		if (nbt.hasKey("bunkerDrill", 10) && maxBunkerBusterHealth() > 0D) {
 			NBTTagCompound drill = nbt.getCompoundTag("bunkerDrill");
 			double firstImpact = drill.getDouble("firstImpactY");
@@ -377,6 +596,26 @@ public abstract class EntityMissileBaseNT extends EntityThrowableInterp implemen
 		nbt.setInteger("sX", startX);
 		nbt.setInteger("sZ", startZ);
 		nbt.setDouble("veloc", velocity);
+		if (mopDrilling) {
+			NBTTagCompound fuse = new NBTTagCompound();
+			fuse.setInteger("version", 1);
+			fuse.setBoolean("enabled", mopCavityEnabled);
+			fuse.setInteger("depth", mopSearchDepth);
+			fuse.setInteger("height", mopCavityHeight);
+			fuse.setInteger("airTopY", mopAirTopY);
+			fuse.setInteger("airX", mopAirX);
+			fuse.setInteger("airZ", mopAirZ);
+			NBTTagList layer = new NBTTagList();
+			for (ChunkPosition position : mopTunnelLayer) {
+				NBTTagCompound entry = new NBTTagCompound();
+				entry.setInteger("x", position.chunkPosX);
+				entry.setInteger("y", position.chunkPosY);
+				entry.setInteger("z", position.chunkPosZ);
+				layer.appendTag(entry);
+			}
+			fuse.setTag("tunnelLayer", layer);
+			nbt.setTag("mopFuse", fuse);
+		}
 		if (!Double.isNaN(firstBunkerImpactY)) {
 			NBTTagCompound drill = new NBTTagCompound();
 			drill.setInteger("version", 1);
