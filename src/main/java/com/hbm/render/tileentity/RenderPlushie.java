@@ -124,14 +124,14 @@ public class RenderPlushie extends TileEntitySpecialRenderer implements IItemRen
 			GL11.glShadeModel(GL11.GL_FLAT);
 			GL11.glEnable(GL11.GL_CULL_FACE);
 			GL11.glPopMatrix();
-			ItemStack stack = new ItemStack(ModItems.cigarette);
+			IIcon icon = new ItemStack(ModItems.cigarette).getIconIndex();
+			if(icon == null) break;
 			double scale = 0.25;
 			GL11.glTranslated(-0.06, 1.13, -0.42);
 			GL11.glScaled(scale, scale, scale);
 			GL11.glRotated(90, 0, -1, 0);
 			GL11.glRotated(60, 0, 0, -1);
 			Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationItemsTexture);
-			IIcon icon = stack.getIconIndex();
 			ItemRenderer.renderItemIn2D(Tessellator.instance, icon.getMaxU(), icon.getMinV(), icon.getMinU(), icon.getMaxV(), icon.getIconWidth(), icon.getIconHeight(), 0.0625F);
 			break;
 		case HUNDUN:

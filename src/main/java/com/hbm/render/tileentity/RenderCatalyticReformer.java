@@ -70,15 +70,16 @@ public class RenderCatalyticReformer extends TileEntitySpecialRenderer implement
 			HorsePronter.enableWings();
 			HorsePronter.pront();
 			
-			ItemStack stack = new ItemStack(ModItems.cigarette);
-			double scale = 0.25;
-			GL11.glTranslated(0.02, 1.13, -0.42);
-			GL11.glScaled(scale, scale, scale);
-			GL11.glRotated(90, 0, -1, 0);
-			GL11.glRotated(60, 0, 0, -1);
-			bindTexture(TextureMap.locationItemsTexture);
-			IIcon icon = stack.getIconIndex();
-			ItemRenderer.renderItemIn2D(Tessellator.instance, icon.getMaxU(), icon.getMinV(), icon.getMinU(), icon.getMaxV(), icon.getIconWidth(), icon.getIconHeight(), 0.0625F);
+			IIcon icon = new ItemStack(ModItems.cigarette).getIconIndex();
+			if(icon != null) {
+				double scale = 0.25;
+				GL11.glTranslated(0.02, 1.13, -0.42);
+				GL11.glScaled(scale, scale, scale);
+				GL11.glRotated(90, 0, -1, 0);
+				GL11.glRotated(60, 0, 0, -1);
+				bindTexture(TextureMap.locationItemsTexture);
+				ItemRenderer.renderItemIn2D(Tessellator.instance, icon.getMaxU(), icon.getMinV(), icon.getMinU(), icon.getMaxV(), icon.getIconWidth(), icon.getIconHeight(), 0.0625F);
+			}
 		}
 
 		GL11.glEnable(GL11.GL_CULL_FACE);

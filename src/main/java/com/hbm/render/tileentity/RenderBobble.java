@@ -519,8 +519,10 @@ public class RenderBobble extends TileEntitySpecialRenderer {
 	}
 
 	private void renderItem(ItemStack stack) {
-		bindTexture(TextureMap.locationItemsTexture);
 		IIcon icon = stack.getIconIndex();
+		// BanItems keeps the item object but omits registration and atlas stitching.
+		if(icon == null) return;
+		bindTexture(TextureMap.locationItemsTexture);
 		float f14 = icon.getMinU();
 		float f15 = icon.getMaxU();
 		float f4 = icon.getMinV();
