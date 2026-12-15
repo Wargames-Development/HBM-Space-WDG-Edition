@@ -35,10 +35,12 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.DrawBlockHighlightEvent;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraft.client.renderer.Tessellator;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -214,6 +216,13 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 		if(!(player instanceof EntityPlayer))
 			return;
 
+		int snapshotStart = world.capturedBlockSnapshots.size();
+		if(world.captureBlockSnapshots && snapshotStart > 0) {
+			// ItemBlock already wrote the temporary block at the clicked position.
+			BlockSnapshot initial = world.capturedBlockSnapshots.get(snapshotStart - 1);
+			if(initial.x == x && initial.y == y && initial.z == z) snapshotStart--;
+		}
+
 		ForgeDirection placedSide = ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z));
 
 		safeRem = true;
@@ -258,6 +267,7 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 		}
 
 		if(!checkRequirement(world, ox - dir.offsetX * o, oy, oz - dir.offsetZ * o, dir, o)) {
+			keepOriginalSnapshots(world, snapshotStart);
 
 			if(!pl.capabilities.isCreativeMode) {
 				ItemStack stack = pl.inventory.mainInventory[pl.inventory.currentItem];
@@ -286,6 +296,8 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 			fillSpace(world, ox - dir.offsetX * o, oy, oz - dir.offsetZ * o, dir, o);
 		}
 
+		keepOriginalSnapshots(world, snapshotStart);
+
 		// Check if the placing player is inside the placed multiblock
 		if(isPlayerInside(world, pl)) internalPlayers.add(pl);
 
@@ -293,6 +305,17 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 		world.scheduleBlockUpdate(x, y, z, this, 2);
 
 		super.onBlockPlacedBy(world, x, y, z, player, itemStack);
+	}
+
+	// Forge 1.7.10 rolls back in capture order. Replaying intermediate states
+	// (temporary placement, overlapping fills, makeExtra) would recreate dummies.
+	private static void keepOriginalSnapshots(World world, int start) {
+		if(!world.captureBlockSnapshots || world.capturedBlockSnapshots.size() <= start + 1) return;
+
+		List<BlockSnapshot> snapshots = world.capturedBlockSnapshots;
+		Set<ThreeInts> seen = new HashSet<>();
+		snapshots.subList(start, snapshots.size()).removeIf(snapshot ->
+				!seen.add(new ThreeInts(snapshot.x, snapshot.y, snapshot.z)));
 	}
 
 	private boolean isPlayerInside(World world, EntityPlayer player) {
@@ -376,7 +399,7 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 
 	@Override
 	public void breakBlock(World world, int x, int y, int z, Block b, int i) {
-		if(i >= 12) { } else if(!safeRem) {
+		if(i < 12 && !safeRem && !world.restoringBlockSnapshots) {
 
 			if(i >= extra) i -= extra;
 
