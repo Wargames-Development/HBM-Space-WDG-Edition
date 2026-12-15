@@ -7,6 +7,11 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import net.minecraft.block.Block;
 import net.minecraft.item.*;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.server.MinecraftServer;
@@ -52,6 +57,17 @@ public class BanItemsLifecycleChecks {
         Files.write(Paths.get("loot-audit.json"), new GsonBuilder().setPrettyPrinting().create().toJson(pools).getBytes("UTF-8"));
     }
     private void runChecks() throws Exception {
+        // Exercise Forge's live plankWood list after the HBM recipe filter runs.
+        for(int width : new int[] {2, 3}) {
+            InventoryCrafting grid = new InventoryCrafting(new Container() {
+                @Override public boolean canInteractWith(EntityPlayer player) { return false; }
+            }, width, width);
+            for(int slot : new int[] {0, 1, width, width + 1})
+                grid.setInventorySlotContents(slot, new ItemStack(Blocks.planks, 1, 0));
+            ItemStack result = CraftingManager.getInstance().findMatchingRecipe(grid, MinecraftServer.getServer().worldServerForDimension(0));
+            check(result != null && result.getItem() == Item.getItemFromBlock(Blocks.crafting_table),
+                    "four oak planks craft a table in a " + width + "x" + width + " grid");
+        }
         JsonObject profile;
         try(Reader reader = new InputStreamReader(BanItems.class.getResourceAsStream("/assets/hbm/banitems-default.json"), "UTF-8")) {
             profile = new JsonParser().parse(reader).getAsJsonObject();

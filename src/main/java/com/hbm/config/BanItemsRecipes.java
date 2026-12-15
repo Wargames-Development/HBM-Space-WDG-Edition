@@ -24,7 +24,8 @@ public final class BanItemsRecipes {
         if(value instanceof ComparableStack) return ((ComparableStack)value).item == null || BanItems.disabled(((ComparableStack)value).toStack());
         if(value instanceof AStack) {
             List<ItemStack> matches = ((AStack)value).extractForNEI();
-            return !matches.isEmpty() && matches.stream().allMatch(BanItems::disabled);
+            for(ItemStack match : matches) if(!BanItems.disabled(match)) return false;
+            return !matches.isEmpty();
         }
         if(value instanceof Map.Entry) return contains(((Map.Entry)value).getKey(), seen) || contains(((Map.Entry)value).getValue(), seen);
         if(value instanceof Map) return contains(((Map)value).entrySet(), seen);
@@ -100,8 +101,7 @@ public final class BanItemsRecipes {
     }
     public static void finish() {
         if(!BanItems.enabled) return;
-        for(String key : OreDictionary.getOreNames()) OreDictionary.getOres(key).removeIf(BanItems::disabled);
-        OreDictionary.rebakeMap();
+        // Forge exposes read-only ore lists. Filter recipes without mutating shared registrations.
         List<IRecipe> recipes = CraftingManager.getInstance().getRecipeList();
         recipes.removeIf(recipe -> {
             if(BanItems.disabled(recipe.getRecipeOutput())) return true;
@@ -121,8 +121,16 @@ public final class BanItemsRecipes {
     private static boolean badOreIngredients(List<?> ingredients) {
         for(Object ingredient : ingredients) {
             if(ingredient instanceof List) {
-                List<?> choices = (List<?>)ingredient;
-                if(choices.isEmpty() || choices.stream().allMatch(BanItemsRecipes::contains)) return true;
+                // Forge 1.7.10 delegates iterator() but not ArrayList.spliterator().
+                // A stream sees zero choices even for populated entries such as plankWood.
+                boolean allowed = false;
+                for(Object choice : (List<?>)ingredient) {
+                    if(!contains(choice)) {
+                        allowed = true;
+                        break;
+                    }
+                }
+                if(!allowed) return true;
             } else if(contains(ingredient)) return true;
         }
         return false;

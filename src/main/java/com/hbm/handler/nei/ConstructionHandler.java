@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.machine.fusion.MachineFusionTorus;
+import com.hbm.config.BanItems;
 import com.hbm.inventory.material.Mats;
 import com.hbm.items.ModItems;
 import com.hbm.util.ItemStackUtil;
@@ -56,8 +57,10 @@ public class ConstructionHandler extends NEIUniversalHandler {
 		/* COMPACT LAUNCHER */
 		ItemStack[] launcher = new ItemStack[] { new ItemStack(ModBlocks.struct_launcher, 8) };
 
-		bufferedRecipes.put(launcher, new ItemStack(ModBlocks.compact_launcher));
-		if(!com.hbm.config.BanItems.disabled(ModBlocks.struct_launcher_core)) bufferedTools.put(launcher, new ItemStack(ModBlocks.struct_launcher_core));
+		if(!BanItems.disabled(ModBlocks.struct_launcher_core)) {
+			bufferedRecipes.put(launcher, new ItemStack(ModBlocks.compact_launcher));
+			bufferedTools.put(launcher, new ItemStack(ModBlocks.struct_launcher_core));
+		}
 		
 		/* LAUNCH TABLE */
 		ItemStack[] table = new ItemStack[] {
@@ -65,8 +68,10 @@ public class ConstructionHandler extends NEIUniversalHandler {
 				new ItemStack(ModBlocks.struct_launcher, 64),
 				new ItemStack(ModBlocks.struct_scaffold, 11)};
 
-		bufferedRecipes.put(table, new ItemStack(ModBlocks.launch_table));
-		if(!com.hbm.config.BanItems.disabled(ModBlocks.struct_launcher_core_large)) bufferedTools.put(table, new ItemStack(ModBlocks.struct_launcher_core_large));
+		if(!BanItems.disabled(ModBlocks.struct_launcher_core_large)) {
+			bufferedRecipes.put(table, new ItemStack(ModBlocks.launch_table));
+			bufferedTools.put(table, new ItemStack(ModBlocks.struct_launcher_core_large));
+		}
 		
 		/* SOYUZ LAUNCHER */
 		ItemStack[] soysauce = new ItemStack[] {
