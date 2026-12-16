@@ -29,7 +29,6 @@ import net.minecraftforge.common.ForgeChunkManager.Type;
 public class EntityArtilleryShell extends EntityThrowableNT implements IChunkLoader, IRadarDetectable {
 
 	private Ticket loaderTicket;
-	private UUID ownerParty;
 
 	private int turnProgress;
 	private double syncPosX;

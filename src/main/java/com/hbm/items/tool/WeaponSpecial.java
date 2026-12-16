@@ -6,7 +6,9 @@ import java.util.Random;
 import com.google.common.collect.Multimap;
 import com.hbm.entity.projectile.EntityRubble;
 import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.EntityProcessorCross;
 import com.hbm.explosion.vanillant.standard.EntityProcessorCrossSmooth;
+import com.hbm.explosion.vanillant.standard.ExplosionEffectStandard;
 import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.items.ModItems;
 import com.hbm.main.MainRegistry;
@@ -86,6 +88,17 @@ public class WeaponSpecial extends ItemSword {
 			}
 
 			stack.damageItem(505, entityPlayer);
+		}
+		if(this == ModItems.lunge_mine) {
+			if(!world.isRemote) {
+				new ExplosionVNT(world, entity.posX, entity.posY, entity.posZ, 7.5F, entityPlayer.getUniqueID(), entityPlayer)
+					.setEntityProcessor(new EntityProcessorCross().setAllowSelfDamage())
+					.setPlayerProcessor(new PlayerProcessorStandard())
+					.setSFX(new ExplosionEffectStandard())
+					.explode();
+			}
+
+			stack.damageItem(1000, entityPlayer);
 		}
 
 		if(this == ModItems.shimmer_sledge) {
@@ -224,6 +237,9 @@ public class WeaponSpecial extends ItemSword {
 		}
 		if(this == ModItems.wrench_flipped) {
 			multimap.put(SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(), new AttributeModifier(field_111210_e, "Weapon modifier", -0.1, 1));
+		}
+		if(this == ModItems.lunge_mine) {
+			multimap.put(SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(), new AttributeModifier(field_111210_e, "Weapon modifier", 0.4, 1));
 		}
 		return multimap;
 	}

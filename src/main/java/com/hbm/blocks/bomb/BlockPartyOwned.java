@@ -41,6 +41,9 @@ public abstract class BlockPartyOwned extends Block{
 	}
 	public static void setOwner(World world, int x, int y, int z, UUID newOwner) {
 		TileEntity te = world.getTileEntity(x, y, z);
+		if(te instanceof TileEntityProxyBase) {
+			te = ((TileEntityProxyBase) te).getTE();
+		}
 
 		String id = world.isRemote ? "Client" : "Server";
 		if(te == null) {
@@ -51,9 +54,7 @@ public abstract class BlockPartyOwned extends Block{
 		}
 		if(te instanceof IPartyOwned){
 			((IPartyOwned) te).setOwner(newOwner);
-		}
-		else if (te instanceof TileEntityProxyBase){
-			te = ((TileEntityProxyBase) te).getTE();
+			te.markDirty();
 		}
 	}
 
