@@ -16,6 +16,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
 
 	public HashMap<ChunkCoordIntPair, List<FloatTriplet>> perChunk = new HashMap(); //for future: optimize blockmap further by using sub-chunks instead of chunks
 	public List<ChunkCoordIntPair> orderedChunks = new ArrayList();
+	private final UUID owner;
 	private Set<ChunkCoordIntPair> protectedChunks = new HashSet();
 	private CoordComparator comparator = new CoordComparator();
 	int posX;
@@ -35,13 +36,14 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
 
 	public ExplosionNukeRayBatched(World world, int x, int y, int z, int strength, int speed, int length, UUID party) {
 		this.world = world;
+		this.owner = party;
 		this.posX = x;
 		this.posY = y;
 		this.posZ = z;
 		this.strength = strength;
 		this.speed = speed;
 		this.length = length;
-		this.protectedChunks = Integrations.getExplosionProtectedChunksWGC(party,world,x,z,strength/2+16);
+		this.protectedChunks = Integrations.getExplosionProtectedChunksWGC(party,world,x,z,Math.max(length, strength / 2) + 16);
 
 		// Total number of points
 		this.gspNumMax = (int) (2.5 * Math.PI * Math.pow(this.strength, 2));
@@ -187,6 +189,11 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
 		if (this.perChunk.isEmpty()) return;
 
 		ChunkCoordIntPair coord = orderedChunks.get(0);
+		if(!Integrations.canExplodeChunkWGC(owner, world, coord.chunkXPos, coord.chunkZPos)) {
+			perChunk.remove(coord);
+			orderedChunks.remove(0);
+			return;
+		}
 		List<FloatTriplet> list = perChunk.get(coord);
 		HashSet<BlockPos> toRem = new HashSet();
 		HashSet<BlockPos> toRemTips = new HashSet();

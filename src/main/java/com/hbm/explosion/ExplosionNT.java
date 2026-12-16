@@ -1,5 +1,6 @@
 package com.hbm.explosion;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -266,6 +267,8 @@ public class ExplosionNT extends Explosion {
 
 			for (int i1 = 0; i1 < list.size(); ++i1) {
 				Entity entity = (Entity)list.get(i1);
+				if(ownerParty != null && entity instanceof EntityPlayer
+						&& !Integrations.canHarmPlayerWGC(ownerParty, entity.getUniqueID(), worldObj)) continue;
 				double d4 = entity.getDistance(this.explosionX, this.explosionY, this.explosionZ) / (double)this.explosionSize;
 
 				if (d4 <= 1.0D) {
@@ -410,7 +413,8 @@ public class ExplosionNT extends Explosion {
 						} else if(has(ExAttrib.LAVA_V)) {
 							this.worldObj.setBlock(i, j, k, ModBlocks.volcanic_lava_block);
 						} else if(has(ExAttrib.LAVA_R)) {
-							this.worldObj.setBlock(i, j, k, ModBlocks.rad_lava_block);
+							if(ownerParty == null && naturalSource != null) this.worldObj.setBlock(i, j, k, ModBlocks.rad_lava_block);
+							else RadiationSources.place(worldObj, i, j, k, ModBlocks.rad_lava_block, ownerParty);
 						}
 					}
 				}

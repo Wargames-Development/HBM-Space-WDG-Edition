@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.Random;
 
@@ -43,6 +44,7 @@ public class BlockSellafield extends BlockHazard {
 	
 	@Override
 	public void onEntityWalking(World world, int x, int y, int z, Entity entity) {
+		if(!RadiationSources.active(world, x, y, z)) return;
 		int meta = world.getBlockMetadata(x, y, z);
 		
 		if(entity instanceof EntityLivingBase)

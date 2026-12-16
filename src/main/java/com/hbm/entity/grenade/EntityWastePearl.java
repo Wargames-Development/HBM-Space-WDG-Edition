@@ -1,5 +1,6 @@
 package com.hbm.entity.grenade;
 
+import com.hbm.handler.radiation.RadiationSources;
 import api.hbm.wgc.Integrations;
 import com.hbm.blocks.ModBlocks;
 
@@ -42,13 +43,13 @@ public class EntityWastePearl extends EntityGrenadeBase {
 						for (int iz = z - 3; iz <= z + 3; iz++) {
 							if(Integrations.canContaminateBlockWGC(party,worldObj,ix,iz)) {
 								if (worldObj.rand.nextInt(3) == 0 && worldObj.getBlock(ix, iy, iz).isReplaceable(worldObj, ix, iy, iz) && ModBlocks.fallout.canPlaceBlockAt(worldObj, ix, iy, iz)) {
-									worldObj.setBlock(ix, iy, iz, ModBlocks.fallout);
+									RadiationSources.place(worldObj, ix, iy, iz, ModBlocks.fallout, party);
 								} else if (worldObj.getBlock(ix, iy, iz) == Blocks.air) {
 
 									if (rand.nextBoolean())
-										worldObj.setBlock(ix, iy, iz, ModBlocks.gas_radon);
+										RadiationSources.place(worldObj, ix, iy, iz, ModBlocks.gas_radon, party);
 									else
-										worldObj.setBlock(ix, iy, iz, ModBlocks.gas_radon_dense);
+										RadiationSources.place(worldObj, ix, iy, iz, ModBlocks.gas_radon_dense, party);
 								}
 							}
 						}

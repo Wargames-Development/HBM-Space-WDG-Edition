@@ -1,5 +1,6 @@
 package com.hbm.handler.neutron;
 
+import com.hbm.handler.radiation.RadiationSources;
 import api.hbm.block.IPileNeutronReceiver;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.neutron.NeutronNodeWorld.StreamWorld;
@@ -112,7 +113,8 @@ public class PileNeutronHandler {
 
 				if(entities != null)
 					for(EntityLivingBase e : entities)
-						ContaminationUtil.contaminate(e, ContaminationUtil.HazardType.RADIATION, ContaminationUtil.ContaminationType.CREATIVE, (float) (fluxQuantity / 4D));
+						if(RadiationSources.canExposeFrom(worldObj, originTE.xCoord, originTE.yCoord, originTE.zCoord, e))
+							ContaminationUtil.contaminate(e, ContaminationUtil.HazardType.RADIATION, ContaminationUtil.ContaminationType.CREATIVE, (float) (fluxQuantity / 4D));
 			}
 		}
 	}

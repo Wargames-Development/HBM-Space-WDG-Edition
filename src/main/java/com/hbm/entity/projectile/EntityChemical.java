@@ -1,5 +1,7 @@
 package com.hbm.entity.projectile;
 
+import api.hbm.wgc.Integrations;
+import com.hbm.handler.radiation.RadiationSources;
 import java.awt.Color;
 import java.util.List;
 
@@ -145,6 +147,7 @@ public class EntityChemical extends EntityThrowableNT {
 	}
 
 	protected void affect(Entity e, double intensity) {
+		if(e instanceof EntityPlayer && !Integrations.canHarmPlayerWGC(getOwnerParty(), e.getUniqueID(), worldObj)) return;
 
 		ChemicalStyle style = getStyle();
 		FluidType type = getType();
@@ -154,6 +157,7 @@ public class EntityChemical extends EntityThrowableNT {
 			intensity = 1D;
 
 		if(style == ChemicalStyle.AMAT) {
+			if(!RadiationSources.canExpose(getOwnerParty(), e)) return;
 			EntityDamageUtil.attackEntityFromIgnoreIFrame(e, ModDamageSource.radiation, 1F);
 			if(living != null) {
 				ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.CREATIVE, 50F * (float) intensity);
@@ -243,10 +247,10 @@ public class EntityChemical extends EntityThrowableNT {
 
 		if(type.hasTrait(FT_VentRadiation.class)) {
 			FT_VentRadiation trait = type.getTrait(FT_VentRadiation.class);
-			if(living != null) {
+			if(living != null && RadiationSources.canExpose(getOwnerParty(), living)) {
 				ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.CREATIVE, trait.getRadPerMB() * 5);
 			}
-			ChunkRadiationManager.proxy.incrementRad(worldObj, (int) Math.floor(e.posX), (int) Math.floor(e.posY), (int) Math.floor(e.posZ), trait.getRadPerMB() * 5);
+			ChunkRadiationManager.proxy.incrementRad(worldObj, (int) Math.floor(e.posX), (int) Math.floor(e.posY), (int) Math.floor(e.posZ), trait.getRadPerMB() * 5, getOwnerParty());
 		}
 
 		if(type.hasTrait(FT_Poison.class)) {
@@ -402,26 +406,19 @@ public class EntityChemical extends EntityThrowableNT {
 
 				if(type.hasTrait(FT_VentRadiation.class)) {
 					FT_VentRadiation trait = type.getTrait(FT_VentRadiation.class);
-					ChunkRadiationManager.proxy.incrementRad(worldObj, mop.blockX, mop.blockY, mop.blockZ, trait.getRadPerMB() * 5);
+					ChunkRadiationManager.proxy.incrementRad(worldObj, mop.blockX, mop.blockY, mop.blockZ, trait.getRadPerMB() * 5, getOwnerParty());
 				}
 
+				if(!Integrations.canContaminateBlockWGC(getOwnerParty(), worldObj, x, z)) {
+					setDead();
+					return;
+				}
 				ChemicalStyle style = getStyle();
 
 				if(style == ChemicalStyle.BURNING || style == ChemicalStyle.GASFLAME) {
 
 					for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-
-						Block fire = type == Fluids.BALEFIRE ? ModBlocks.balefire : Blocks.fire;
-
-						if(worldObj.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ).isAir(worldObj, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ)) {
-							worldObj.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, fire);
-						}
-					}
-				}
-
-				if(style == ChemicalStyle.BURNING || style == ChemicalStyle.GASFLAME) {
-
-					for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+						if(!Integrations.canContaminateBlockWGC(getOwnerParty(), worldObj, x + dir.offsetX, z + dir.offsetZ)) continue;
 
 						Block fire = type == Fluids.BALEFIRE ? ModBlocks.balefire : Blocks.fire;
 
@@ -434,6 +431,7 @@ public class EntityChemical extends EntityThrowableNT {
 				if(this.isExtinguishing()) {
 
 					for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+						if(!Integrations.canContaminateBlockWGC(getOwnerParty(), worldObj, x + dir.offsetX, z + dir.offsetZ)) continue;
 
 						if(worldObj.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ) == Blocks.fire) {
 							worldObj.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, Blocks.air);
@@ -452,7 +450,7 @@ public class EntityChemical extends EntityThrowableNT {
 						for(int i = -2; i <= 2; i++) {
 							for(int j = 0; j <= 1; j++) {
 								for(int k = -2; k <= 2; k++) {
-									if(worldObj.getBlock(x + i, y + j, z + k) == ModBlocks.fallout) {
+									if(Integrations.canContaminateBlockWGC(getOwnerParty(), worldObj, x + i, z + k) && worldObj.getBlock(x + i, y + j, z + k) == ModBlocks.fallout) {
 										worldObj.setBlock(x + i, y + j, z + k, Blocks.air);
 									}
 								}

@@ -1,5 +1,6 @@
 package com.hbm.blocks.fluid;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -44,6 +45,7 @@ public class RadBlock extends VolcanicBlock {
 
 	@Override
 	public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+		if(!RadiationSources.active(world, x, y, z)) return;
 		if(entity instanceof EntityLivingBase) ContaminationUtil.contaminate((EntityLivingBase) entity, HazardType.RADIATION, ContaminationType.CREATIVE, 5F);
 	}
 

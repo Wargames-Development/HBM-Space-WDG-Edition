@@ -1,5 +1,6 @@
 package com.hbm.blocks.fluid;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -15,15 +16,19 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
-public class VolcanicBlock extends BlockFluidClassic {
+public class VolcanicBlock extends RadioactiveFluid {
 
 	@SideOnly(Side.CLIENT)
 	public static IIcon stillIcon;
 	@SideOnly(Side.CLIENT)
 	public static IIcon flowingIcon;
+
+	@Override
+	boolean radioactive() {
+		return this instanceof RadBlock;
+	}
 
 	public VolcanicBlock(Fluid fluid, Material material) {
 		super(fluid, material);
@@ -68,6 +73,7 @@ public class VolcanicBlock extends BlockFluidClassic {
 	
 	@Override
 	public void updateTick(World world, int x, int y, int z, Random rand) {
+		if(radioactive() && !RadiationSources.active(world, x, y, z)) return;
 		
 		super.updateTick(world, x, y, z, rand);
 		

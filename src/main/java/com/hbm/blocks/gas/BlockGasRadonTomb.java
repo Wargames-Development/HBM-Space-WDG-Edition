@@ -1,5 +1,6 @@
 package com.hbm.blocks.gas;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -51,6 +52,7 @@ public class BlockGasRadonTomb extends BlockGasBase {
 
 	@Override
 	public void onEntityCollidedWithBlock(World world, int p_149670_2_, int p_149670_3_, int p_149670_4_, Entity entity) {
+		if(!RadiationSources.active(world, p_149670_2_, p_149670_3_, p_149670_4_)) return;
 		if(world.isRemote) return;
 		
 		if(entity instanceof EntityLivingBase) {
@@ -80,6 +82,7 @@ public class BlockGasRadonTomb extends BlockGasBase {
 
 	@Override
 	public void updateTick(World world, int x, int y, int z, Random rand) {
+		if(!world.isRemote && !RadiationSources.active(world, x, y, z)) { world.setBlockToAir(x, y, z); return; }
 		
 		if(!world.isRemote) {
 	

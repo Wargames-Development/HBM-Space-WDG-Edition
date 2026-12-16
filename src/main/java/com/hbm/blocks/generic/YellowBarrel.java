@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 import java.util.UUID;
 
@@ -72,13 +73,17 @@ public class YellowBarrel extends BlockDetonatable {
 	}
 
 	@Override
+	public void onBlockPlacedBy(World world, int x, int y, int z, net.minecraft.entity.EntityLivingBase player, net.minecraft.item.ItemStack stack) {
+		UUID party = RadiationSources.party(world, player.getUniqueID());
+		if(!world.isRemote) setOwnerParty(world, x, y, z, party != null ? party : player.getUniqueID());
+	}
+
+	@Override
 	public void updateTick(World world, int x, int y, int z, Random rand) {
 		super.updateTick(world, x, y, z, rand);
 
-		if(this == ModBlocks.yellow_barrel)
-			ChunkRadiationManager.proxy.incrementRad(world, x, y, z, 5.0F);
-		else
-			ChunkRadiationManager.proxy.incrementRad(world, x, y, z, 0.5F);
+		UUID party = RadiationSources.party(world, getOwner(world, x, y, z));
+		ChunkRadiationManager.proxy.emit(world, x, y, z, this == ModBlocks.yellow_barrel ? 5F : 0.5F, party);
 
 		world.scheduleBlockUpdate(x, y, z, this, this.tickRate(world));
 	}
@@ -96,26 +101,25 @@ public class YellowBarrel extends BlockDetonatable {
 	@Override
 	public void explodeEntity(World world, double x, double y, double z, EntityTNTPrimedBase entity) {
 		int ix = MathHelper.floor_double(x), iy = MathHelper.floor_double(y), iz = MathHelper.floor_double(z);
-		UUID owner = getOwner(world,ix,iy,iz);
+		UUID owner = entity != null ? entity.getOwnerParty() : getOwner(world, ix, iy, iz);
+		if(!Integrations.canDetonateWGC(owner, world, ix, iy, iz)) return;
 		if(rand.nextInt(3) == 0) {
-			world.setBlock(ix, iy, iz, ModBlocks.toxic_block);
+			RadiationSources.place(world, ix, iy, iz, ModBlocks.toxic_block, owner);
 		} else {
 			world.createExplosion(entity, x, y, z, 12.0F, true);
 		}
-		if(Integrations.canDetonateWGC(owner,world,ix,iy,iz)) {
-			ExplosionNukeGeneric.waste(owner, world, ix, iy, iz, 35);
-		}
+		ExplosionNukeGeneric.waste(owner, world, ix, iy, iz, 35);
 
 		for(int i = -5; i <= 5; i++) {
 			for(int j = -5; j <= 5; j++) {
 				for(int k = -5; k <= 5; k++) {
 
 					if(world.rand.nextInt(5) == 0 && world.getBlock(ix + i, iy + j, iz + k) == Blocks.air)
-						world.setBlock(ix + i, iy + j, iz + k, ModBlocks.gas_radon_dense);
+						RadiationSources.place(world, ix + i, iy + j, iz + k, ModBlocks.gas_radon_dense, owner);
 				}
 			}
 		}
-		ChunkRadiationManager.proxy.incrementRad(world, ix, iy, iz, 35);
+		ChunkRadiationManager.proxy.incrementRad(world, ix, iy, iz, 35, owner);
 	}
 
 }

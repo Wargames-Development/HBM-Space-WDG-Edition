@@ -1,10 +1,12 @@
 package com.hbm.handler.radiation;
 
+import java.util.WeakHashMap;
 import java.util.HashMap;
+import net.minecraft.world.chunk.Chunk;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import api.hbm.wgc.Integrations;
+import java.util.UUID;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.RadiationConfig;
 import com.hbm.main.MainRegistry;
@@ -27,6 +29,9 @@ import net.minecraftforge.event.world.WorldEvent;
  */
 public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 
+	// Forge can fire Unload before the final ChunkDataEvent.Save.
+	private final Map<Chunk, RadiationDose> unloading = new WeakHashMap<>();
+
 	private Map<World, SimpleRadiationPerWorld> perWorld = new HashMap<>();
 	private static final float maxRad = 100_000F;
 
@@ -36,8 +41,8 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 
 		if(radWorld != null) {
 			ChunkCoordIntPair coords = new ChunkCoordIntPair(x >> 4, z >> 4);
-			Float rad = radWorld.radiation.get(coords);
-			return rad == null ? 0F : MathHelper.clamp_float(rad, 0, maxRad);
+			RadiationDose rad = radWorld.radiation.get(coords);
+			return rad == null ? 0F : MathHelper.clamp_float(rad.visible(world, coords), 0, maxRad);
 		}
 
 		return 0;
@@ -45,83 +50,93 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 
 	@Override
 	public void setRadiation(World world, int x, int y, int z, float rad) {
-		SimpleRadiationPerWorld radWorld = perWorld.get(world);
-
-		if(radWorld != null) {
-
-			if(world.blockExists(x, 0, z)) {
-
-				ChunkCoordIntPair coords = new ChunkCoordIntPair(x >> 4, z >> 4);
-				radWorld.radiation.put(coords, MathHelper.clamp_float(rad, 0, maxRad));
-				world.getChunkFromBlockCoords(x, z).isModified = true;
-			}
-		}
+		SimpleRadiationPerWorld system = perWorld.get(world);
+		if(system == null || !world.blockExists(x, 0, z)) return;
+		ChunkCoordIntPair pos = new ChunkCoordIntPair(x >> 4, z >> 4);
+		RadiationDose dose = new RadiationDose();
+		dose.add(null, Math.min(maxRad, rad));
+		system.radiation.put(pos, dose);
+		RadiationPolicy.dirty(world, pos);
 	}
 
 	@Override
-	public void incrementRad(World world, int x, int y, int z, float rad) {
-		setRadiation(world, x, y, z, getRadiation(world, x, y, z) + rad);
+	protected void addDose(World world, int x, int y, int z, float rad, UUID party) {
+		SimpleRadiationPerWorld system = perWorld.get(world);
+		if(system == null) return;
+		ChunkCoordIntPair pos = new ChunkCoordIntPair(x >> 4, z >> 4);
+		RadiationDose dose = system.radiation.computeIfAbsent(pos, k -> new RadiationDose());
+		dose.add(party, Math.min(rad, maxRad - dose.total()));
+		RadiationPolicy.dirty(world, pos);
 	}
 
 	@Override
 	public void decrementRad(World world, int x, int y, int z, float rad) {
-		setRadiation(world, x, y, z, Math.max(getRadiation(world, x, y, z) - rad, 0));
+		SimpleRadiationPerWorld system = perWorld.get(world);
+		if(system == null) return;
+		ChunkCoordIntPair pos = new ChunkCoordIntPair(x >> 4, z >> 4);
+		RadiationDose dose = system.radiation.get(pos);
+		if(dose == null) return;
+		dose.resize(dose.total() - rad);
+		RadiationPolicy.dirty(world, pos);
 	}
 
 	@Override
 	public void updateSystem() {
-
 		for(Entry<World, SimpleRadiationPerWorld> entry : perWorld.entrySet()) {
-
-			Map<ChunkCoordIntPair, Float> radiation = entry.getValue().radiation;
-			Map<ChunkCoordIntPair, Float> buff = new HashMap<>(radiation);
-			radiation.clear();
 			World world = entry.getKey();
-
-			for(Entry<ChunkCoordIntPair, Float> chunk : buff.entrySet()) {
-
-				if(chunk.getValue() == 0)
-					continue;
-
-				ChunkCoordIntPair coord = chunk.getKey();
-
-				for(int i = -1; i <= 1; i++) {
-					for(int j = -1; j<= 1; j++) {
-
-						int type = Math.abs(i) + Math.abs(j);
-						float percent = type == 0 ? 0.6F : type == 1 ? 0.075F : 0.025F;
-						ChunkCoordIntPair newCoord = new ChunkCoordIntPair(coord.chunkXPos + i, coord.chunkZPos + j);
-						if(!Integrations.canCrossContaminateWGC(world, coord, newCoord)) {
-							continue;
-						}
-						if(buff.containsKey(newCoord)) {
-							Float val = radiation.get(newCoord);
-							float rad = val == null ? 0 : val;
-							float newRad = rad + chunk.getValue() * percent;
-							newRad = MathHelper.clamp_float(0F, newRad * 0.99F - 0.05F, maxRad);
-							radiation.put(newCoord, newRad);
-						} else {
-							radiation.put(newCoord, chunk.getValue() * percent);
-						}
-
-						float rad = radiation.get(newCoord);
-						if(rad > RadiationConfig.fogRad && world != null && world.rand.nextInt(RadiationConfig.fogCh) == 0 && world.getChunkProvider().chunkExists(coord.chunkXPos, coord.chunkZPos)) {
-
-							int x = coord.chunkXPos * 16 + world.rand.nextInt(16);
-							int z = coord.chunkZPos * 16 + world.rand.nextInt(16);
-							int y = world.getHeightValue(x, z) + world.rand.nextInt(5);
-
-							NBTTagCompound data = new NBTTagCompound();
-							data.setString("type", "radFog");
-							data.setDouble("posX", x);
-							data.setDouble("posY", y);
-							data.setDouble("posZ", z);
-							MainRegistry.proxy.effectNT(data);
-						}
-					}
+			RadiationPolicy policy = new RadiationPolicy(world);
+			Map<ChunkCoordIntPair, RadiationDose> next = diffuse(entry.getValue().radiation, policy,
+					pos -> world.getChunkProvider().chunkExists(pos.chunkXPos, pos.chunkZPos),
+					pos -> RadiationPolicy.dirty(world, pos));
+			// Apply decay once per cell, independent of map order and number of factions.
+			next.entrySet().removeIf(cell -> {
+				RadiationDose dose = cell.getValue();
+				float rad = Math.min(maxRad, dose.total() * 0.99F - 0.05F);
+				if(rad <= 0) return true;
+				dose.resize(rad);
+				ChunkCoordIntPair coord = cell.getKey();
+				RadiationPolicy.dirty(world, coord);
+				if(rad > RadiationConfig.fogRad && world.rand.nextInt(RadiationConfig.fogCh) == 0) {
+					int x = coord.chunkXPos * 16 + world.rand.nextInt(16);
+					int z = coord.chunkZPos * 16 + world.rand.nextInt(16);
+					int y = world.getHeightValue(x, z) + world.rand.nextInt(5);
+					NBTTagCompound data = new NBTTagCompound();
+					data.setString("type", "radFog");
+					data.setDouble("posX", x);
+					data.setDouble("posY", y);
+					data.setDouble("posZ", z);
+					MainRegistry.proxy.effectNT(data);
 				}
+				return false;
+			});
+			entry.getValue().radiation = next;
+		}
+	}
+
+	static Map<ChunkCoordIntPair, RadiationDose> diffuse(Map<ChunkCoordIntPair, RadiationDose> current,
+			RadiationPolicy policy, java.util.function.Predicate<ChunkCoordIntPair> loaded,
+			java.util.function.Consumer<ChunkCoordIntPair> dirty) {
+		Map<ChunkCoordIntPair, RadiationDose> next = new HashMap<>();
+		for(Entry<ChunkCoordIntPair, RadiationDose> chunk : current.entrySet()) {
+			ChunkCoordIntPair from = chunk.getKey();
+			RadiationDose dose = chunk.getValue();
+			if(dose.parts.isEmpty()) continue;
+			dirty.accept(from);
+			// Remove revoked contributions before they can escape into adjacent chunks.
+			dose.retain(id -> policy.allows(id, from));
+			if(dose.parts.isEmpty()) continue;
+			for(int i = -1; i <= 1; i++) for(int j = -1; j <= 1; j++) {
+				int type = Math.abs(i) + Math.abs(j);
+				float percent = type == 0 ? 0.6F : type == 1 ? 0.075F : 0.025F;
+				ChunkCoordIntPair to = new ChunkCoordIntPair(from.chunkXPos + i, from.chunkZPos + j);
+				if(!loaded.test(to)) continue;
+				dose.parts.forEach((id, value) -> {
+					if(type == 0 || policy.crosses(id, from, to))
+						next.computeIfAbsent(to, k -> new RadiationDose()).add(id, value * percent);
+				});
 			}
 		}
+		return next;
 	}
 
 	@Override
@@ -129,6 +144,7 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 		SimpleRadiationPerWorld radWorld = perWorld.get(world);
 
 		if(radWorld != null) {
+			radWorld.radiation.keySet().forEach(pos -> RadiationPolicy.dirty(world, pos));
 			radWorld.radiation.clear();
 		}
 	}
@@ -153,8 +169,8 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 		if(!event.world.isRemote) {
 			SimpleRadiationPerWorld radWorld = perWorld.get(event.world);
 
-			if(radWorld != null) {
-				radWorld.radiation.put(event.getChunk().getChunkCoordIntPair(), event.getData().getFloat(NBT_KEY_CHUNK_RADIATION));
+			if(radWorld != null && event.getData().getFloat(NBT_KEY_CHUNK_RADIATION) > 0) {
+				radWorld.radiation.put(event.getChunk().getChunkCoordIntPair(), RadiationDose.load(event.getData(), NBT_KEY_CHUNK_RADIATION));
 			}
 		}
 	}
@@ -166,14 +182,13 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 			SimpleRadiationPerWorld radWorld = perWorld.get(event.world);
 
 			if(radWorld != null) {
-				Float val = radWorld.radiation.get(event.getChunk().getChunkCoordIntPair());
-				float rad = val == null ? 0F : val;
-				event.getData().setFloat(NBT_KEY_CHUNK_RADIATION, rad);
+				RadiationDose dose = radWorld.radiation.get(event.getChunk().getChunkCoordIntPair());
+				if(dose == null) dose = unloading.get(event.getChunk());
+				(dose == null ? new RadiationDose() : dose).save(event.getData(), NBT_KEY_CHUNK_RADIATION);
 			}
 		}
 	}
 
-	@SuppressWarnings("unlikely-arg-type")
 	@Override
 	public void receiveChunkUnload(ChunkEvent.Unload event) {
 
@@ -181,14 +196,15 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 			SimpleRadiationPerWorld radWorld = perWorld.get(event.world);
 
 			if(radWorld != null) {
-				radWorld.radiation.remove(event.getChunk());
+				RadiationDose detached = radWorld.radiation.remove(event.getChunk().getChunkCoordIntPair());
+				if(detached != null) unloading.put(event.getChunk(), detached);
 			}
 		}
 	}
 
 	public static class SimpleRadiationPerWorld {
 
-		public Map<ChunkCoordIntPair, Float> radiation = new HashMap<>();
+		public Map<ChunkCoordIntPair, RadiationDose> radiation = new HashMap<>();
 	}
 
 	@Override
@@ -212,7 +228,7 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 			//chose this many random chunks
 			for(int c = 0; c < chunks; c++) {
 
-				Entry<ChunkCoordIntPair, Float> randEnt = (Entry<ChunkCoordIntPair, Float>) entries[world.rand.nextInt(entries.length)];
+				Entry<ChunkCoordIntPair, RadiationDose> randEnt = (Entry<ChunkCoordIntPair, RadiationDose>) entries[world.rand.nextInt(entries.length)];
 
 				ChunkCoordIntPair coords = randEnt.getKey();
 				WorldServer serv = (WorldServer) world;
@@ -221,7 +237,7 @@ public class ChunkRadiationHandlerSimple extends ChunkRadiationHandler {
 				//choose this many random locations within the chunk
 				for(int i = 0; i < count; i++) {
 
-					if(randEnt == null || randEnt.getValue() < threshold)
+					if(randEnt == null || randEnt.getValue().visible(world, coords) < threshold)
 						continue;
 
 					if(provider.chunkExists(coords.chunkXPos, coords.chunkZPos)) {

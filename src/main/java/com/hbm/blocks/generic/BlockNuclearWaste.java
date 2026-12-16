@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -16,7 +17,7 @@ public class BlockNuclearWaste extends BlockHazard {
 		ForgeDirection dir = ForgeDirection.getOrientation(rand.nextInt(6));
 		
 		if(rand.nextInt(2) == 0 && world.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ) == Blocks.air) {
-			world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, ModBlocks.gas_radon_dense);
+			RadiationSources.spread(world, x, y, z, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, ModBlocks.gas_radon_dense);
 		}
 		
 		super.updateTick(world, x, y, z, rand);

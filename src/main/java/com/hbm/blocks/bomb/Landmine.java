@@ -215,7 +215,7 @@ public class Landmine extends BlockContainer implements IBomb {
 				vnt.setPlayerProcessor(new PlayerProcessorStandard());
 				vnt.explode();
 
-				XFactoryCatapult.incrementRad(world, x, y, z, 1.5F);
+				XFactoryCatapult.incrementRad(party, world, x, y, z, 1.5F);
 				NBTTagCompound data = new NBTTagCompound();
 				data.setString("type", "muke");
 				data.setBoolean("balefire", MainRegistry.polaroidID == 11 || world.rand.nextInt(100) == 0);

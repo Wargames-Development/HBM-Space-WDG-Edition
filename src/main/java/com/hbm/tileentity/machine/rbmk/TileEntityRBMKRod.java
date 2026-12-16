@@ -150,7 +150,7 @@ public class TileEntityRBMKRod extends TileEntityRBMKSlottedBase implements IRBM
 				this.heat += rod.provideHeat(worldObj, slots[0], heat, 1.0D);
 
 				if(!this.hasLid()) {
-					ChunkRadiationManager.proxy.incrementRad(worldObj, xCoord, yCoord, zCoord, (float) (this.fluxQuantity * 0.05F));
+					ChunkRadiationManager.proxy.emitFrom(this, xCoord, yCoord, zCoord, (float) (this.fluxQuantity * 0.05F));
 				}
 
 				super.updateEntity();

@@ -1,5 +1,6 @@
 package com.hbm.explosion;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,7 +45,7 @@ public class ExplosionHurtUtil {
 
 			double t = 1.0 - (dist / radius);
 			float rad = (float)(outer + (inner - outer) * t);
-			ContaminationUtil.contaminate(entity, HazardType.RADIATION, ContaminationType.CREATIVE, rad);
+			if(RadiationSources.canExpose(owner, entity)) ContaminationUtil.contaminate(entity, HazardType.RADIATION, ContaminationType.CREATIVE, rad);
 		}
 	}
 

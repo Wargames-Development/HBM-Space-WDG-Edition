@@ -288,7 +288,7 @@ public class TileEntityCustomMachine extends TileEntityMachinePolluting implemen
 	}
 	public void radiation(CustomMachineRecipe recipe){
 		if(recipe.radiationAmount > 0) {
-			ChunkRadiationManager.proxy.incrementRad(worldObj, xCoord, yCoord, zCoord, recipe.radiationAmount);
+			ChunkRadiationManager.proxy.emitFrom(this, xCoord, yCoord, zCoord, recipe.radiationAmount);
 		} else if (recipe.radiationAmount < 0) {
 			ChunkRadiationManager.proxy.decrementRad(worldObj, xCoord, yCoord, zCoord, -recipe.radiationAmount);
 		}

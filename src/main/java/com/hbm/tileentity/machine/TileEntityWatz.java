@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -185,16 +186,18 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 
 			/* explode on mud overflow */
 			if(sharedTanks[2].getFill() > 0) {
+				java.util.UUID source = RadiationSources.machine(worldObj, xCoord, yCoord, zCoord);
 				for(int x = -3; x <= 3; x++) {
 					for(int y = 3; y < 6; y++) {
 						for(int z = -3; z <= 3; z++) {
-							worldObj.setBlock(xCoord + x, yCoord + y, zCoord + z, Blocks.air);
+							if(RadiationSources.canMove(worldObj, source, xCoord, zCoord, xCoord + x, zCoord + z))
+								worldObj.setBlock(xCoord + x, yCoord + y, zCoord + z, Blocks.air);
 						}
 					}
 				}
-				this.disassemble();
+				this.disassemble(source);
 
-				ChunkRadiationManager.proxy.incrementRad(worldObj, xCoord, yCoord + 1, zCoord, 1_000F);
+				ChunkRadiationManager.proxy.emit(worldObj, xCoord, yCoord + 1, zCoord, 1_000F, source);
 
 				worldObj.playSoundEffect(xCoord + 0.5, yCoord + 2, zCoord + 0.5, "hbm:block.rbmk_explosion", 50.0F, 1.0F);
 				NBTTagCompound data = new NBTTagCompound();
@@ -470,7 +473,7 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 		return 65536.0D;
 	}
 
-	private void disassemble() {
+	private void disassemble(java.util.UUID source) {
 
 		int count = 20;
 		Random rand = worldObj.rand;
@@ -482,46 +485,46 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 			shrapnel.motionY = ((rand.nextFloat() * 0.5) + 0.5) * (1 + (count / (15 + rand.nextInt(21)))) + (rand.nextFloat() / 50 * count);
 			shrapnel.motionX = rand.nextGaussian() * 1	* (1 + (count / 100));
 			shrapnel.motionZ = rand.nextGaussian() * 1	* (1 + (count / 100));
-			shrapnel.owner = null;
+			shrapnel.owner = source;
 			shrapnel.setWatz(true);
 			worldObj.spawnEntityInWorld(shrapnel);
 		}
 
-		worldObj.setBlock(xCoord, yCoord, zCoord, ModBlocks.mud_block);
-		worldObj.setBlock(xCoord, yCoord + 1, zCoord, ModBlocks.mud_block);
-		worldObj.setBlock(xCoord, yCoord + 2, zCoord, ModBlocks.mud_block);
+		if(worldObj.setBlock(xCoord, yCoord, zCoord, ModBlocks.mud_block)) RadiationSources.record(worldObj, xCoord, yCoord, zCoord, source);
+		if(worldObj.setBlock(xCoord, yCoord + 1, zCoord, ModBlocks.mud_block)) RadiationSources.record(worldObj, xCoord, yCoord + 1, zCoord, source);
+		if(worldObj.setBlock(xCoord, yCoord + 2, zCoord, ModBlocks.mud_block)) RadiationSources.record(worldObj, xCoord, yCoord + 2, zCoord, source);
 
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 1, 0);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 2, 0);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 0, 1);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 0, 2);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, -1, 0);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, -2, 0);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 0, -1);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 0, -2);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 1, 1);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, 1, -1);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, -1, 1);
-		setBrokenColumn(0, ModBlocks.watz_element, 0, -1, -1);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, 2, 1);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, 2, -1);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, 1, 2);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, -1, 2);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, -2, 1);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, -2, -1);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, 1, -2);
-		setBrokenColumn(0, ModBlocks.watz_cooler, 0, -1, -2);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 1, 0);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 2, 0);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 0, 1);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 0, 2);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, -1, 0);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, -2, 0);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 0, -1);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 0, -2);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 1, 1);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, 1, -1);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, -1, 1);
+		setBrokenColumn(source, 0, ModBlocks.watz_element, 0, -1, -1);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, 2, 1);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, 2, -1);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, 1, 2);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, -1, 2);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, -2, 1);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, -2, -1);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, 1, -2);
+		setBrokenColumn(source, 0, ModBlocks.watz_cooler, 0, -1, -2);
 
 		for(int j = -1; j < 2; j++) {
-			setBrokenColumn(1, ModBlocks.watz_end, 1, 3, j);
-			setBrokenColumn(1, ModBlocks.watz_end, 1, j, 3);
-			setBrokenColumn(1, ModBlocks.watz_end, 1, -3, j);
-			setBrokenColumn(1, ModBlocks.watz_end, 1, j, -3);
+			setBrokenColumn(source, 1, ModBlocks.watz_end, 1, 3, j);
+			setBrokenColumn(source, 1, ModBlocks.watz_end, 1, j, 3);
+			setBrokenColumn(source, 1, ModBlocks.watz_end, 1, -3, j);
+			setBrokenColumn(source, 1, ModBlocks.watz_end, 1, j, -3);
 		}
-		setBrokenColumn(1, ModBlocks.watz_end, 1, 2, 2);
-		setBrokenColumn(1, ModBlocks.watz_end, 1, 2, -2);
-		setBrokenColumn(1, ModBlocks.watz_end, 1, -2, 2);
-		setBrokenColumn(1, ModBlocks.watz_end, 1, -2, -2);
+		setBrokenColumn(source, 1, ModBlocks.watz_end, 1, 2, 2);
+		setBrokenColumn(source, 1, ModBlocks.watz_end, 1, 2, -2);
+		setBrokenColumn(source, 1, ModBlocks.watz_end, 1, -2, 2);
+		setBrokenColumn(source, 1, ModBlocks.watz_end, 1, -2, -2);
 
 		List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, AxisAlignedBB.getBoundingBox(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5).expand(50, 50, 50));
 
@@ -530,8 +533,9 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 		}
 	}
 
-	private void setBrokenColumn(int minHeight, Block b, int meta, int x, int z) {
+	private void setBrokenColumn(java.util.UUID source, int minHeight, Block b, int meta, int x, int z) {
 
+		if(!RadiationSources.canMove(worldObj, source, xCoord, zCoord, xCoord + x, zCoord + z)) return;
 		int height = minHeight + worldObj.rand.nextInt(3 - minHeight);
 
 		for(int i = 0; i < 3; i++) {
@@ -539,7 +543,7 @@ public class TileEntityWatz extends TileEntityMachineBase implements IFluidStand
 			if(i <= height) {
 				worldObj.setBlock(xCoord + x, yCoord + i, zCoord + z, b, meta, 3);
 			} else {
-				worldObj.setBlock(xCoord + x, yCoord + i, zCoord + z, ModBlocks.mud_block);
+				if(worldObj.setBlock(xCoord + x, yCoord + i, zCoord + z, ModBlocks.mud_block)) RadiationSources.record(worldObj, xCoord + x, yCoord + i, zCoord + z, source);
 			}
 		}
 	}

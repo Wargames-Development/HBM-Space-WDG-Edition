@@ -56,7 +56,7 @@ import java.util.UUID;
 						int radX = (int)Math.floor(posX + i * 16);
 						int radZ = (int)Math.floor(posZ + j * 16);
 						if(Integrations.canIrradiateWGC(ownerParty, world, radX >> 4, radZ >> 4)) {
-							ChunkRadiationManager.proxy.incrementRad(world, radX, (int)Math.floor(posY), radZ, 50 / (Math.abs(i) + Math.abs(j) + 1) * radMod);
+							ChunkRadiationManager.proxy.incrementRad(world, radX, (int)Math.floor(posY), radZ, 50 / (Math.abs(i) + Math.abs(j) + 1) * radMod, ownerParty);
 						}
 					}
 				}

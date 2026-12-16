@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.HashMap;
 import java.util.List;
 
@@ -157,11 +158,12 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
 			if(level > 0 && heat > 0 && !(blocksRad(xCoord + 1, yCoord + 1, zCoord) && blocksRad(xCoord - 1, yCoord + 1, zCoord) && blocksRad(xCoord, yCoord + 1, zCoord + 1) && blocksRad(xCoord, yCoord + 1, zCoord - 1))) {
 				float rad = (float) heat / (float) maxHeat * 50F;
 				double range = 25D;
-				ChunkRadiationManager.proxy.incrementRad(worldObj, xCoord, yCoord, zCoord, rad);
+				ChunkRadiationManager.proxy.emitFrom(this, xCoord, yCoord, zCoord, rad);
 				List<EntityLivingBase> entities = worldObj.getEntitiesWithinAABB(EntityLivingBase.class, AxisAlignedBB.getBoundingBox(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5).expand(range, range, range));
 				
 				if(!RadiationConfig.disableNeutron) {
 					for(EntityLivingBase e : entities) {
+						if(!RadiationSources.canExposeFrom(worldObj, xCoord, yCoord, zCoord, e)) continue;
 						Vec3 vec = Vec3.createVectorHelper(e.posX - (xCoord + 0.5), (e.posY + e.getEyeHeight()) - (yCoord + 0.5), e.posZ - (zCoord + 0.5));
 						double len = vec.lengthVector();
 						vec = vec.normalize();
@@ -347,6 +349,7 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
 	}
 
 	private void explode() {
+		java.util.UUID source = RadiationSources.machine(worldObj, xCoord, yCoord, zCoord);
 		
 		for(int i = 0; i < slots.length; i++) {
 			this.slots[i] = null;
@@ -361,7 +364,8 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
 					worldObj.setBlockToAir(xCoord, yCoord + 1 + dir.offsetY * 2, zCoord);
 			} else {
 				for(byte i = 0; i < 3; i++) {
-					if(worldObj.getBlock(xCoord + dir.offsetX, yCoord + i, zCoord + dir.offsetZ).getMaterial() == Material.water)
+					if(RadiationSources.canMove(worldObj, source, xCoord, zCoord, xCoord + dir.offsetX, zCoord + dir.offsetZ)
+							&& worldObj.getBlock(xCoord + dir.offsetX, yCoord + i, zCoord + dir.offsetZ).getMaterial() == Material.water)
 						worldObj.setBlockToAir(xCoord + dir.offsetX, yCoord + i, zCoord + dir.offsetZ);
 				}
 			}
@@ -369,10 +373,11 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
 		
 		worldObj.createExplosion(null, this.xCoord, this.yCoord, this.zCoord, 18.0F, true);
 		worldObj.setBlock(this.xCoord, this.yCoord, this.zCoord, ModBlocks.deco_steel);
-		worldObj.setBlock(this.xCoord, this.yCoord + 1, this.zCoord, ModBlocks.corium_block);
+		if(worldObj.setBlock(xCoord, yCoord + 1, zCoord, ModBlocks.corium_block))
+			RadiationSources.record(worldObj, xCoord, yCoord + 1, zCoord, source);
 		worldObj.setBlock(this.xCoord, this.yCoord + 2, this.zCoord, ModBlocks.deco_steel);
 
-		ChunkRadiationManager.proxy.incrementRad(worldObj, xCoord, yCoord, zCoord, 50);
+		ChunkRadiationManager.proxy.emit(worldObj, xCoord, yCoord, zCoord, 50, source);
 		
 		if(MobConfig.enableElementals) {
 			List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class, AxisAlignedBB.getBoundingBox(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5).expand(100, 100, 100));

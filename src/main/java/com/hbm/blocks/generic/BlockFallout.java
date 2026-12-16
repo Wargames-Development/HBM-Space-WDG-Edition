@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -22,6 +23,13 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 public class BlockFallout extends Block {
+
+	@Override
+	public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+		RadiationSources.record(world, x, y, z, null);
+		super.breakBlock(world, x, y, z, block, meta);
+	}
+
 	
 
 	public BlockFallout(Material mat) {
@@ -58,7 +66,7 @@ public class BlockFallout extends Block {
 	@Override
 	public void onEntityWalking(World world, int x, int y, int z, Entity entity) {
 
-		if(!world.isRemote && entity instanceof EntityLivingBase) {
+		if(!world.isRemote && RadiationSources.active(world, x, y, z) && entity instanceof EntityLivingBase) {
 			if(entity instanceof EntityPlayer && ((EntityPlayer)entity).capabilities.isCreativeMode) return;
 			PotionEffect effect = new PotionEffect(HbmPotion.radiation.id, 10 * 60 * 20, 0);
 			effect.setCurativeItems(new ArrayList());
@@ -68,7 +76,7 @@ public class BlockFallout extends Block {
 
 	public void onBlockClicked(World world, int x, int y, int z, EntityPlayer player) {
 
-		if(!world.isRemote) {
+		if(!world.isRemote && RadiationSources.active(world, x, y, z)) {
 			HbmLivingProps.addCont(player, new ContaminationEffect(1F, 200, false));
 		}
 	}
@@ -96,8 +104,7 @@ public class BlockFallout extends Block {
 	
 	@Override
 	public void updateTick(World world, int x, int y, int z, Random rand) {
-		if(this==ModBlocks.salted_fallout)
-		{
+		if(this == ModBlocks.salted_fallout && RadiationSources.active(world, x, y, z)) {
 			ChunkRadiationManager.proxy.incrementRad(world, x, y, z, 50);
 		}
 	}

@@ -6,7 +6,9 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.relauncher.Side;
+import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ChunkDataEvent;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.event.world.WorldEvent;
 
@@ -24,13 +26,22 @@ public class ChunkRadiationManager {
 		if(RadiationConfig.enableChunkRads) proxy.receiveWorldUnload(event);
 	}
 
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public void onPlace(BlockEvent.PlaceEvent event) {
+		if(!event.world.isRemote && RadiationSources.tracked(event.placedBlock))
+			RadiationSources.record(event.world, event.x, event.y, event.z,
+					RadiationSources.party(event.world, event.player.getUniqueID()));
+	}
+
 	@SubscribeEvent
 	public void onChunkLoad(ChunkDataEvent.Load event) {
+		if(!event.world.isRemote) RadiationSources.load(event.getChunk(), event.getData());
 		if(RadiationConfig.enableChunkRads) proxy.receiveChunkLoad(event);
 	}
 	
 	@SubscribeEvent
 	public void onChunkSave(ChunkDataEvent.Save event) {
+		if(!event.world.isRemote) RadiationSources.save(event.getChunk(), event.getData());
 		if(RadiationConfig.enableChunkRads) proxy.receiveChunkSave(event);
 	}
 	

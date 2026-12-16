@@ -71,7 +71,7 @@ public class XFactoryCatapult {
 		vnt.setPlayerProcessor(new PlayerProcessorStandard());
 		vnt.explode();
 
-		incrementRad(bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 1F);
+		incrementRad(bullet.getOwnerParty(), bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 1F);
 		spawnMush(bullet, mop);
 	};
 
@@ -87,7 +87,7 @@ public class XFactoryCatapult {
 		vnt.setPlayerProcessor(new PlayerProcessorStandard());
 		vnt.explode();
 
-		incrementRad(bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 1.5F);
+		incrementRad(bullet.getOwnerParty(), bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 1.5F);
 		spawnMush(bullet, mop);
 	};
 
@@ -111,7 +111,7 @@ public class XFactoryCatapult {
 		vnt.setPlayerProcessor(new PlayerProcessorStandard());
 		vnt.explode();
 
-		incrementRad(bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 1.5F);
+		incrementRad(bullet.getOwnerParty(), bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 1.5F);
 
 		SatelliteDetector.reportEvent(bullet.worldObj, SatelliteDetector.DURATION_LOW, BurstIntensity.LOW, bullet.posX, bullet.posZ);
 		bullet.worldObj.playSoundEffect(mop.hitVec.xCoord, mop.hitVec.yCoord + 0.5, mop.hitVec.zCoord, NTMSounds.GUN_MINI_NUKE_EXPLOSION, 15.0F, 1.0F);
@@ -121,10 +121,10 @@ public class XFactoryCatapult {
 		PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, mop.hitVec.xCoord, mop.hitVec.yCoord + 0.5, mop.hitVec.zCoord), new TargetPoint(bullet.dimension, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 250));
 	};
 
-	public static void incrementRad(World world, double posX, double posY, double posZ, float mult) {
+	public static void incrementRad(java.util.UUID ownerParty, World world, double posX, double posY, double posZ, float mult) {
 		for(int i = -2; i <= 2; i++) { for(int j = -2; j <= 2; j++) {
 				if(Math.abs(i) + Math.abs(j) < 4) {
-					ChunkRadiationManager.proxy.incrementRad(world, (int) Math.floor(posX + i * 16), (int) Math.floor(posY), (int) Math.floor(posZ + j * 16), 50F / (Math.abs(i) + Math.abs(j) + 1) * mult);
+					ChunkRadiationManager.proxy.incrementRad(world, (int) Math.floor(posX + i * 16), (int) Math.floor(posY), (int) Math.floor(posZ + j * 16), 50F / (Math.abs(i) + Math.abs(j) + 1) * mult, ownerParty);
 				}
 			}
 		}
@@ -149,7 +149,7 @@ public class XFactoryCatapult {
 		vnt.setPlayerProcessor(new PlayerProcessorStandard());
 		vnt.explode();
 
-		incrementRad(bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 0.25F);
+		incrementRad(bullet.getOwnerParty(), bullet.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 0.25F);
 		SatelliteDetector.reportEvent(bullet.worldObj, SatelliteDetector.DURATION_LOW, BurstIntensity.LOW, bullet.posX, bullet.posZ);
 		bullet.worldObj.playSoundEffect(mop.hitVec.xCoord, mop.hitVec.yCoord + 0.5, mop.hitVec.zCoord, NTMSounds.GUN_MINI_NUKE_EXPLOSION, 15.0F, 1.0F);
 		NBTTagCompound data = new NBTTagCompound();

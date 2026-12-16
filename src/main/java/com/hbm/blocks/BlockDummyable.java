@@ -1,5 +1,6 @@
 package com.hbm.blocks;
 
+import com.hbm.handler.radiation.RadiationSources;
 import com.hbm.handler.MultiblockHandlerXR;
 import com.hbm.handler.ThreeInts;
 import com.hbm.interfaces.ICopiable;
@@ -294,6 +295,11 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 			world.setBlock(ox, oy, oz, this, meta, 3);
 			IPersistentNBT.restoreData(world, ox, oy, oz, itemStack);
 			fillSpace(world, ox - dir.offsetX * o, oy, oz - dir.offsetZ * o, dir, o);
+			if(this instanceof com.hbm.blocks.machine.rbmk.RBMKBase || this instanceof com.hbm.blocks.machine.Watz
+					|| this instanceof com.hbm.blocks.machine.ReactorResearch || this instanceof com.hbm.blocks.machine.ReactorZirnox
+					|| this instanceof com.hbm.blocks.machine.MachinePumpjack || this instanceof com.hbm.blocks.machine.MachineOilWell
+					|| this instanceof com.hbm.blocks.machine.MachineAnnihilator)
+				RadiationSources.record(world, ox, oy, oz, RadiationSources.party(world, pl.getUniqueID()));
 		}
 
 		keepOriginalSnapshots(world, snapshotStart);
@@ -399,6 +405,7 @@ public abstract class BlockDummyable extends BlockContainer implements ICustomBl
 
 	@Override
 	public void breakBlock(World world, int x, int y, int z, Block b, int i) {
+		RadiationSources.record(world, x, y, z, null);
 		if(i < 12 && !safeRem && !world.restoringBlockSnapshots) {
 
 			if(i >= extra) i -= extra;

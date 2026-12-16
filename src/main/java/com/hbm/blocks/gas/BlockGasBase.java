@@ -1,5 +1,6 @@
 package com.hbm.blocks.gas;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -20,6 +21,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public abstract class BlockGasBase extends Block {
+
+	@Override
+	public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+		RadiationSources.record(world, x, y, z, null);
+		super.breakBlock(world, x, y, z, block, meta);
+	}
+
 	
 	float red;
 	float green;
@@ -116,8 +124,12 @@ public abstract class BlockGasBase extends Block {
 	public boolean tryMove(World world, int x, int y, int z, ForgeDirection dir) {
 
 		if(world.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ) == Blocks.air) {
+			int tx = x + dir.offsetX, ty = y + dir.offsetY, tz = z + dir.offsetZ;
+			boolean radioactive = RadiationSources.gas(this);
+			java.util.UUID party = radioactive ? RadiationSources.at(world, x, y, z) : null;
+			if(radioactive && !RadiationSources.canMove(world, party, x, z, tx, tz)) return false;
 			world.setBlockToAir(x, y, z);
-			world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, this);
+			if(world.setBlock(tx, ty, tz, this) && radioactive) RadiationSources.record(world, tx, ty, tz, party);
 			world.scheduleBlockUpdate(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, this, getDelay(world));
 			return true;
 		}

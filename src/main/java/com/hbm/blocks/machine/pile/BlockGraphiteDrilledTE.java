@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine.pile;
 
+import com.hbm.handler.radiation.RadiationSources;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.world.World;
@@ -19,6 +20,7 @@ public abstract class BlockGraphiteDrilledTE extends BlockGraphiteDrilledBase im
 	
 	@Override
 	public void breakBlock(World world, int x, int y, int z, Block b, int m) {
+		RadiationSources.record(world, x, y, z, null);
 		super.breakBlock(world, x, y, z, b, m);
 		world.removeTileEntity(x, y, z);
 	}

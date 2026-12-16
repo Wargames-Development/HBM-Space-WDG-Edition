@@ -251,7 +251,7 @@ public class ItemGrenadeFilling extends ItemEnumMulti {
 					int blockX = (int) Math.floor(posX + i * 16);
 					int blockZ = (int) Math.floor(posZ + j * 16);
 					if(!Integrations.canIrradiateWGC(ownerParty, world, blockX >> 4, blockZ >> 4)) continue;
-					ChunkRadiationManager.proxy.incrementRad(world, blockX, (int) Math.floor(posY), blockZ, 50F / (Math.abs(i) + Math.abs(j) + 1) * mult);
+					ChunkRadiationManager.proxy.incrementRad(world, blockX, (int) Math.floor(posY), blockZ, 50F / (Math.abs(i) + Math.abs(j) + 1) * mult, ownerParty);
 				}
 			}
 		}

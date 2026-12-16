@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 
 import com.hbm.config.VersatileConfig;
@@ -176,6 +177,7 @@ public class TileEntityStorageDrum extends TileEntityMachineBase implements IFlu
 		List<EntityLivingBase> entities = world.getEntitiesWithinAABB(EntityLivingBase.class, AxisAlignedBB.getBoundingBox(x + 0.5, y + 0.5, z + 0.5, x + 0.5, y + 0.5, z + 0.5).expand(range, range, range));
 
 		for(EntityLivingBase e : entities) {
+			if(!RadiationSources.canExposeFrom(worldObj, xCoord, yCoord, zCoord, e)) continue;
 
 			Vec3 vec = Vec3.createVectorHelper(e.posX - (x + 0.5), (e.posY + e.getEyeHeight()) - (y + 0.5), e.posZ - (z + 0.5));
 			double len = vec.lengthVector();
