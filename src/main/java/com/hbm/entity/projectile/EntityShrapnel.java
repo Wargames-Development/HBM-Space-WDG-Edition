@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.handler.radiation.RadiationSources;
 import api.hbm.wgc.Integrations;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.explosion.ExplosionNT;
@@ -69,7 +70,9 @@ public class EntityShrapnel extends EntityThrowable {
 				if(motionY < -0.2D) {
 
 					if(worldObj.getBlock(mop.blockX, mop.blockY + 1, mop.blockZ).isReplaceable(worldObj, mop.blockX, mop.blockY + 1, mop.blockZ))
-						worldObj.setBlock(mop.blockX, mop.blockY + 1, mop.blockZ, b == 2 ? ModBlocks.volcanic_lava_block : ModBlocks.rad_lava_block);
+						if(b == 2 || (owner == null && naturalSource != null))
+							worldObj.setBlock(mop.blockX, mop.blockY + 1, mop.blockZ, b == 2 ? ModBlocks.volcanic_lava_block : ModBlocks.rad_lava_block);
+						else RadiationSources.place(worldObj, mop.blockX, mop.blockY + 1, mop.blockZ, ModBlocks.rad_lava_block, owner);
 
 					for(int x = mop.blockX - 1; x <= mop.blockX + 1; x++) {
 						for(int y = mop.blockY; y <= mop.blockY + 2; y++) {
@@ -82,7 +85,7 @@ public class EntityShrapnel extends EntityThrowable {
 				}
 
 				if(motionY > 0) {
-					ExplosionNT explosion = new ExplosionNT(worldObj, null, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 7);
+					ExplosionNT explosion = new ExplosionNT(worldObj, null, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 7, owner);
 					if(owner == null) explosion.setNaturalSource(naturalSource);
                     explosion.addAttrib(ExAttrib.NODROP);
 					explosion.addAttrib(b == 2 ? ExAttrib.LAVA_V : ExAttrib.LAVA_R);
@@ -95,7 +98,7 @@ public class EntityShrapnel extends EntityThrowable {
 			} else if(this.dataWatcher.getWatchableObjectByte(16) == 3) {
 
 				if(worldObj.getBlock(mop.blockX, mop.blockY + 1, mop.blockZ).isReplaceable(worldObj, mop.blockX, mop.blockY + 1, mop.blockZ)) {
-					worldObj.setBlock(mop.blockX, mop.blockY + 1, mop.blockZ, ModBlocks.mud_block);
+					RadiationSources.place(worldObj, mop.blockX, mop.blockY + 1, mop.blockZ, ModBlocks.mud_block, owner);
 				}
 
 			} else {

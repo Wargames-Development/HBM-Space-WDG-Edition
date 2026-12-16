@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.handler.radiation.ChunkRadiationManager;
@@ -8,6 +9,13 @@ import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class BlockFallingRad extends BlockFalling {
+
+	@Override
+	public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+		RadiationSources.record(world, x, y, z, null);
+		super.breakBlock(world, x, y, z, block, meta);
+	}
+
 
 	private float radIn = 0.0F;
 	public BlockFallingRad(Material mat, float rad, float max) {

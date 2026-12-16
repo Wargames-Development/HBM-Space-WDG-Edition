@@ -126,7 +126,7 @@ public class TileEntityCore extends TileEntityMachineBase implements IGUIProvide
 					
 				} else {
 					meltdownTick = true;
-					ChunkRadiationManager.proxy.incrementRad(worldObj, xCoord, yCoord, zCoord, 100);
+					ChunkRadiationManager.proxy.emitFrom(this, xCoord, yCoord, zCoord, 100);
 				}
 			}
 			

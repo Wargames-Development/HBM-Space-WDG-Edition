@@ -1,5 +1,6 @@
 package com.hbm.blocks.fluid;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -25,10 +26,9 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
-public class SchrabidicBlock extends BlockFluidClassic {
+public class SchrabidicBlock extends RadioactiveFluid {
 
 	@SideOnly(Side.CLIENT)
 	public static IIcon stillIcon;
@@ -79,6 +79,7 @@ public class SchrabidicBlock extends BlockFluidClassic {
 
 	@Override
 	public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+		if(!RadiationSources.active(world, x, y, z)) return;
 
 		if(entity instanceof EntityLivingBase)
 		{
@@ -152,9 +153,12 @@ public class SchrabidicBlock extends BlockFluidClassic {
 
 	@Override
 	public void updateTick(World world, int x, int y, int z, Random rand) {
+		if(radioactive() && !RadiationSources.active(world, x, y, z)) return;
+		java.util.UUID source = RadiationSources.at(world, x, y, z);
 
 		super.updateTick(world, x, y, z, rand);
 		for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+			if(!RadiationSources.canMove(world, source, x, z, x + dir.offsetX, z + dir.offsetZ)) continue;
 			getReaction(world, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ);
 		}
 	}

@@ -99,8 +99,10 @@ public class EntityTNTPrimedBase extends Entity {
 		}
 	}
 
+	public UUID getOwnerParty() { return ownerParty; }
+
 	private void explode() {
-		if(Integrations.canDetonateWGC(ownerParty,worldObj,(int)posX,(int)posY,(int)posZ)) {
+		if(Integrations.canDetonateWGC(ownerParty,worldObj,(int)Math.floor(posX), (int)Math.floor(posY), (int)Math.floor(posZ))) {
 			this.getBomb().explodeEntity(worldObj, posX, posY, posZ, this);
 		}
 	}
@@ -115,12 +117,14 @@ public class EntityTNTPrimedBase extends Entity {
 
 	@Override
 	protected void writeEntityToNBT(NBTTagCompound nbt) {
+		if(ownerParty != null) nbt.setString("ownerParty", ownerParty.toString());
 		nbt.setByte("Fuse", (byte) this.fuse);
 		nbt.setInteger("Tile", this.dataWatcher.getWatchableObjectInt(12));
 	}
 
 	@Override
 	protected void readEntityFromNBT(NBTTagCompound nbt) {
+		if(nbt.hasKey("ownerParty")) ownerParty = UUID.fromString(nbt.getString("ownerParty"));
 		this.fuse = nbt.getByte("Fuse");
 		this.dataWatcher.updateObject(12, nbt.getInteger("Tile"));
 	}

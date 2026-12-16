@@ -224,7 +224,8 @@ public class ExplosionNukeGeneric {
 
 	public static void waste(UUID party, World world, int x, int y, int z, int radius) {
 		int r = radius;
-		Set<ChunkCoordIntPair> protectedChunks = Integrations.getExplosionProtectedChunksWGC(party, world, x, z,r+16);
+		Set<ChunkCoordIntPair> protectedChunks = new java.util.HashSet<>(Integrations.getContamProtectedChunksWGC(party, world, x, z, r + 16));
+		protectedChunks.addAll(Integrations.getExplosionProtectedChunksWGC(party, world, x, z, r + 16));
 		int r2 = r * r;
 		int r22 = r2 / 2;
 		for (int xx = -r; xx < r; xx++) {
@@ -347,7 +348,8 @@ public class ExplosionNukeGeneric {
 
 	public static void wasteNoSchrab(UUID party, World world, int x, int y, int z, int radius) {
 		int r = radius;
-		Set<ChunkCoordIntPair> protectedChunks = Integrations.getExplosionProtectedChunksWGC(party, world, x, z,r+16);
+		Set<ChunkCoordIntPair> protectedChunks = new java.util.HashSet<>(Integrations.getContamProtectedChunksWGC(party, world, x, z, r + 16));
+		protectedChunks.addAll(Integrations.getExplosionProtectedChunksWGC(party, world, x, z, r + 16));
 		int r2 = r * r;
 		int r22 = r2 / 2;
 		for (int xx = -r; xx < r; xx++) {

@@ -1,7 +1,7 @@
 package com.hbm.handler.radiation;
 
-import java.util.HashMap;
-import java.util.Iterator;
+import java.util.WeakHashMap;
+import java.util.UUID;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
@@ -52,6 +52,9 @@ import net.minecraftforge.event.world.WorldEvent;
  */
 public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 
+	// Forge can fire Unload before the final ChunkDataEvent.Save.
+	private final Map<Chunk, SubChunk[]> unloading = new WeakHashMap<>();
+
 	public Map<World, RadPerWorld> perWorld = new ConcurrentHashMap<>();
 	public static int cycles = 0;
 
@@ -71,7 +74,7 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 			SubChunk[] subChunks = system.radiation.get(coords);
 			if(subChunks != null) {
 				SubChunk rad = subChunks[yReg];
-				if(rad != null) return rad.radiation;
+				if(rad != null) return rad.dose.visible(world, coords);
 			}
 		}
 
@@ -94,19 +97,36 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 				system.radiation.put(coords, subChunks);
 			}
 			if(subChunks[yReg] == null) subChunks[yReg] = new SubChunk().rebuild(world, x, y, z);
-			subChunks[yReg].radiation = MathHelper.clamp_float(rad, 0, MAX_RADIATION);
+			subChunks[yReg].dose = new RadiationDose();
+			subChunks[yReg].dose.add(null, Math.min(rad, MAX_RADIATION));
 			world.getChunkFromBlockCoords(x, z).isModified = true;
 		}
 	}
 
 	@Override
-	public void incrementRad(World world, int x, int y, int z, float rad) {
-		setRadiation(world, x, y, z, getRadiation(world, x, y, z) + rad);
+	protected void addDose(World world, int x, int y, int z, float rad, UUID party) {
+		RadPerWorld system = perWorld.get(world);
+		if(system == null) return;
+		ChunkCoordIntPair pos = new ChunkCoordIntPair(x >> 4, z >> 4);
+		SubChunk[] chunk = system.radiation.computeIfAbsent(pos, k -> new SubChunk[16]);
+		int i = MathHelper.clamp_int(y >> 4, 0, 15);
+		if(chunk[i] == null) chunk[i] = new SubChunk().rebuild(world, x, y, z);
+		RadiationDose dose = chunk[i].dose;
+		dose.add(party, Math.min(rad, MAX_RADIATION - dose.total()));
+		RadiationPolicy.dirty(world, pos);
 	}
 
 	@Override
 	public void decrementRad(World world, int x, int y, int z, float rad) {
-		setRadiation(world, x, y, z, getRadiation(world, x, y, z) - rad);
+		RadPerWorld system = perWorld.get(world);
+		if(system == null) return;
+		ChunkCoordIntPair pos = new ChunkCoordIntPair(x >> 4, z >> 4);
+		SubChunk[] chunk = system.radiation.get(pos);
+		int i = MathHelper.clamp_int(y >> 4, 0, 15);
+		if(chunk == null || chunk[i] == null) return;
+		RadiationDose dose = chunk[i].dose;
+		dose.resize(dose.total() - rad);
+		RadiationPolicy.dirty(world, pos);
 	}
 
 	@Override
@@ -135,7 +155,7 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 					}
 					SubChunk sub = new SubChunk();
 					chunk[i] = sub;
-					sub.radiation = event.getData().getFloat(NBT_KEY_CHUNK_RADIATION + i);
+					sub.dose = RadiationDose.load(event.getData(), NBT_KEY_CHUNK_RADIATION + i);
 					for(int j = 0; j < 16; j++) sub.xResist[j] = event.getData().getFloat(NBT_KEY_CHUNK_RESISTANCE + "x_" + j + "_" + i);
 					for(int j = 0; j < 16; j++) sub.yResist[j] = event.getData().getFloat(NBT_KEY_CHUNK_RESISTANCE + "y_" + j + "_" + i);
 					for(int j = 0; j < 16; j++) sub.zResist[j] = event.getData().getFloat(NBT_KEY_CHUNK_RESISTANCE + "z_" + j + "_" + i);
@@ -152,12 +172,12 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 			RadPerWorld radWorld = perWorld.get(event.world);
 			if(radWorld != null) {
 				SubChunk[] chunk = radWorld.radiation.get(event.getChunk().getChunkCoordIntPair());
+				if(chunk == null) chunk = unloading.get(event.getChunk());
 				if(chunk != null) {
 					for(int i = 0; i < 16; i++) {
 						SubChunk sub = chunk[i];
 						if(sub != null) {
-							float rad = sub.radiation;
-							event.getData().setFloat(NBT_KEY_CHUNK_RADIATION + i, rad);
+							sub.dose.save(event.getData(), NBT_KEY_CHUNK_RADIATION + i);
 							for(int j = 0; j < 16; j++) event.getData().setFloat(NBT_KEY_CHUNK_RESISTANCE + "x_" + j + "_" + i, sub.xResist[j]);
 							for(int j = 0; j < 16; j++) event.getData().setFloat(NBT_KEY_CHUNK_RESISTANCE + "y_" + j + "_" + i, sub.yResist[j]);
 							for(int j = 0; j < 16; j++) event.getData().setFloat(NBT_KEY_CHUNK_RESISTANCE + "z_" + j + "_" + i, sub.zResist[j]);
@@ -174,12 +194,12 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 		if(!event.world.isRemote) {
 			RadPerWorld radWorld = perWorld.get(event.world);
 			if(radWorld != null) {
-				radWorld.radiation.remove(event.getChunk().getChunkCoordIntPair());
+				SubChunk[] detached = radWorld.radiation.remove(event.getChunk().getChunkCoordIntPair());
+				if(detached != null) unloading.put(event.getChunk(), detached);
 			}
 		}
 	}
 
-	public static final Map<ChunkCoordIntPair, SubChunk[]> newAdditions = new HashMap<>();
 
 	@Override
 	public void updateSystem() {
@@ -192,6 +212,7 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 			if(system == null) continue;
 
 			int rebuildAllowance = 25;
+			RadiationPolicy policy = new RadiationPolicy(world);
 
 			//it would be way to expensive to replace the sub-chunks entirely like with the old system
 			//(that only used floats anyway...) so instead we shift the radiation into the prev value
@@ -205,8 +226,13 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 					boolean hasTriedRebuild = false;
 
 					if(sub != null) {
-						sub.prevRadiation = sub.radiation;
-						sub.radiation = 0;
+						sub.previous = null;
+						if(!sub.dose.parts.isEmpty()) {
+							RadiationPolicy.dirty(world, coord);
+							sub.dose.retain(id -> policy.allows(id, coord));
+							sub.previous = sub.dose;
+							sub.dose = new RadiationDose();
+						}
 
 						//process some chunks that need extra rebuilding
 						if(rebuildAllowance > 0 && sub.needsRebuild) {
@@ -217,7 +243,7 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 							}
 						}
 
-						if(!hasTriedRebuild && Math.abs(coord.chunkXPos * coord.chunkZPos) % 5 == cycles % 5 && world.getChunkProvider().chunkExists(coord.chunkXPos, coord.chunkZPos)) {
+						if(!hasTriedRebuild && Math.floorMod(coord.chunkXPos * 31 + coord.chunkZPos, 5) == cycles % 5 && world.getChunkProvider().chunkExists(coord.chunkXPos, coord.chunkZPos)) {
 
 							Chunk c = world.getChunkFromChunkCoords(coord.chunkXPos, coord.chunkZPos);
 							ExtendedBlockStorage[] xbs = c.getBlockStorageArray();
@@ -225,7 +251,7 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 							int checksum = 0;
 
 							if(subChunk != null) {
-								for(int iX = 0; iX < 16; iX++) for(int iY = 0; iY < 16; iY ++) for(int iZ = 0; iZ < 16; iZ ++) checksum += subChunk.getBlockLSBArray()[MathHelper.clamp_int(iY << 8 | iZ << 4 | iX, 0, 4095)];
+								for(byte id : subChunk.getBlockLSBArray()) checksum += id;
 							}
 
 							if(checksum != sub.checksum) {
@@ -236,79 +262,60 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 				}
 			}
 
-			//has to support additions while iterating
-			Iterator<Entry<ChunkCoordIntPair, SubChunk[]>> it = system.radiation.entrySet().iterator();
-			while(it.hasNext()) {
-				Entry<ChunkCoordIntPair, SubChunk[]> chunk = it.next();
-				if(this.getPrevChunkRadiation(chunk.getValue()) <= 0) continue;
+			// Only process snapshots. New cells can receive radiation but cannot emit this pass.
+			for(Entry<ChunkCoordIntPair, SubChunk[]> entry : system.radiation.entrySet()) {
 				for(int i = 0; i < 16; i++) {
-
-					SubChunk sub = chunk.getValue()[i];
-
-					if(sub != null) {
-						if(sub.prevRadiation <= 0 || Float.isNaN(sub.prevRadiation) || Float.isInfinite(sub.prevRadiation)) continue;
-						float radSpread = 0;
-						for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) radSpread += spreadRadiation(world, sub, i, chunk.getKey(), chunk.getValue(), system.radiation, dir);
-						sub.radiation += (sub.prevRadiation - radSpread) * 0.95F;
-						sub.radiation -= 1F;
-						sub.radiation = MathHelper.clamp_float(sub.radiation, 0, MAX_RADIATION);
+					SubChunk sub = entry.getValue()[i];
+					if(sub == null || sub.previous == null) continue;
+					ChunkCoordIntPair from = entry.getKey();
+					float total = sub.previous.total();
+					for(Entry<UUID, Float> part : sub.previous.parts.entrySet()) {
+						float remaining = part.getValue();
+						if(total > 10F) for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
+							remaining -= spread(world, system, policy, from, i, sub, dir, part.getKey(), part.getValue() * 0.1F);
+						}
+						sub.dose.add(part.getKey(), remaining * 0.95F);
 					}
 				}
 			}
-
-			system.radiation.putAll(newAdditions);
-			newAdditions.clear();
-
-			/*
-			//reap chunks with no radiation at all
-			system.radiation.entrySet().removeIf(x -> getTotalChunkRadiation(x.getValue()) <= 0F);
-			*/ //is this even a good idea? by reaping unused chunks we still lose our cached resistance values
-		}
-	}
-
-	/** Returns the amount of radiation spread */
-	private static float spreadRadiation(World world, SubChunk source, int y, ChunkCoordIntPair origin, SubChunk[] chunk, Map<ChunkCoordIntPair, SubChunk[]> map, ForgeDirection dir) {
-
-		float spread = 0.1F;
-		float amount = source.prevRadiation * spread;
-
-		if(amount <= 1F) return 0;
-
-		if(dir.offsetY != 0) {
-			if(dir == Library.POS_Y && y == 15) return amount; // out of world
-			if(dir == Library.NEG_Y && y == 0) return amount; // out of world
-			if(chunk[y + dir.offsetY] == null) chunk[y + dir.offsetY] = new SubChunk().rebuild(world, origin.chunkXPos << 4, (y + dir.offsetY) << 4, origin.chunkZPos << 4);
-			SubChunk to = chunk[y + dir.offsetY];
-			return spreadRadiationTo(source, to, amount, dir);
-		} else {
-			ChunkCoordIntPair newPos = new ChunkCoordIntPair(origin.chunkXPos + dir.offsetX, origin.chunkZPos + dir.offsetZ);
-			if(!world.getChunkProvider().chunkExists(newPos.chunkXPos, newPos.chunkZPos)) return amount;
-			SubChunk[] newChunk = map.get(newPos);
-			if(newChunk == null) {
-				newChunk = new SubChunk[16];
-				newAdditions.put(newPos, newChunk);
+			for(SubChunk[] chunk : system.radiation.values()) for(SubChunk sub : chunk) {
+				if(sub == null || sub.previous == null) continue;
+				sub.dose.resize(Math.min(MAX_RADIATION, sub.dose.total() - 1F));
+				sub.previous = null;
 			}
-			if(newChunk[y] == null) newChunk[y] = new SubChunk().rebuild(world, newPos.chunkXPos << 4, y << 4, newPos.chunkZPos << 4);
-			SubChunk to = newChunk[y];
-			return spreadRadiationTo(source, to, amount, dir);
 		}
 	}
 
-	private static float spreadRadiationTo(SubChunk from, SubChunk to, float amount, ForgeDirection movement) {
-		float resistance = from.getResistanceValue(movement.getOpposite()) + to.getResistanceValue(movement);
-		double fun = Math.pow(Math.E, -resistance / 10_000D);
-		float toMove = (float) Math.min(amount * fun, amount);
-		to.radiation += toMove;
-		return toMove;
+	static boolean canTransfer(RadiationPolicy policy, ChunkCoordIntPair from, ChunkCoordIntPair to, UUID party) {
+		// Vertical transfers have the same claim, but still require permission after a war ends.
+		if(party != null && !policy.allows(party, from)) return false;
+		return from.equals(to) || policy.crosses(party, from, to);
 	}
 
-	//private static float getTotalChunkRadiation(SubChunk[] chunk) { float rad = 0; for(SubChunk sub : chunk) if(sub != null) rad += sub.radiation; return rad; }
-	private static float getPrevChunkRadiation(SubChunk[] chunk) { float rad = 0; for(SubChunk sub : chunk) if(sub != null) rad += sub.prevRadiation; return rad; }
+	private static float spread(World world, RadPerWorld system, RadiationPolicy policy, ChunkCoordIntPair from,
+			int y, SubChunk source, ForgeDirection dir, UUID party, float amount) {
+		int layer = y + dir.offsetY;
+		if(layer < 0 || layer >= 16) return amount;
+		ChunkCoordIntPair to = new ChunkCoordIntPair(from.chunkXPos + dir.offsetX, from.chunkZPos + dir.offsetZ);
+		if(!world.getChunkProvider().chunkExists(to.chunkXPos, to.chunkZPos)) return amount;
+		if(!canTransfer(policy, from, to, party)) return 0;
+		SubChunk[] chunk = system.radiation.computeIfAbsent(to, k -> new SubChunk[16]);
+		if(chunk[layer] == null) chunk[layer] = new SubChunk().rebuild(world, to.chunkXPos << 4, layer << 4, to.chunkZPos << 4);
+		SubChunk target = chunk[layer];
+		float resistance = source.getResistanceValue(dir.getOpposite()) + target.getResistanceValue(dir);
+		float moved = (float) Math.min(amount * Math.exp(-resistance / 10000D), amount);
+		target.dose.add(party, moved);
+		if(moved > 0) RadiationPolicy.dirty(world, to);
+		return moved;
+	}
 
 	@Override
 	public void clearSystem(World world) {
 		RadPerWorld system = perWorld.get(world);
-		if(system != null) system.radiation.clear();
+		if(system != null) {
+			system.radiation.keySet().forEach(pos -> RadiationPolicy.dirty(world, pos));
+			system.radiation.clear();
+		}
 	}
 
 	public static class RadPerWorld {
@@ -317,8 +324,8 @@ public class ChunkRadiationHandlerPRISM extends ChunkRadiationHandler {
 
 	public static class SubChunk {
 
-		public float prevRadiation;
-		public float radiation;
+		private RadiationDose previous;
+		private RadiationDose dose = new RadiationDose();
 		public float[] xResist = new float[16];
 		public float[] yResist = new float[16];
 		public float[] zResist = new float[16];

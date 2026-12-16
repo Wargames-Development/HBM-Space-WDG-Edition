@@ -9,7 +9,6 @@ import com.hbm.tileentity.machine.rbmk.RBMKDials;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
@@ -87,7 +86,7 @@ public class EntityRBMKDebris extends EntityDebrisBase {
 								
 								int rn = Math.abs(i) + Math.abs(j) + Math.abs(k);
 								
-								if(rn <= 1 || rand.nextInt(rn) == 0)
+								if((rn <= 1 || rand.nextInt(rn) == 0) && canDamage(x + i, z + k))
 									worldObj.setBlockToAir(x + i, y + j, z + k);
 							}
 						}
@@ -102,7 +101,7 @@ public class EntityRBMKDebris extends EntityDebrisBase {
 				
 				int level = this.getType() == DebrisType.FUEL ? 9 : 4;
 				for(EntityLivingBase e : entities) {
-					e.addPotionEffect(new PotionEffect(HbmPotion.radiation.id, 60 * 20, level));
+					if(canExpose(e)) e.addPotionEffect(new PotionEffect(HbmPotion.radiation.id, 60 * 20, level));
 				}
 			}
 			
@@ -157,16 +156,6 @@ public class EntityRBMKDebris extends EntityDebrisBase {
 		return DebrisType.values()[Math.abs(this.dataWatcher.getWatchableObjectInt(20)) % DebrisType.values().length];
 	}
 
-	@Override
-	protected void readEntityFromNBT(NBTTagCompound nbt) {
-		this.dataWatcher.updateObject(20, nbt.getInteger("debtype"));
-	}
-
-	@Override
-	protected void writeEntityToNBT(NBTTagCompound nbt) {
-		nbt.setInteger("debtype", this.dataWatcher.getWatchableObjectInt(20));
-	}
-	
 	public static enum DebrisType {
 		BLANK,		//just a metal beam
 		ELEMENT,	//the entire casing of a fuel assembly because fuck you

@@ -1,5 +1,6 @@
 package com.hbm.entity.logic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.UUID;
 
@@ -142,7 +143,7 @@ public class EntityBalefire extends EntityExplosionChunkloading {
 			eRads /= (float)res;
 			eRads /= (float)(len * len);
 
-			ContaminationUtil.contaminate(e, HazardType.RADIATION, ContaminationType.CREATIVE, eRads);
+			if(RadiationSources.canExpose(ownerParty, e)) ContaminationUtil.contaminate(e, HazardType.RADIATION, ContaminationType.CREATIVE, eRads);
 			if(eRads >= 500) {
 				if(!(e instanceof EntityPlayer && ((EntityPlayer)e).capabilities.isCreativeMode)) {
 					e.setHealth(0);

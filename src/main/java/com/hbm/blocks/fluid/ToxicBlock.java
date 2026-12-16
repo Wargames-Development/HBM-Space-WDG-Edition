@@ -1,5 +1,6 @@
 package com.hbm.blocks.fluid;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -19,10 +20,9 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
-public class ToxicBlock extends BlockFluidClassic {
+public class ToxicBlock extends RadioactiveFluid {
 
 	@SideOnly(Side.CLIENT)
 	public static IIcon stillIcon;
@@ -73,8 +73,9 @@ public class ToxicBlock extends BlockFluidClassic {
 
 	@Override
 	public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+		if(!RadiationSources.active(world, x, y, z)) return;
 		entity.setInWeb();
-		
+
 		if(entity instanceof EntityLivingBase)
 			ContaminationUtil.contaminate((EntityLivingBase)entity, HazardType.RADIATION, ContaminationType.CREATIVE, 1.0F);
 	}
@@ -83,7 +84,7 @@ public class ToxicBlock extends BlockFluidClassic {
 	public void onNeighborBlockChange(World world, int x, int y, int z, Block block)
     {
 		super.onNeighborBlockChange(world, x, y, z, block);
-		
+
 		if(reactToBlocks(world, x + 1, y, z))
 			world.setBlock(x, y, z, ModBlocks.sellafield_slaked);
 		if(reactToBlocks(world, x - 1, y, z))
@@ -97,7 +98,7 @@ public class ToxicBlock extends BlockFluidClassic {
 		if(reactToBlocks(world, x, y, z - 1))
 			world.setBlock(x, y, z, ModBlocks.sellafield_slaked);
     }
-	
+
 	public boolean reactToBlocks(World world, int x, int y, int z) {
 		if(world.getBlock(x, y, z).getMaterial() != ModBlocks.fluidtoxic) {
 			if(world.getBlock(x, y, z).getMaterial().isLiquid()) {

@@ -1,5 +1,6 @@
 package com.hbm.blocks.fluid;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -19,10 +20,9 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 
-public class CoriumBlock extends BlockFluidClassic {
+public class CoriumBlock extends RadioactiveFluid {
 
 	@SideOnly(Side.CLIENT)
 	public static IIcon stillIcon;
@@ -76,6 +76,7 @@ public class CoriumBlock extends BlockFluidClassic {
 
 	@Override
 	public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+		if(!RadiationSources.active(world, x, y, z)) return;
 		entity.setInWeb();
 		entity.setFire(3);
 		entity.attackEntityFrom(ModDamageSource.radiation, 2F);
@@ -86,15 +87,18 @@ public class CoriumBlock extends BlockFluidClassic {
 	
 	@Override
 	public void updateTick(World world, int x, int y, int z, Random rand) {
+		if(radioactive() && !RadiationSources.active(world, x, y, z)) return;
+		java.util.UUID source = RadiationSources.at(world, x, y, z);
 		
 		super.updateTick(world, x, y, z, rand);
 		
-		if(!world.isRemote && rand.nextInt(10) == 0) {
+		if(!world.isRemote && world.getBlock(x, y, z) == this && rand.nextInt(10) == 0) {
 			
 			if(this.isSourceBlock(world, x, y, z))
 				world.setBlock(x, y, z, ModBlocks.block_corium);
 			else
 				world.setBlock(x, y, z, ModBlocks.block_corium_cobble);
+			RadiationSources.record(world, x, y, z, source);
 		}
 	}
 	

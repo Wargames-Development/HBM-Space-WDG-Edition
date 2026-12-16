@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 
 import cpw.mods.fml.relauncher.Side;
@@ -14,6 +15,23 @@ import net.minecraft.util.ReportedException;
 import net.minecraft.world.World;
 
 abstract public class EntityDebrisBase extends Entity {
+	private java.util.UUID sourceParty;
+	private int sourceX, sourceZ;
+
+	public void setSource(java.util.UUID party, int x, int z) {
+		sourceParty = party;
+		sourceX = x;
+		sourceZ = z;
+	}
+
+	protected boolean canExpose(Entity target) {
+		return sourceParty != null ? RadiationSources.canExpose(sourceParty, target)
+				: RadiationSources.canMove(worldObj, null, sourceX, sourceZ, (int)Math.floor(target.posX), (int)Math.floor(target.posZ));
+	}
+
+	protected boolean canDamage(int x, int z) {
+		return RadiationSources.canDamage(worldObj, sourceParty, sourceX, sourceZ, x, z);
+	}
 
 	public float rot;
 	public float lastRot;
@@ -41,10 +59,19 @@ abstract public class EntityDebrisBase extends Entity {
 	@Override
 	protected void readEntityFromNBT(NBTTagCompound nbt) {
 		this.dataWatcher.updateObject(20, nbt.getInteger("debtype"));
+		setSource(nbt.hasKey("partyMost") ? new java.util.UUID(nbt.getLong("partyMost"), nbt.getLong("partyLeast")) : null,
+				nbt.hasKey("originX") ? nbt.getInteger("originX") : (int)Math.floor(posX),
+				nbt.hasKey("originZ") ? nbt.getInteger("originZ") : (int)Math.floor(posZ));
 	}
 
 	@Override
 	protected void writeEntityToNBT(NBTTagCompound nbt) {
+		nbt.setInteger("originX", sourceX);
+		nbt.setInteger("originZ", sourceZ);
+		if(sourceParty != null) {
+			nbt.setLong("partyMost", sourceParty.getMostSignificantBits());
+			nbt.setLong("partyLeast", sourceParty.getLeastSignificantBits());
+		}
 		nbt.setInteger("debtype", this.dataWatcher.getWatchableObjectInt(20));
 	}
 

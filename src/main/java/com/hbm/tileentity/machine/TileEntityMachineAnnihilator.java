@@ -144,7 +144,7 @@ public class TileEntityMachineAnnihilator extends TileEntityMachineBase implemen
 		float radiation = HazardSystem.getHazardLevelFromStack(stack, HazardRegistry.RADIATION);
 		if(radiation > 0) {
 			ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10);
-			ChunkRadiationManager.proxy.incrementRad(worldObj, this.xCoord - dir.offsetX * 3, this.yCoord + 9, this.zCoord - dir.offsetZ * 3, Math.min(radiation * 5F, 1_000F));
+			ChunkRadiationManager.proxy.emitFrom(this, this.xCoord - dir.offsetX * 3, this.yCoord + 9, this.zCoord - dir.offsetZ * 3, Math.min(radiation * 5F, 1_000F));
 		}
 	}
 	

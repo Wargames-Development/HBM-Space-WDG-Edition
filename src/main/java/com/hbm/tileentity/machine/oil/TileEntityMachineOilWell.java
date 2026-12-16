@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.oil;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.io.IOException;
 import java.util.List;
 
@@ -67,8 +68,8 @@ public class TileEntityMachineOilWell extends TileEntityOilDrillBase {
 			if("oreUranium".equals(name)) {
 				for(int j = -1; j <= 1; j++) {
 					for(int k = -1; k <= 1; k++) {
-						if(worldObj.getBlock(xCoord + j, yCoord + 10, zCoord + j).isReplaceable(worldObj, xCoord + j, yCoord + 7, zCoord + k)) {
-							worldObj.setBlock(xCoord + k, yCoord + 10, zCoord + k, ModBlocks.gas_radon_dense);
+						if(worldObj.getBlock(xCoord + j, yCoord + 10, zCoord + k).isReplaceable(worldObj, xCoord + j, yCoord + 10, zCoord + k)) {
+							RadiationSources.spread(worldObj, xCoord, yCoord, zCoord, xCoord + j, yCoord + 10, zCoord + k, ModBlocks.gas_radon_dense);
 						}
 					}
 				}
@@ -77,7 +78,7 @@ public class TileEntityMachineOilWell extends TileEntityOilDrillBase {
 			if("oreAsbestos".equals(name)) {
 				for(int j = -1; j <= 1; j++) {
 					for(int k = -1; k <= 1; k++) {
-						if(worldObj.getBlock(xCoord + j, yCoord + 10, zCoord + j).isReplaceable(worldObj, xCoord + j, yCoord + 7, zCoord + k)) {
+						if(worldObj.getBlock(xCoord + j, yCoord + 10, zCoord + k).isReplaceable(worldObj, xCoord + j, yCoord + 10, zCoord + k)) {
 							worldObj.setBlock(xCoord + k, yCoord + 10, zCoord + k, ModBlocks.gas_asbestos);
 						}
 					}

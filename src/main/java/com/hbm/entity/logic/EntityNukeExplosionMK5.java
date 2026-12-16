@@ -1,5 +1,6 @@
 package com.hbm.entity.logic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.UUID;
 
@@ -89,7 +90,7 @@ public class EntityNukeExplosionMK5 extends EntityExplosionChunkloading {
 			//if(BombConfig.explosionAlgorithm == 1 || BombConfig.explosionAlgorithm == 2) {
 			//	explosion = new ExplosionNukeRayParallelized(worldObj, posX, posY, posZ, strength, speed, length);
 			//} else {
-			explosion = new ExplosionNukeRayBatched(worldObj, (int) posX, (int) posY, (int) posZ, strength, speed, length, ownedParty);
+			explosion = new ExplosionNukeRayBatched(worldObj, (int)Math.floor(posX), (int)Math.floor(posY), (int)Math.floor(posZ), strength, speed, length, ownedParty);
 			//}
 			
 			SatelliteDetector.reportEvent(worldObj, SatelliteDetector.DURATION_HIGH, BurstIntensity.HIGH, posX, posZ);
@@ -106,7 +107,7 @@ public class EntityNukeExplosionMK5 extends EntityExplosionChunkloading {
 				fallout.posX = this.posX;
 				fallout.posY = this.posY;
 				fallout.posZ = this.posZ;
-				fallout.owner = this.ownedParty;
+				fallout.owner = RadiationSources.party(worldObj, ownedParty);
 				fallout.setScale((int) (this.length * 2.5 + falloutAdd) * BombConfig.falloutRange / 100);
 				this.worldObj.spawnEntityInWorld(fallout);
 			}
@@ -147,7 +148,7 @@ public class EntityNukeExplosionMK5 extends EntityExplosionChunkloading {
 					continue;
 				}
 			}
-			ContaminationUtil.contaminate(e, HazardType.RADIATION, ContaminationType.RAD_BYPASS, eRads);
+			if(RadiationSources.canExpose(ownedParty, e)) ContaminationUtil.contaminate(e, HazardType.RADIATION, ContaminationType.RAD_BYPASS, eRads);
 		}
 	}
 
@@ -200,7 +201,7 @@ public class EntityNukeExplosionMK5 extends EntityExplosionChunkloading {
 		mk5.speed = (int)Math.ceil(100000 / mk5.strength);
 		mk5.setPosition(x, y, z);
 		mk5.length = mk5.strength / 2;
-		mk5.ownedParty = party;
+		mk5.ownedParty = RadiationSources.party(mk5.worldObj, party);
         com.hbm.lib.CombatDamageSource.capture(mk5, party);
 		if (loadCenterChunk) mk5.loadChunk((int) Math.floor(x / 16D), (int) Math.floor(z / 16D));
 		return mk5;

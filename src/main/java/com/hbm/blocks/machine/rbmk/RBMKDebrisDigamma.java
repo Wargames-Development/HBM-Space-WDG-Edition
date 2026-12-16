@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine.rbmk;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -19,7 +20,7 @@ public class RBMKDebrisDigamma extends RBMKDebris {
 			for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
 				Block b = world.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ);
 				if((b instanceof RBMKDebris  && b != this) || b == ModBlocks.corium_block || b == ModBlocks.block_corium)
-					world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, this);
+					RadiationSources.spread(world, x, y, z, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, this);
 			}
 		}
 	}

@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.Random;
 
@@ -23,6 +24,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public class BlockHazard extends Block implements ITooltipProvider {
+
+	@Override
+	public void breakBlock(World world, int x, int y, int z, net.minecraft.block.Block block, int meta) {
+		RadiationSources.record(world, x, y, z, null);
+		super.breakBlock(world, x, y, z, block, meta);
+	}
+
 		
 	protected float rad = 0.0F;
 	private ExtDisplayEffect extEffect = null;

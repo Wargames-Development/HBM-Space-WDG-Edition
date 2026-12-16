@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -364,6 +365,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 	private void spawnDebris(DebrisType type) {
 
 		EntityZirnoxDebris debris = new EntityZirnoxDebris(worldObj, xCoord + 0.5D, yCoord + 4D, zCoord + 0.5D, type);
+		debris.setSource(RadiationSources.machine(worldObj, xCoord, yCoord, zCoord), xCoord, zCoord);
 		debris.motionX = worldObj.rand.nextGaussian() * 0.75D;
 		debris.motionZ = worldObj.rand.nextGaussian() * 0.75D;
 		debris.motionY = 0.01D + worldObj.rand.nextDouble() * 1.25D;
@@ -403,6 +405,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 	}
 
 	private void meltdown() {
+		java.util.UUID source = RadiationSources.machine(worldObj, xCoord, yCoord, zCoord);
 
 		for(int i = 0; i < slots.length; i++) {
 			this.slots[i] = null;
@@ -411,10 +414,11 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IC
 		int[] dimensions = {1, 0, 2, 2, 2, 2,};
 		worldObj.setBlock(this.xCoord, this.yCoord, this.zCoord, ModBlocks.zirnox_destroyed, this.getBlockMetadata(), 3);
 		MultiblockHandlerXR.fillSpace(worldObj, this.xCoord, this.yCoord, this.zCoord, dimensions, ModBlocks.zirnox_destroyed, ForgeDirection.getOrientation(this.getBlockMetadata() - BlockDummyable.offset));
+		RadiationSources.record(worldObj, xCoord, yCoord, zCoord, source);
 		worldObj.playSoundEffect(xCoord, yCoord + 2, zCoord, "hbm:block.rbmk_explosion", 10.0F, 1.0F);
 		worldObj.createExplosion(null, this.xCoord, this.yCoord + 3, this.zCoord, 12.0F, true);
 		zirnoxDebris();
-		ExplosionNukeGeneric.waste(null,worldObj, this.xCoord, this.yCoord, this.zCoord, 35);
+		ExplosionNukeGeneric.waste(source, worldObj, this.xCoord, this.yCoord, this.zCoord, 35);
 
 		List<EntityPlayer> players = worldObj.getEntitiesWithinAABB(EntityPlayer.class,
 				AxisAlignedBB.getBoundingBox(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5).expand(100, 100, 100));

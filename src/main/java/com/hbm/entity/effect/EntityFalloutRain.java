@@ -1,5 +1,6 @@
 package com.hbm.entity.effect;
 
+import com.hbm.handler.radiation.RadiationSources;
 import api.hbm.wgc.Integrations;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ModBlocks;
@@ -63,8 +64,9 @@ public class EntityFalloutRain extends EntityExplosionChunkloading {
 				while(System.currentTimeMillis() < start + BombConfig.mk5) {
 					if(!chunksToProcess.isEmpty()) {
 						long chunkPos = chunksToProcess.remove(chunksToProcess.size() - 1); // Just so it doesn't shift the whole list every time
-						int chunkPosX = (int) (chunkPos & Integer.MAX_VALUE);
-						int chunkPosZ = (int) (chunkPos >> 32 & Integer.MAX_VALUE);
+						int chunkPosX = (int) chunkPos;
+						int chunkPosZ = (int) (chunkPos >> 32);
+						if(!Integrations.canContaminateChunkWGC(owner, worldObj, chunkPosX, chunkPosZ)) continue;
 						boolean biomeModified = false;
 						for(int x = chunkPosX << 4; x < (chunkPosX << 4) + 16; x++) {
 							for(int z = chunkPosZ << 4; z < (chunkPosZ << 4) + 16; z++) {
@@ -81,8 +83,9 @@ public class EntityFalloutRain extends EntityExplosionChunkloading {
 
 					} else if (!outerChunksToProcess.isEmpty()) {
 						long chunkPos = outerChunksToProcess.remove(outerChunksToProcess.size() - 1);
-						int chunkPosX = (int) (chunkPos & Integer.MAX_VALUE);
-						int chunkPosZ = (int) (chunkPos >> 32 & Integer.MAX_VALUE);
+						int chunkPosX = (int) chunkPos;
+						int chunkPosZ = (int) (chunkPos >> 32);
+						if(!Integrations.canContaminateChunkWGC(owner, worldObj, chunkPosX, chunkPosZ)) continue;
 						boolean biomeModified = false;
 						for(int x = chunkPosX << 4; x < (chunkPosX << 4) + 16; x++) {
 							for(int z = chunkPosZ << 4; z < (chunkPosZ << 4) + 16; z++) {
@@ -139,15 +142,15 @@ public class EntityFalloutRain extends EntityExplosionChunkloading {
 		for (int angle = 0; angle <= adjustedMaxAngle; angle++) {
 			Vec3 vector = Vec3.createVectorHelper(outerRange, 0, 0);
 			vector.rotateAroundY((float) (angle * Math.PI / 180.0 / (adjustedMaxAngle / 360.0))); // Ugh, mutable data classes (also, ugh, radians; it uses degrees in 1.18; took me two hours to debug)
-			if(!protectedChunks.contains(new ChunkCoordIntPair((int) (posX + vector.xCoord) >> 4,(int) (posZ + vector.zCoord) >> 4))) {
-				outerChunks.add(ChunkCoordIntPair.chunkXZ2Int((int) (posX + vector.xCoord) >> 4, (int) (posZ + vector.zCoord) >> 4));
+			if(!protectedChunks.contains(new ChunkCoordIntPair((int)Math.floor(posX + vector.xCoord) >> 4,(int)Math.floor(posZ + vector.zCoord) >> 4))) {
+				outerChunks.add(ChunkCoordIntPair.chunkXZ2Int((int)Math.floor(posX + vector.xCoord) >> 4, (int)Math.floor(posZ + vector.zCoord) >> 4));
 			}
 		}
 		for (int distance = 0; distance <= outerRange; distance += 8) for (int angle = 0; angle <= adjustedMaxAngle; angle++) {
 			Vec3 vector = Vec3.createVectorHelper(distance, 0, 0);
 			vector.rotateAroundY((float) (angle * Math.PI / 180.0 / (adjustedMaxAngle / 360.0)));
-			long chunkCoord = ChunkCoordIntPair.chunkXZ2Int((int) (posX + vector.xCoord) >> 4, (int) (posZ + vector.zCoord) >> 4);
-			if(!protectedChunks.contains(new ChunkCoordIntPair((int) (posX + vector.xCoord) >> 4,(int) (posZ + vector.zCoord) >> 4))) {
+			long chunkCoord = ChunkCoordIntPair.chunkXZ2Int((int)Math.floor(posX + vector.xCoord) >> 4, (int)Math.floor(posZ + vector.zCoord) >> 4);
+			if(!protectedChunks.contains(new ChunkCoordIntPair((int)Math.floor(posX + vector.xCoord) >> 4,(int)Math.floor(posZ + vector.zCoord) >> 4))) {
 				if (!outerChunks.contains(chunkCoord)) chunks.add(chunkCoord);
 			}
 		}
@@ -241,7 +244,8 @@ public class EntityFalloutRain extends EntityExplosionChunkloading {
 	}
 
 	public void setBlock(int x, int y, int z, Block block, int meta) {
-		worldObj.setBlock(x, y, z, block, meta, 3); //this was supposed to write the position to a list for a multi block update, but forge already has that built-in. whoops.
+		if(block == ModBlocks.salted_fallout || block == ModBlocks.fallout) RadiationSources.place(worldObj, x, y, z, block, owner);
+		else worldObj.setBlock(x, y, z, block, meta, 3); //this was supposed to write the position to a list for a multi block update, but forge already has that built-in. whoops.
 	}
 
 	@Override

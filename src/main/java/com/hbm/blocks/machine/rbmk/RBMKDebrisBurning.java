@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine.rbmk;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -42,7 +43,7 @@ public class RBMKDebrisBurning extends RBMKDebris {
 			int meta = world.getBlockMetadata(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ);
 
 			if(rand.nextInt(10) == 0 && block == Blocks.air) {
-				world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, ModBlocks.gas_meltdown);
+				RadiationSources.spread(world, x, y, z, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, ModBlocks.gas_meltdown);
 			}
 
 			//Foam helps stop the fire; Boron smothers it. 1.66% chance every 100-120 seconds for one side

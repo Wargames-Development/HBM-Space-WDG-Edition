@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine.rbmk;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.Random;
 
@@ -54,7 +55,7 @@ public class RBMKDebrisRadiating extends RBMKDebrisBurning {
 			int m = world.getBlockMetadata(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ);
 
 			if(rand.nextInt(10) == 0 && block == Blocks.air) {
-				world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, ModBlocks.gas_meltdown);
+				RadiationSources.spread(world, x, y, z, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, ModBlocks.gas_meltdown);
 			}
 
 			//Boron sand helps stop the fission reaction; 0.66% chance every 20-40 ticks for one side
@@ -68,7 +69,7 @@ public class RBMKDebrisRadiating extends RBMKDebrisBurning {
 					world.setBlockMetadataWithNotify(x, y, z, meta + 1, 2);
 					world.scheduleBlockUpdate(x, y, z, this, this.tickRate(world));
 				} else {
-					world.setBlock(x, y, z, ModBlocks.pribris_burning);
+					RadiationSources.spread(world, x, y, z, x, y, z, ModBlocks.pribris_burning);
 				}
 
 			} else {
@@ -85,6 +86,7 @@ public class RBMKDebrisRadiating extends RBMKDebrisBurning {
 		List<EntityLivingBase> entities = world.getEntitiesWithinAABB(EntityLivingBase.class, AxisAlignedBB.getBoundingBox(x + 0.5, y + 0.5, z + 0.5, x + 0.5, y + 0.5, z + 0.5).expand(range, range, range));
 
 		for(EntityLivingBase e : entities) {
+			if(!RadiationSources.canExposeFrom(world, x, y, z, e)) continue;
 
 			Vec3 vec = Vec3.createVectorHelper(e.posX - (x + 0.5), (e.posY + e.getEyeHeight()) - (y + 0.5), e.posZ - (z + 0.5));
 			double len = vec.lengthVector();

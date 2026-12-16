@@ -105,7 +105,7 @@ public class EntityZirnoxDebris extends EntityDebrisBase {
 
 								int rn = Math.abs(i) + Math.abs(j) + Math.abs(k);
 
-								if(rn <= 1 || rand.nextInt(rn) == 0)
+								if((rn <= 1 || rand.nextInt(rn) == 0) && canDamage(x + i, z + k))
 									worldObj.setBlockToAir(x + i, y + j, z + k);
 							}
 						}
@@ -120,7 +120,7 @@ public class EntityZirnoxDebris extends EntityDebrisBase {
 				
 				int level = this.getType() == DebrisType.ELEMENT ? 7 : 4;
 				for(EntityLivingBase e : entities) {
-					e.addPotionEffect(new PotionEffect(HbmPotion.radiation.id, 60 * 20, level));
+					if(canExpose(e)) e.addPotionEffect(new PotionEffect(HbmPotion.radiation.id, 60 * 20, level));
 				}
 			}
 

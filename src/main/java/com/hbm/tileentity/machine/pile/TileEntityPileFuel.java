@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.pile;
 
+import com.hbm.handler.radiation.RadiationSources;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.GeneralConfig;
 import com.hbm.handler.threading.PacketThreading;
@@ -29,8 +30,10 @@ public class TileEntityPileFuel extends TileEntityPileBase implements IPileNeutr
 			transmute();
 
 			if(this.heat >= this.maxHeat) {
+				java.util.UUID source = RadiationSources.machine(worldObj, xCoord, yCoord, zCoord);
 				worldObj.newExplosion(null, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, 4, true, true);
-				worldObj.setBlock(xCoord, yCoord, zCoord, ModBlocks.gas_radon_dense);
+				if(worldObj.setBlock(xCoord, yCoord, zCoord, ModBlocks.gas_radon_dense))
+					RadiationSources.record(worldObj, xCoord, yCoord, zCoord, source);
 			}
 
 			if(worldObj.rand.nextFloat() * 2F <= this.heat / (float)this.maxHeat) {

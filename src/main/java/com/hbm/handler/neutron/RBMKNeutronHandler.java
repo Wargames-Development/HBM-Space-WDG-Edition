@@ -302,7 +302,7 @@ public class RBMKNeutronHandler {
 				TileEntityRBMKBase nodeTE = (TileEntityRBMKBase) targetNode.tile;
 
 				if(!(boolean) targetNode.data.get("hasLid"))
-					ChunkRadiationManager.proxy.incrementRad(worldObj, targetPos.getX(), targetPos.getY(), targetPos.getZ(), (float) (this.fluxQuantity * 0.05F));
+					ChunkRadiationManager.proxy.emitFrom(originTE, targetPos.getX(), targetPos.getY(), targetPos.getZ(), (float) (this.fluxQuantity * 0.05F));
 
 				if(type == RBMKType.MODERATOR || nodeTE.isModerated()) {
 					moderatedCount++;
@@ -414,11 +414,11 @@ public class RBMKNeutronHandler {
 		}
 
 		public void irradiateFromFlux(BlockPos pos) {
-			ChunkRadiationManager.proxy.incrementRad(origin.tile.getWorldObj(), pos.getX(), pos.getY(), pos.getZ(), (float) (fluxQuantity * 0.05F * (1 - (double) getHits(pos) / columnHeight)));
+			ChunkRadiationManager.proxy.emitFrom(origin.tile, pos.getX(), pos.getY(), pos.getZ(), (float) (fluxQuantity * 0.05F * (1 - (double) getHits(pos) / columnHeight)));
 		}
 
 		public void irradiateFromFlux(BlockPos pos, int hits) {
-			ChunkRadiationManager.proxy.incrementRad(origin.tile.getWorldObj(), pos.getX(), pos.getY(), pos.getZ(), (float) (fluxQuantity * 0.05F * (1 - (double) hits / columnHeight)));
+			ChunkRadiationManager.proxy.emitFrom(origin.tile, pos.getX(), pos.getY(), pos.getZ(), (float) (fluxQuantity * 0.05F * (1 - (double) hits / columnHeight)));
 		}
 
 		public void moderateStream() {

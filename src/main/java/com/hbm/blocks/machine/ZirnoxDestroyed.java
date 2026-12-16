@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -54,7 +55,7 @@ public class ZirnoxDestroyed extends BlockDummyable {
 
 		if(block == Blocks.air) {
 			if(rand.nextInt(10) == 0)
-				world.setBlock(x, y + 1, z, ModBlocks.gas_meltdown);
+				RadiationSources.spread(world, x, y, z, x, y + 1, z, ModBlocks.gas_meltdown);
 
 		} else if(block == ModBlocks.foam_layer || block == ModBlocks.block_foam) {
 			if(rand.nextInt(25) == 0) {
@@ -70,7 +71,7 @@ public class ZirnoxDestroyed extends BlockDummyable {
 		}
 
 		if(rand.nextInt(10) == 0 && world.getBlock(x, y + 1, z) == Blocks.air)
-			world.setBlock(x, y + 1, z, ModBlocks.gas_meltdown);
+			RadiationSources.spread(world, x, y, z, x, y + 1, z, ModBlocks.gas_meltdown);
 
 		super.updateTick(world, x, y, z, rand);
 	}

@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.Random;
 
 import com.hbm.blocks.ModBlocks;
@@ -38,6 +39,12 @@ public class BlockOutgas extends Block {
 		return rate;
 	}
 	
+	private void emitGas(World world, int x, int y, int z, int tx, int ty, int tz) {
+		Block gas = getGas();
+		if(RadiationSources.gas(gas)) RadiationSources.spread(world, x, y, z, tx, ty, tz, gas);
+		else world.setBlock(tx, ty, tz, gas);
+	}
+
 	protected Block getGas() {
 		if(this == ModBlocks.ore_uranium_scorched ||
 				this == ModBlocks.ore_gneiss_uranium || this == ModBlocks.ore_gneiss_uranium_scorched || 
@@ -103,7 +110,7 @@ public class BlockOutgas extends Block {
 		ForgeDirection dir = ForgeDirection.getOrientation(rand.nextInt(6));
 		
 		if(world.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ) == Blocks.air) {
-			world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, getGas());
+			emitGas(world, x, y, z, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ);
 		}
 	}
 
@@ -111,7 +118,7 @@ public class BlockOutgas extends Block {
 	public void dropBlockAsItemWithChance(World world, int x, int y, int z, int meta, float chance, int fortune) {
 		
 		if(onBreak) {
-			world.setBlock(x, y, z, this.getGas());
+			emitGas(world, x, y, z, x, y, z);
 		}
 		
 		super.dropBlockAsItemWithChance(world, x, y, z, meta, chance, fortune);
@@ -125,7 +132,7 @@ public class BlockOutgas extends Block {
 			for(ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
 				
 				if(world.getBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ) == Blocks.air) {
-					world.setBlock(x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ, getGas());
+					emitGas(world, x, y, z, x + dir.offsetX, y + dir.offsetY, z + dir.offsetZ);
 				}
 			}
 		}
@@ -141,11 +148,12 @@ public class BlockOutgas extends Block {
 					for(int iz = -2; iz <= 2; iz++) {
 						
 						if(Math.abs(ix + iy + iz) < 5 && Math.abs(ix + iy + iz) > 0 && world.getBlock(x + ix, y + iy, z + iz) == Blocks.air) {
-							world.setBlock(x + ix, y + iy, z + iz, this.getGas());
+							emitGas(world, x, y, z, x + ix, y + iy, z + iz);
 						}
 					}
 				}
 			}
 		}
+		RadiationSources.record(world, x, y, z, null);
 	}
 }

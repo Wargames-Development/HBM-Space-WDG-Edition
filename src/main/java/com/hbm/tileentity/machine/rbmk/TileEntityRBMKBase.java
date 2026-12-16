@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.rbmk;
 
+import com.hbm.handler.radiation.RadiationSources;
 import api.hbm.fluidmk2.FluidNetMK2;
 
 import api.hbm.fluidmk2.FluidNode;
@@ -415,9 +416,12 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 		}
 	}
 
+	private java.util.UUID meltdownParty;
+
 	protected void spawnDebris(DebrisType type) {
 
 		EntityRBMKDebris debris = new EntityRBMKDebris(worldObj, xCoord + 0.5D, yCoord + 4D, zCoord + 0.5D, type);
+		debris.setSource(meltdownParty, xCoord, zCoord);
 		debris.motionX = worldObj.rand.nextGaussian() * 0.25D;
 		debris.motionZ = worldObj.rand.nextGaussian() * 0.25D;
 		debris.motionY = 0.25D + worldObj.rand.nextDouble() * 1.25D;
@@ -438,11 +442,13 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 	@SuppressWarnings("unchecked")
 	public void meltdown() {
 
+		java.util.UUID source = RadiationSources.machine(worldObj, xCoord, yCoord, zCoord);
 		RBMKBase.dropLids = false;
 
 		columns.clear();
 		pipes.clear();
 		getFF(xCoord, yCoord, zCoord);
+		columns.removeIf(tile -> !RadiationSources.canMove(worldObj, source, xCoord, zCoord, tile.xCoord, tile.zCoord));
 
 		int minX = xCoord;
 		int maxX = xCoord;
@@ -471,7 +477,13 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 
 			int minDist = Math.min(distFromMinX, Math.min(distFromMaxX, Math.min(distFromMinZ, distFromMaxZ)));
 
+			rbmk.meltdownParty = source;
 			rbmk.onMelt(minDist + 1);
+			for(int i = 0; i <= RBMKDials.getColumnHeight(worldObj); i++) {
+				Block block = worldObj.getBlock(rbmk.xCoord, rbmk.yCoord + i, rbmk.zCoord);
+				if(RadiationSources.tracked(block))
+					RadiationSources.record(worldObj, rbmk.xCoord, rbmk.yCoord + i, rbmk.zCoord, source);
+			}
 		}
 
 		for(TileEntityRBMKBase rbmk : columns) {
@@ -486,10 +498,9 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 
 							if(worldObj.rand.nextInt(3) == 0 && (b == ModBlocks.pribris || b == ModBlocks.pribris_burning)) {
 
-								if(RBMKBase.digamma)
-									worldObj.setBlock(x, y, z, ModBlocks.pribris_digamma);
-								else
-									worldObj.setBlock(x, y, z, ModBlocks.pribris_radiating);
+								if(RadiationSources.canMove(worldObj, source, xCoord, zCoord, x, z)
+										&& worldObj.setBlock(x, y, z, RBMKBase.digamma ? ModBlocks.pribris_digamma : ModBlocks.pribris_radiating))
+									RadiationSources.record(worldObj, x, y, z, source);
 							}
 						}
 					}
@@ -517,7 +528,7 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 				FluidNode node = itPipes.next();
 				for (BlockPos pos : node.positions) {
 					int x = pos.getX(), y = pos.getY(), z = pos.getZ();
-					if (worldObj.getTileEntity(x, y ,z) != null) {
+					if (RadiationSources.canDamage(worldObj, source, xCoord, zCoord, x, z) && worldObj.getTileEntity(x, y ,z) != null) {
 						worldObj.setBlock(x, y, z, Blocks.air);
 					}
 				}
@@ -528,6 +539,7 @@ public abstract class TileEntityRBMKBase extends TileEntityLoadedBase {
 				IFluidReceiverMK2 con = itReceivers.next();
 				if(con instanceof TileEntity) {
 					TileEntity tile = (TileEntity) con;
+					if(!RadiationSources.canDamage(worldObj, source, xCoord, zCoord, tile.xCoord, tile.zCoord)) continue;
 					if(con instanceof IOverpressurable) {
 						((IOverpressurable) con).explode(worldObj, tile.xCoord, tile.yCoord, tile.zCoord);
 					} else {

@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 
 import api.hbm.wgc.Integrations;
@@ -41,6 +42,7 @@ public class TileEntityDemonLamp extends TileEntityPartyOwned {
 		List<EntityLivingBase> entities = world.getEntitiesWithinAABB(EntityLivingBase.class, AxisAlignedBB.getBoundingBox(x + 0.5, y + 0.5, z + 0.5, x + 0.5, y + 0.5, z + 0.5).expand(range, range, range));
 
 		for(EntityLivingBase e : entities) {
+			if(!RadiationSources.canExposeFrom(worldObj, xCoord, yCoord, zCoord, e)) continue;
 			if(e instanceof EntityPlayer && !Integrations.canHarmPlayerWGC(ownerParty,e.getUniqueID(),world)) {
 				continue;
 			}

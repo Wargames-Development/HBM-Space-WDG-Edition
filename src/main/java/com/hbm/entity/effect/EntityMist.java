@@ -1,5 +1,6 @@
 package com.hbm.entity.effect;
 
+import com.hbm.handler.radiation.RadiationSources;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,14 +40,14 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 public class EntityMist extends Entity {
-	public final UUID party;
+	public UUID party;
 	public EntityMist(World world) {
 		this(world, null);
 	}
 	public EntityMist(World world, UUID owner) {
 		super(world);
 		this.noClip = true;
-		this.party = owner;
+		this.party = RadiationSources.party(world, owner);
 	}
 	public int maxAge = 150;
 	public EntityMist setArea(float width, float height) {
@@ -94,7 +95,7 @@ public class EntityMist extends Entity {
 			if(type.hasTrait(FT_VentRadiation.class)) {
 				FT_VentRadiation trait = type.getTrait(FT_VentRadiation.class);
 				if (Integrations.canIrradiateWGC(party, worldObj, ((int) Math.floor(posX))>> 4, ((int) Math.floor(posZ) >> 4))) {
-					ChunkRadiationManager.proxy.incrementRad(worldObj, (int) Math.floor(posX), (int) Math.floor(posY), (int) Math.floor(posZ), trait.getRadPerMB() * 2);
+					ChunkRadiationManager.proxy.incrementRad(worldObj, (int) Math.floor(posX), (int) Math.floor(posY), (int) Math.floor(posZ), trait.getRadPerMB() * 2, party);
 				}
 			}
 
@@ -196,7 +197,7 @@ public class EntityMist extends Entity {
 			if (type.hasTrait(FT_VentRadiation.class)) {
 				FT_VentRadiation trait = type.getTrait(FT_VentRadiation.class);
 				if (living != null) {
-					ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.CREATIVE, trait.getRadPerMB() * 5);
+					if(RadiationSources.canExpose(party, living)) ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.CREATIVE, trait.getRadPerMB() * 5);
 				}
 			}
 
@@ -251,12 +252,17 @@ public class EntityMist extends Entity {
 
 	@Override
 	protected void readEntityFromNBT(NBTTagCompound nbt) {
+		if(nbt.hasKey("partyMost")) party = new UUID(nbt.getLong("partyMost"), nbt.getLong("partyLeast"));
 		this.setType(Fluids.fromID(nbt.getInteger("type")));
 		this.setArea(nbt.getFloat("width"), nbt.getFloat("height"));
 	}
 
 	@Override
 	protected void writeEntityToNBT(NBTTagCompound nbt) {
+		if(party != null) {
+			nbt.setLong("partyMost", party.getMostSignificantBits());
+			nbt.setLong("partyLeast", party.getLeastSignificantBits());
+		}
 		nbt.setInteger("type", this.getType().getID());
 		nbt.setFloat("width", this.dataWatcher.getWatchableObjectFloat(11));
 		nbt.setFloat("height", this.dataWatcher.getWatchableObjectFloat(12));
