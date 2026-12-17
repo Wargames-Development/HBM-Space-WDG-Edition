@@ -205,6 +205,8 @@
     "hbm:item.insert_xsapi",
     "hbm:item.insert_yharonite",
     "hbm:item.iv_blood",
+    "hbm:item.jackt",
+    "hbm:item.jackt2",
     "hbm:item.jetpack_boost",
     "hbm:item.jetpack_vector",
     "hbm:item.lemon",

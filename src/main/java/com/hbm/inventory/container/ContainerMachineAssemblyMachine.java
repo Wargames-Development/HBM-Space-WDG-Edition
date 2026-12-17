@@ -4,6 +4,7 @@ import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.inventory.SlotNonRetarded;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemMachineUpgrade;
+import com.hbm.tileentity.machine.TileEntityVacuumAssembler;
 import com.hbm.util.InventoryUtil;
 
 import api.hbm.energymk2.IBatteryItem;
@@ -27,7 +28,11 @@ public class ContainerMachineAssemblyMachine extends ContainerBase {
 		// Input
 		this.addSlots(assembler, 4, 8, 18, 4, 3);
 		// Output
-		this.addSlotToContainer(new SlotCraftingOutput(invPlayer.player, assembler, 16, 98, 45));
+		if(assembler instanceof TileEntityVacuumAssembler) {
+			this.addOutputSlots(invPlayer.player, assembler, 16, 98, 27, 1, 2);
+		} else {
+			this.addSlotToContainer(new SlotCraftingOutput(invPlayer.player, assembler, 16, 98, 45));
+		}
 		
 		this.playerInv(invPlayer, 8, 174);
 	}

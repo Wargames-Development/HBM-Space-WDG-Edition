@@ -51,6 +51,8 @@ public class RenderAccessoryUtility {
 	private static ResourceLocation mlow = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeMellow.png");
 	private static ResourceLocation under = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeUnder.png");
 	private static ResourceLocation robbie = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeRobbie.png");
+	private static ResourceLocation hazmatCape = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeHazmat.png");
+	private static ResourceLocation wolfEclipses = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeWolfEclipses.png");
 	private static ResourceLocation rock = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeRockandFire.png");
 	private static ResourceLocation alcater = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeAlcater.png");
 	private static ResourceLocation jame = new ResourceLocation(RefStrings.MODID + ":textures/models/capes/CapeJame.png");
@@ -176,7 +178,10 @@ public class RenderAccessoryUtility {
 			return robbie;
 		}
 		if(uuid.equals(ShadyUtil.Hazmat__Panda)) {
-			return rock;
+			return hazmatCape;
+		}
+		if(uuid.equals(ShadyUtil.WolfEclipses)) {
+			return wolfEclipses;
 		}
 		if(uuid.equals(ShadyUtil.C1pher_jk)) {
 			return rock;

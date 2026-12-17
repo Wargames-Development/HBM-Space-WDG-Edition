@@ -47,6 +47,11 @@ public class ChunkAtmosphereHandler {
 	// Breathe easy, bub
 
 	private HashMap<Integer, HashMap<IAtmosphereProvider, AtmosphereBlob>> worldBlobs = new HashMap<>();
+
+	/** An empty vacuum and a dimension that has not loaded both return null from getAtmosphere. */
+	public boolean isWorldLoaded(World world) {
+		return worldBlobs.containsKey(world.provider.dimensionId);
+	}
 	private final int MAX_BLOB_RADIUS = 256;
 
 	// How much CO2 is converted into O2 from various growing

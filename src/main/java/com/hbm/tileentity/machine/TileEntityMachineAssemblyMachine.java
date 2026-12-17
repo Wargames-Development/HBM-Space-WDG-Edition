@@ -35,6 +35,7 @@ import api.hbm.redstoneoverradio.IRORValueProvider;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.item.ItemStack;
@@ -67,15 +68,25 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
 	public UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 	
 	public TileEntityMachineAssemblyMachine() {
-		super(17);
+		this(17);
+		this.assemblerModule = new ModuleMachineAssembler(0, this, slots)
+				.itemInput(4).itemOutput(16)
+				.fluidInput(inputTank).fluidOutput(outputTank);
+	}
+
+	protected TileEntityMachineAssemblyMachine(int size) {
+		super(size);
 		this.inputTank = new FluidTank(Fluids.NONE, 4_000);
 		this.outputTank = new FluidTank(Fluids.NONE, 4_000);
 		
 		for(int i = 0; i < this.arms.length; i++) this.arms[i] = new AssemblerArm();
-		
-		this.assemblerModule = new ModuleMachineAssembler(0, this, slots)
-				.itemInput(4).itemOutput(16)
-				.fluidInput(inputTank).fluidOutput(outputTank);
+	}
+
+	protected boolean environmentReady() { return true; }
+
+	protected void onProcessingTick() {
+		if(slots[0] != null && slots[0].getItem() == ModItems.meteorite_sword_alloyed)
+			slots[0] = new ItemStack(ModItems.meteorite_sword_machined);
 	}
 	
 	protected PortDef[] cachedPorts;
@@ -115,14 +126,11 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
 			pow += Math.min(upgradeManager.getLevel(UpgradeType.SPEED), 3) * 1D;
 			pow += Math.min(upgradeManager.getLevel(UpgradeType.OVERDRIVE), 3) * 10D / 3D;
 			
-			this.assemblerModule.update(speed, pow, true, slots[1]);
+			this.assemblerModule.update(speed, pow, environmentReady(), slots[1]);
 			this.didProcess = this.assemblerModule.didProcess;
 			if(this.assemblerModule.markDirty) this.markDirty();
 			
-			if(didProcess) {
-				if(slots[0] != null && slots[0].getItem() == ModItems.meteorite_sword_alloyed)
-					slots[0] = new ItemStack(ModItems.meteorite_sword_machined);
-			}
+			if(didProcess) onProcessingTick();
 			
 			this.networkPackNT(100);
 			
@@ -150,41 +158,45 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
 				}
 			}
 
-			for(AssemblerArm arm : arms) {
-				arm.updateInterp();
-				if(didProcess) {
-					arm.updateArm();
-				} else{
-					arm.returnToNullPos();
-				}
-				
-				if(!this.muffled && arm.prevAngles[3] != arm.angles[3] && arm.angles[3] == -0.75) {
-					MainRegistry.proxy.playSoundClient(xCoord, yCoord, zCoord, NTMSounds.ASSEMBLER_STRIKE, this.getVolume(0.5F), 1F);
-				}
-			}
-			
-			this.prevRing = this.ring;
-			
+			updateAnimation();
+		}
+	}
+
+	protected void updateAnimation() {
+		for(AssemblerArm arm : arms) {
+			arm.updateInterp();
 			if(didProcess) {
-				if(this.ring != this.ringTarget) {
-					double ringDelta = Math.abs(this.ringTarget - this.ring);
-					if(ringDelta <= this.ringSpeed) this.ring = this.ringTarget;
-					if(this.ringTarget > this.ring) this.ring += this.ringSpeed;
-					if(this.ringTarget < this.ring) this.ring -= this.ringSpeed;
-					if(this.ringTarget == this.ring) {
-						double sub = ringTarget >= 360 ? -360D : 360D;
-						this.ringTarget += sub;
-						this.ring += sub;
-						this.prevRing += sub;
-						this.ringDelay = 20 + worldObj.rand.nextInt(21);
-					}
-				} else {
-					if(this.ringDelay > 0) this.ringDelay--;
-					if(this.ringDelay <= 0) {
-						this.ringTarget += (worldObj.rand.nextDouble() * 2 - 1) * 135;
-						this.ringSpeed = 10D + worldObj.rand.nextDouble() * 5D;
-						if(!this.muffled) MainRegistry.proxy.playSoundClient(xCoord, yCoord, zCoord, NTMSounds.ASSEMBLER_START, this.getVolume(0.25F), 1.25F + worldObj.rand.nextFloat() * 0.25F);
-					}
+				arm.updateArm();
+			} else{
+				arm.returnToNullPos();
+			}
+
+			if(!this.muffled && arm.prevAngles[3] != arm.angles[3] && arm.angles[3] == -0.75) {
+				MainRegistry.proxy.playSoundClient(xCoord, yCoord, zCoord, NTMSounds.ASSEMBLER_STRIKE, this.getVolume(0.5F), 1F);
+			}
+		}
+
+		this.prevRing = this.ring;
+
+		if(didProcess) {
+			if(this.ring != this.ringTarget) {
+				double ringDelta = Math.abs(this.ringTarget - this.ring);
+				if(ringDelta <= this.ringSpeed) this.ring = this.ringTarget;
+				if(this.ringTarget > this.ring) this.ring += this.ringSpeed;
+				if(this.ringTarget < this.ring) this.ring -= this.ringSpeed;
+				if(this.ringTarget == this.ring) {
+					double sub = ringTarget >= 360 ? -360D : 360D;
+					this.ringTarget += sub;
+					this.ring += sub;
+					this.prevRing += sub;
+					this.ringDelay = 20 + worldObj.rand.nextInt(21);
+				}
+			} else {
+				if(this.ringDelay > 0) this.ringDelay--;
+				if(this.ringDelay <= 0) {
+					this.ringTarget += (worldObj.rand.nextDouble() * 2 - 1) * 135;
+					this.ringSpeed = 10D + worldObj.rand.nextDouble() * 5D;
+					if(!this.muffled) MainRegistry.proxy.playSoundClient(xCoord, yCoord, zCoord, NTMSounds.ASSEMBLER_START, this.getVolume(0.25F), 1.25F + worldObj.rand.nextFloat() * 0.25F);
 				}
 			}
 		}
@@ -314,9 +326,11 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
 		return type == UpgradeType.SPEED || type == UpgradeType.POWER || type == UpgradeType.OVERDRIVE;
 	}
 
+	protected Block getMachineBlock() { return ModBlocks.machine_assembly_machine; }
+
 	@Override
 	public void provideInfo(UpgradeType type, int level, List<String> info, boolean extendedInfo) {
-		info.add(IUpgradeInfoProvider.getStandardLabel(ModBlocks.machine_assembly_machine));
+		info.add(IUpgradeInfoProvider.getStandardLabel(getMachineBlock()));
 		if(type == UpgradeType.SPEED) {
 			info.add(EnumChatFormatting.GREEN + I18nUtil.resolveKey(KEY_SPEED, "+" + (level * 100 / 3) + "%"));
 			info.add(EnumChatFormatting.RED + I18nUtil.resolveKey(KEY_CONSUMPTION, "+" + (level * 50) + "%"));

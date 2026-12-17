@@ -28,6 +28,7 @@ public class NEIRegistry {
 		handlers.add(new CrucibleAlloyingHandler());
 		handlers.add(new CrucibleCastingHandler());
 		handlers.add(new AssemblyMachineRecipeHandler());
+		handlers.add(new VacuumAssemblerRecipeHandler());
 		handlers.add(new PrecAssRecipeHandler());
 		handlers.add(new ChemicalPlantRecipeHandler());
 		handlers.add(new RefineryRecipeHandler());

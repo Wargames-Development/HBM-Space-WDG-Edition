@@ -244,7 +244,7 @@ public class HazmatRegistry {
 			
 			for(Entry<Item, Double> entry : entries.entrySet()) {
 				writer.beginObject();				//begin object for a single recipe
-				writer.name("item").value(Item.itemRegistry.getNameForObject(entry.getKey()));
+				writer.name("item").value(com.hbm.config.BanItems.name(entry.getKey()));
 				writer.name("resistance").value(entry.getValue());
 				writer.endObject();					//end recipe object
 			}
@@ -269,7 +269,7 @@ public class HazmatRegistry {
 				
 				try {
 					String name = object.get("item").getAsString();
-					Item item = (Item) Item.itemRegistry.getObject(name);
+					Item item = com.hbm.config.BanItems.findItem(name);
 					double resistance = object.get("resistance").getAsDouble();
 					if(item != null) {
 						conf.put(item, resistance);

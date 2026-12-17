@@ -7072,8 +7072,8 @@ public class ModItems {
 		com.hbm.config.BanItems.registerItem(apple_euphemium, apple_euphemium.getUnlocalizedName());
 		GameRegistry.registerItem(watch, watch.getUnlocalizedName());
 		GameRegistry.registerItem(mask_of_infamy, mask_of_infamy.getUnlocalizedName());
-		GameRegistry.registerItem(jackt, jackt.getUnlocalizedName());
-		GameRegistry.registerItem(jackt2, jackt2.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(jackt, jackt.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(jackt2, jackt2.getUnlocalizedName());
 		GameRegistry.registerItem(jetpack_fly, jetpack_fly.getUnlocalizedName());
 		GameRegistry.registerItem(jetpack_break, jetpack_break.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(jetpack_vector, jetpack_vector.getUnlocalizedName());

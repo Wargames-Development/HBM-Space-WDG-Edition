@@ -51,6 +51,20 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 
 	public static final AssemblyMachineRecipes INSTANCE = new AssemblyMachineRecipes();
 
+	private static final String VACUUM_ASSEMBLER = "ass.vacuumassembler";
+
+	@Override
+	public void register(GenericRecipe recipe) {
+		// Older packs may still have the empty construction placeholder.
+		if(VACUUM_ASSEMBLER.equals(recipe.getInternalName())) {
+			if(recipe.inputItem == null || recipe.inputItem.length == 0 || recipe.inputItem.length > inputItemLimit()) return;
+			for(AStack input : recipe.inputItem) {
+				if(input == null || input.stacksize <= 0) return;
+			}
+		}
+		super.register(recipe);
+	}
+
 	@Override public int inputItemLimit() { return 12; }
 	@Override public int inputFluidLimit() { return 1; }
 	@Override public int outputItemLimit() { return 1; }
@@ -286,6 +300,10 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 1, EnumExpensiveType.STEEL_PLATING), new OreDictStack(CU.plate(), 4), new ComparableStack(ModItems.motor, 2)));
 		this.register(new GenericRecipe("ass.assembler").setup(200, 100).outputItems(new ItemStack(ModBlocks.machine_assembly_machine, 1))
 				.inputItems(new OreDictStack(STEEL.ingot(), 4), new OreDictStack(CU.plate(), 4), new ComparableStack(ModItems.motor, 2), new ComparableStack(ModItems.circuit, 1, EnumCircuitType.BASIC)));
+		this.register(new GenericRecipe(VACUUM_ASSEMBLER).setup(1_200, 100).outputItems(new ItemStack(ModBlocks.machine_vacuum_assembler))
+				.inputItems(new OreDictStack(STEEL.plateWelded(), 8), new OreDictStack(STAINLESS.plate(), 6),
+						new ComparableStack(ModItems.motor_desh, 2), new ComparableStack(ModItems.circuit, 4, EnumCircuitType.ADVANCED),
+						new OreDictStack(CU.wireFine(), 8)));
 		this.register(new GenericRecipe("ass.chemplant").setup(200, 100).outputItems(new ItemStack(ModBlocks.machine_chemical_plant, 1))
 				.inputItems(new OreDictStack(STEEL.ingot(), 8), new OreDictStack(CU.pipe(), 2), new ComparableStack(ModItems.plate_polymer, 16), new ComparableStack(ModItems.motor, 2), new ComparableStack(ModItems.coil_tungsten, 2), new ComparableStack(ModItems.circuit, 1, EnumCircuitType.ANALOG))
 				.inputItemsEx(new ComparableStack(ModItems.item_expensive, 3, EnumExpensiveType.STEEL_PLATING), new OreDictStack(CU.pipe(), 2), new ComparableStack(ModItems.plate_polymer, 16), new ComparableStack(ModItems.motor, 2), new ComparableStack(ModItems.coil_tungsten, 2), new ComparableStack(ModItems.circuit, 3, EnumCircuitType.ANALOG)));

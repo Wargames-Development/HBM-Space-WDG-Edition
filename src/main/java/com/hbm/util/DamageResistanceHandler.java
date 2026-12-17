@@ -340,7 +340,7 @@ public class DamageResistanceHandler {
 		writer.name("itemStats").beginArray();
 		for(Entry<Item, ResistanceStats> entry : itemStats.entrySet()) {
 			writer.beginArray().setIndent("");
-			writer.value(Item.itemRegistry.getNameForObject(entry.getKey())).setIndent("  ");
+			writer.value(com.hbm.config.BanItems.name(entry.getKey())).setIndent("  ");
 			writer.beginObject();
 			entry.getValue().serialize(writer);
 			writer.setIndent("");
@@ -381,7 +381,7 @@ public class DamageResistanceHandler {
 		JsonArray itemStatsArray = json.get("itemStats").getAsJsonArray();
 		for(JsonElement element : itemStatsArray) {
 			JsonArray statArray = element.getAsJsonArray();
-			Item item = (Item) Item.itemRegistry.getObject(statArray.get(0).getAsString());
+			Item item = com.hbm.config.BanItems.findItem(statArray.get(0).getAsString());
 			JsonObject stats = statArray.get(1).getAsJsonObject();
 			itemStats.put(item, ResistanceStats.deserialize(stats));
 		}

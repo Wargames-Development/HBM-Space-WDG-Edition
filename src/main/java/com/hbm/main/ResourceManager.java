@@ -166,6 +166,7 @@ public class ResourceManager {
 
 	//Assembler
 	public static final IModelCustom assembly_machine = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/assembly_machine.obj")).asVBO();
+	public static final IModelCustom vacuum_assembler = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/vacuum_assembler.obj")).asVBO();
 	public static final IModelCustom assembly_factory = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/machines/assembly_factory.obj")).asVBO();
 
 	//Chemplant
@@ -693,6 +694,7 @@ public class ResourceManager {
 
 	//Assembler
 	public static final ResourceLocation assembly_machine_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembly_machine.png");
+	public static final ResourceLocation vacuum_assembler_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/vacuum_assembler.png");
 	public static final ResourceLocation assemfac_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assemfac.png");
 	public static final ResourceLocation assembly_factory_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembly_factory.png");
 	public static final ResourceLocation assembly_factory_sparks_tex = new ResourceLocation(RefStrings.MODID, "textures/models/machines/assembly_factory_sparks.png");

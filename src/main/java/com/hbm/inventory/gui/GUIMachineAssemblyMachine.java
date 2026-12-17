@@ -52,10 +52,12 @@ public class GUIMachineAssemblyMachine extends GuiInfoContainerProcessor {
 		this.fontRendererObj.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
 	}
 
+	protected void drawMachineIndicators() { }
+
 	@Override
 	protected void drawGuiContainerBackgroundLayer(float p_146976_1_, int p_146976_2_, int p_146976_3_) {
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-		Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(getTexture());
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 
 		int p = (int) (assembler.power * 61 / assembler.maxPower);
@@ -68,6 +70,7 @@ public class GUIMachineAssemblyMachine extends GuiInfoContainerProcessor {
 
 		GenericRecipe recipe = assembler.assemblerModule.getRecipe();
 		this.renderStandardLEDs(assembler.didProcess, recipe, assembler.power, 51, 121, 195, 0);
+		drawMachineIndicators();
 		this.renderRecipeIcons();
 
 		assembler.inputTank.renderTank(guiLeft + 8, guiTop + 115, this.zLevel, 52, 16, 1);
