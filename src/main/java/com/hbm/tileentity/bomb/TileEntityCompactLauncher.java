@@ -31,6 +31,8 @@ import com.hbm.util.fauxpointtwelve.DirPos;
 import api.hbm.energymk2.IEnergyReceiverMK2;
 import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import api.hbm.item.IDesignatorItem;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -49,7 +51,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityCompactLauncher extends TileEntityLoadedBase implements ISidedInventory, IEnergyReceiverMK2, IFluidStandardReceiverMK2, IGUIProvider, IBufPacketReceiver, IRadarCommandReceiver {
+public class TileEntityCompactLauncher extends TileEntityLoadedBase implements ISidedInventory, IEnergyReceiverMK2, IFluidStandardReceiverMK2, IGUIProvider, IBufPacketReceiver, IRadarCommandReceiver, IRORValueProvider, IRORInteractive {
 
 	public ItemStack slots[];
 
@@ -64,7 +66,6 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 	private static final int[] access = new int[] { 0 };
 
 	private String customName;
-	private UUID ownerParty;
 
 	public TileEntityCompactLauncher() {
 		slots = new ItemStack[8];
@@ -278,7 +279,7 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 
 	public boolean canLaunch() {
 
-		if(power >= maxPower * 0.75 && isMissileValid() && hasDesignator() && hasFuel())
+		if(power >= maxPower * 0.75 && isMissileValid() && hasFuel())
 			return true;
 
 		return false;
@@ -286,12 +287,12 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 
 	@Override
 	public boolean sendCommandEntity(Entity target) {
-		return sendCommandPosition((int) Math.floor(target.posX), yCoord, (int) Math.floor(target.posX));
+		return sendCommandPosition((int) Math.floor(target.posX), yCoord, (int) Math.floor(target.posZ));
 	}
 
 	@Override
 	public boolean sendCommandPosition(int x, int y, int z) {
-		if(!canLaunch()) return false;
+		if(!canLaunch() || !Integrations.canTargetBlockWGC(getOwnerParty(), worldObj, x, y, z)) return false;
 		this.launchTo(x, z);
 		return true;
 	}
@@ -305,9 +306,7 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 				Vec3 coords = designator.getCoords(worldObj, slots[1], xCoord, yCoord, zCoord);
 				int tX = (int) Math.floor(coords.xCoord);
 				int tZ = (int) Math.floor(coords.zCoord);
-				if(Integrations.canTargetBlockWGC(ownerParty,worldObj,tX,0,tZ)) {
-					this.launchTo(tX, tZ);
-				}
+				sendCommandPosition(tX, 0, tZ);
 			}
 		}
 	}
@@ -331,7 +330,7 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 
 		target.rotateAroundY(worldObj.rand.nextFloat() * 360);
 
-		EntityMissileCustom missile = new EntityMissileCustom(worldObj, xCoord + 0.5F, yCoord + 2.5F, zCoord + 0.5F, tX + (int)target.xCoord, tZ + (int)target.zCoord, getStruct(slots[0]));
+		EntityMissileCustom missile = new EntityMissileCustom(worldObj, xCoord + 0.5F, yCoord + 2.5F, zCoord + 0.5F, tX + (int)target.xCoord, tZ + (int)target.zCoord, getStruct(slots[0]), getOwnerParty());
 		worldObj.spawnEntityInWorld(missile);
 
 		subtractFuel();
@@ -402,7 +401,6 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 	public boolean hasDesignator() {
 
 		if(slots[1] != null && slots[1].getItem() instanceof IDesignatorItem && ((IDesignatorItem)slots[1].getItem()).isReady(worldObj, slots[1], xCoord, yCoord, zCoord)) {
-			ownerParty = ((IDesignatorItem) slots[1].getItem()).getOwnerParty(slots[1]);
 			return true;
 		}
 
@@ -509,6 +507,50 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 				break;
 			default: break;
 		}
+	}
+
+	@Override
+	public String[] getFunctionInfo() {
+		return new String[] {
+			PREFIX_VALUE + "power",
+			PREFIX_VALUE + "solid",
+			PREFIX_VALUE + "fuel",
+			PREFIX_VALUE + "oxidizer",
+			PREFIX_VALUE + "canlaunch",
+			PREFIX_FUNCTION + "launch",
+			PREFIX_FUNCTION + "launch" + NAME_SEPARATOR + "entity",
+			PREFIX_FUNCTION + "launch" + NAME_SEPARATOR + "x" + PARAM_SEPARATOR + "z"
+		};
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		if((PREFIX_VALUE + "power").equals(name))		return "" + this.power;
+		if((PREFIX_VALUE + "solid").equals(name))		return "" + this.solid;
+		if((PREFIX_VALUE + "fuel").equals(name))		return "" + this.tanks[0].getFill();
+		if((PREFIX_VALUE + "oxidizer").equals(name))	return "" + this.tanks[1].getFill();
+		if((PREFIX_VALUE + "canlaunch").equals(name))	return this.canLaunch() ? "1" : "0";
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if((PREFIX_FUNCTION + "launch").equals(name)) {
+			switch (params.length) {
+				case 0:
+					if (this.canLaunch()) this.launchFromDesignator();
+					return null;
+				case 1:
+					Entity entity = worldObj.getEntityByID(IRORInteractive.parseInt(params[0]));
+					if(entity != null && entity.isEntityAlive()) sendCommandEntity(entity);
+					return null;
+				case 2:
+					sendCommandPosition(IRORInteractive.parseInt(params[0]), 0, IRORInteractive.parseInt(params[1]));
+					return null;
+			}
+		}
+
+		return null;
 	}
 
 	@Override
@@ -649,6 +691,6 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 	}
 
 	public UUID getOwnerParty() {
-		return ownerParty;
+		return IDesignatorItem.ownerOf(slots[1]);
 	}
 }

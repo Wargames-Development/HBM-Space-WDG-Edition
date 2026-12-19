@@ -44,6 +44,8 @@ import com.hbm.util.fauxpointtwelve.BlockPos;
 import api.hbm.energymk2.IEnergyReceiverMK2;
 import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import api.hbm.item.IDesignatorItem;
+import api.hbm.redstoneoverradio.IRORInteractive;
+import api.hbm.redstoneoverradio.IRORValueProvider;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
@@ -59,7 +61,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 @Optional.InterfaceList({@Optional.Interface(iface = "li.cil.oc.api.network.SimpleComponent", modid = "OpenComputers")})
-public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardReceiverMK2, IGUIProvider, IRadarCommandReceiver, SimpleComponent, CompatHandler.OCComponent, IFluidCopiable, IPartyOwned {
+public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardReceiverMK2, IGUIProvider, IRadarCommandReceiver, SimpleComponent, CompatHandler.OCComponent, IFluidCopiable, IRORValueProvider, IRORInteractive, IPartyOwned {
 	
 	/** Automatic instantiation of generic missiles, i.e. everything that both extends EntityMissileBaseNT and needs a designator */
 	public static final HashMap<ComparableStack, Class<? extends EntityMissileBaseNT>> missiles = new HashMap();
@@ -115,8 +117,6 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 	public static final int STATE_READY = 2;
 
 	public FluidTank[] tanks;
-
-	private UUID ownerParty;
 
 	public TileEntityLaunchPadBase() {
 		super(7);
@@ -340,7 +340,7 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 
 		if(clazz != null) {
 			try {
-				EntityMissileBaseNT missile = clazz.getConstructor(World.class, float.class, float.class, float.class, int.class, int.class,UUID.class).newInstance(worldObj, xCoord + 0.5F, yCoord + (float) getLaunchOffset() /* Position arguments need to be floats, jackass */, zCoord + 0.5F, targetX, targetZ,ownerParty);
+				EntityMissileBaseNT missile = clazz.getConstructor(World.class, float.class, float.class, float.class, int.class, int.class, UUID.class).newInstance(worldObj, xCoord + 0.5F, yCoord + (float) getLaunchOffset() /* Position arguments need to be floats, jackass */, zCoord + 0.5F, targetX, targetZ, getOwner());
 				if(GeneralConfig.enableExtendedLogging) MainRegistry.logger.log(Level.INFO, "[MISSILE] Tried to launch missile at " + xCoord + " / " + yCoord + " / " + zCoord + " to " + xCoord + " / " + zCoord + "!");
 				missile.getDataWatcher().updateObject(3, (byte) MathHelper.clamp_int(this.getBlockMetadata() - 10, 2, 5));
 				return missile;
@@ -384,7 +384,6 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 
 		if(slots[1] != null && slots[1].getItem() instanceof IDesignatorItem) {
 			IDesignatorItem designator = (IDesignatorItem) slots[1].getItem();
-			ownerParty = designator.getOwnerParty(slots[1]);
 			if(needsDesignator) {
 				if(!designator.isReady(worldObj, slots[1], xCoord, yCoord, zCoord)) return BombReturnCode.ERROR_MISSING_COMPONENT;
 
@@ -401,31 +400,25 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 	}
 
 	public BombReturnCode launchToEntity(Entity entity) {
-		if(!canLaunch()) return BombReturnCode.ERROR_MISSING_COMPONENT;
-
-		Entity e = instantiateMissile((int) Math.floor(entity.posX), (int) Math.floor(entity.posZ));
-		if(e != null) {
-
-			if(e instanceof EntityMissileAntiBallistic) {
-				EntityMissileAntiBallistic abm = (EntityMissileAntiBallistic) e;
-				abm.tracking = entity;
-			}
-
-			finalizeLaunch(e);
-			return BombReturnCode.LAUNCHED;
-		}
-		return BombReturnCode.ERROR_MISSING_COMPONENT;
+		return launchAt((int) Math.floor(entity.posX), (int) Math.floor(entity.posZ), entity);
 	}
 
 	public BombReturnCode launchToCoordinate(int targetX, int targetZ) {
+		return launchAt(targetX, targetZ, null);
+	}
+
+	private BombReturnCode launchAt(int targetX, int targetZ, Entity target) {
 		if(!canLaunch()) return BombReturnCode.ERROR_MISSING_COMPONENT;
 
-		Entity e = instantiateMissile(targetX, targetZ);
-		if((e != null && Integrations.canTargetBlockWGC(ownerParty,worldObj,targetX,0,targetZ)) || e instanceof  EntityMissileAntiBallistic) {
-			finalizeLaunch(e);
-			return BombReturnCode.LAUNCHED;
+		Entity missile = instantiateMissile(targetX, targetZ);
+		if(missile == null) return BombReturnCode.ERROR_MISSING_COMPONENT;
+		if(missile instanceof EntityMissileAntiBallistic) {
+			((EntityMissileAntiBallistic) missile).tracking = target;
+		} else if(!Integrations.canTargetBlockWGC(getOwner(), worldObj, targetX, 0, targetZ)) {
+			return BombReturnCode.ERROR_MISSING_COMPONENT;
 		}
-		return BombReturnCode.ERROR_MISSING_COMPONENT;
+		finalizeLaunch(missile);
+		return BombReturnCode.LAUNCHED;
 	}
 
 	@Override
@@ -473,6 +466,52 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 	public abstract boolean isReadyForLaunch();
 	public abstract double getLaunchOffset();
 
+	@Override
+	public String[] getFunctionInfo() {
+		return new String[] {
+			PREFIX_VALUE + "state",
+			PREFIX_VALUE + "power",
+			PREFIX_VALUE + "fuel",
+			PREFIX_VALUE + "oxidizer",
+			PREFIX_VALUE + "canlaunch",
+			PREFIX_FUNCTION + "launch",
+			PREFIX_FUNCTION + "launch" + NAME_SEPARATOR + "entity",
+			PREFIX_FUNCTION + "launch" + NAME_SEPARATOR + "x" + PARAM_SEPARATOR + "z"
+		};
+	}
+
+	@Override
+	public String provideRORValue(String name) {
+		if((PREFIX_VALUE + "state").equals(name))		return "" + this.state;
+		if((PREFIX_VALUE + "power").equals(name))		return "" + this.power;
+		if((PREFIX_VALUE + "fuel").equals(name))		return "" + this.tanks[0].getFill();
+		if((PREFIX_VALUE + "oxidizer").equals(name))	return "" + this.tanks[1].getFill();
+		if((PREFIX_VALUE + "canlaunch").equals(name))	return this.canLaunch() ? "1" : "0";
+		return null;
+	}
+
+	@Override
+	public String runRORFunction(String name, String[] params) {
+		if((PREFIX_FUNCTION + "launch").equals(name)) {
+			switch (params.length) {
+				case 0:
+					this.launchFromDesignator();
+					return null;
+				case 1:
+					Entity entity = this.worldObj.getEntityByID(IRORInteractive.parseInt(params[0]));
+					if (entity != null && entity.isEntityAlive()) this.launchToEntity(entity);
+					return null;
+				case 2:
+					this.launchToCoordinate(
+						IRORInteractive.parseInt(params[0]),
+						IRORInteractive.parseInt(params[1]));
+					return null;
+			}
+		}
+
+		return null;
+	}
+	
 	// do some opencomputer stuff
 	@Override
 	@Optional.Method(modid = "OpenComputers")
@@ -591,12 +630,9 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 		return null;
 	}
 
-	public UUID getOwner(){
-		if(slots[1] != null && slots[1].getItem() instanceof IDesignatorItem) {
-			IDesignatorItem designator = (IDesignatorItem) slots[1].getItem();
-			return designator.getOwnerParty(slots[1]);
-		}
-		return null;
+	@Override
+	public UUID getOwner() {
+		return IDesignatorItem.ownerOf(slots[1]);
 	}
 	public void setOwner(UUID owner){
 	}

@@ -8,7 +8,7 @@ java=Path(os.environ['JAVA_HOME'])/'bin'
 with tempfile.TemporaryDirectory(prefix='hbm-banitems-lifecycle-') as temporary:
  work=Path(temporary);cpfile=work/'classpath.txt';init=work/'classpath.gradle'
  init.write_text("allprojects { afterEvaluate { task banItemsClasspath { doLast { new File("+repr(str(cpfile))+").text = sourceSets.main.runtimeClasspath.asPath } } } }")
- subprocess.run([str(r/'gradlew'),'classes','banItemsClasspath','--offline','--no-daemon','--init-script',str(init)],cwd=r,check=True)
+ subprocess.run([str(r/('gradlew.bat' if os.name == 'nt' else 'gradlew')),'classes','banItemsClasspath','--offline','--no-daemon','--init-script',str(init)],cwd=r,check=True)
  # ForgeGradle 1.2 appends the cached launcher during runServer execution, not in its declared classpath.
  start=Path.home()/'.gradle/caches/minecraft/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/start'
  if not (start/'GradleStartServer.class').exists(): raise RuntimeError('Run the development server task once to generate GradleStartServer')

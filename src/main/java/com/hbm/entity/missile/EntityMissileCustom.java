@@ -2,6 +2,7 @@ package com.hbm.entity.missile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.entity.effect.EntityNukeTorex;
@@ -39,7 +40,12 @@ public class EntityMissileCustom extends EntityMissileBaseNT implements IChunkLo
 	}
 
 	public EntityMissileCustom(World world, float x, float y, float z, int a, int b, MissileStruct template) {
+		this(world, x, y, z, a, b, template, null);
+	}
+
+	public EntityMissileCustom(World world, float x, float y, float z, int a, int b, MissileStruct template, UUID ownerParty) {
 		super(world);
+		this.ownerParty = ownerParty;
 		this.ignoreFrustumCheck = true;
 		this.setLocationAndAngles(x, y, z, 0, 0);
 		startX = (int) x;

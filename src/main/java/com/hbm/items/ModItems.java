@@ -1645,6 +1645,7 @@ public class ModItems {
 	public static Item gun_autoshotgun_sexy;
 	public static Item gun_autoshotgun_heretic;
 	public static Item gun_quadro;
+	public static Item gun_fliegerfaust;
 	public static Item gun_lag;
 	public static Item gun_minigun;
 	public static Item gun_minigun_dual;
@@ -6467,6 +6468,7 @@ public class ModItems {
 		com.hbm.config.BanItems.registerItem(gun_fatman, gun_fatman.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(gun_lasrifle, gun_lasrifle.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(gun_stinger, gun_stinger.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(gun_fliegerfaust, gun_fliegerfaust.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(gun_coilgun, gun_coilgun.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(gun_hangman, gun_hangman.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(gun_mas36, gun_mas36.getUnlocalizedName());

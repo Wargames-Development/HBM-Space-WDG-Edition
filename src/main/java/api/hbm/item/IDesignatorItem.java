@@ -20,6 +20,12 @@ public interface IDesignatorItem {
 	public boolean isReady(World world, ItemStack stack, int x, int y, int z);
 	public UUID getOwnerParty(ItemStack stack);
 
+	/** Radio launches may have no designator, or an unprogrammed one. */
+	static UUID ownerOf(ItemStack stack) {
+		if(stack == null || !stack.hasTagCompound() || !(stack.getItem() instanceof IDesignatorItem)) return null;
+		return ((IDesignatorItem) stack.getItem()).getOwnerParty(stack);
+	}
+
 	/**
 	 * The target position if the designator is ready
 	 * @param world

@@ -72,8 +72,8 @@ public class BanItemsLifecycleChecks {
         try(Reader reader = new InputStreamReader(BanItems.class.getResourceAsStream("/assets/hbm/banitems-default.json"), "UTF-8")) {
             profile = new JsonParser().parse(reader).getAsJsonObject();
         }
-        check(profile.getAsJsonArray("disabled").size() == 314, "whole registration fixture count");
-        check(profile.getAsJsonArray("metadata").size() == 93, "exact metadata fixture count");
+        check(profile.getAsJsonArray("disabled").size() == 315, "whole registration fixture count");
+        check(profile.getAsJsonArray("metadata").size() == 94, "exact metadata fixture count");
         for(JsonElement element : profile.getAsJsonArray("disabled")) {
             String name = element.getAsString();
             check(Item.itemRegistry.containsKey(name) != BanItems.enabled, "item registration " + name);
@@ -102,6 +102,8 @@ public class BanItemsLifecycleChecks {
         com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo artillery = com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo.G26_FLARE_ARTILLERY;
         check(artillery.ordinal() == 95, "artillery flare keeps saved metadata identity");
         check(!BanItems.disabled(new ItemStack(ModItems.ammo_standard, 1, artillery.ordinal())), "artillery flare remains available");
+        check(com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo.ROCKET_MICRO.ordinal() == 96, "micro rocket follows existing WDG ammo");
+        check(BanItems.disabled(new ItemStack(ModItems.gun_fliegerfaust)) == BanItems.enabled, "Fliegerfaust follows weapon profile");
         int retained = 0;
         for(String line : Files.readAllLines(Paths.get("keep-variants.csv"))) {
             if(line.startsWith("registry,") || line.trim().isEmpty()) continue;
@@ -224,9 +226,11 @@ public class BanItemsLifecycleChecks {
             if(line.startsWith("pool,") || line.trim().isEmpty()) continue;
             String[] parts = line.split(",");
             ItemPool pool = ItemPool.pools.get(parts[0]);
-            check(pool != null && pool.pool.length == Integer.parseInt(parts[1]), "original entry count retained: " + parts[0]);
+            // The October audit predates the upstream Fliegerfaust entry.
+            boolean weapons = parts[0].equals("POOL_WEAPONS");
+            check(pool != null && pool.pool.length == Integer.parseInt(parts[1]) + (weapons ? 1 : 0), "entry count: " + parts[0]);
             int weight = 0; for(WeightedRandomChestContent entry : pool.pool) weight += entry.itemWeight;
-            check(weight == Integer.parseInt(parts[4]), "original probability mass retained: " + parts[0]);
+            check(weight == Integer.parseInt(parts[4]) + (weapons ? 20 : 0), "probability mass: " + parts[0]);
         }
     }
 }
