@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory(prefix='hbm-banitems-lifecycle-') as temporary:
   if optional:
    (world/'config').mkdir(exist_ok=True)
    defaults=json.loads((r/'src/main/resources/assets/hbm/banitems-default.json').read_text())['disabled']
+   defaults.remove('hbm:tile.mine_shrap')  # revision 2 fixture
    (world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=true\n I:registrationRevision=2\n S:disabledRegistrations <\n'+'\n'.join('  '+name for name in defaults+['hbm:item.insert_cmb'])+'\n >\n}\n')
    (world/'expect-insert-cmb-disabled').write_text('test fixture\n')
   audit=r/'docs/banitems-audit-2026-10-20'

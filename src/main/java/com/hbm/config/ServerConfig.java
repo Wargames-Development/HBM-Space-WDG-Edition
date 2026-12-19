@@ -12,6 +12,9 @@ public class ServerConfig extends RunningConfig {
 	public static HashMap<String, ConfigWrapper> configMap = new HashMap();
 
 	public static ConfigWrapper<Boolean> DAMAGE_COMPATIBILITY_MODE =	new ConfigWrapper(false);
+	// Contact damage before MCHELI's hitbox and vehicle explosion multipliers.
+	public static ConfigWrapper<Float> MINE_HE_VEHICLE_DAMAGE =			new ConfigWrapper(400F);
+	public static ConfigWrapper<Float> MINE_NAVAL_VEHICLE_DAMAGE =		new ConfigWrapper(2000F);
 	public static ConfigWrapper<Float> MINE_AP_DAMAGE =					new ConfigWrapper(10F);
 	public static ConfigWrapper<Float> MINE_HE_DAMAGE =					new ConfigWrapper(35F);
 	public static ConfigWrapper<Float> MINE_SHRAP_DAMAGE =				new ConfigWrapper(7.5F);
@@ -33,6 +36,8 @@ public class ServerConfig extends RunningConfig {
 
 	private static void initDefaults() {
 		configMap.put("DAMAGE_COMPATIBILITY_MODE", DAMAGE_COMPATIBILITY_MODE);
+		configMap.put("MINE_HE_VEHICLE_DAMAGE", MINE_HE_VEHICLE_DAMAGE);
+		configMap.put("MINE_NAVAL_VEHICLE_DAMAGE", MINE_NAVAL_VEHICLE_DAMAGE);
 		configMap.put("MINE_AP_DAMAGE", MINE_AP_DAMAGE);
 		configMap.put("MINE_HE_DAMAGE", MINE_HE_DAMAGE);
 		configMap.put("MINE_SHRAP_DAMAGE", MINE_SHRAP_DAMAGE);

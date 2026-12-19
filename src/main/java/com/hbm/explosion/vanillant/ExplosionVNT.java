@@ -82,6 +82,11 @@ public class ExplosionVNT {
 		if(this.world == null) return;
 		if(!this.world.isRemote && !Integrations.canDetonateWGC(this.ownerParty, this.world, (int) Math.floor(this.posX), (int) Math.floor(this.posY), (int) Math.floor(this.posZ))) return;
 
+		// MCHELI's hbmNT weapons use VNT instead of its native explosion callback.
+		if(this.exploder != null && this.exploder.getClass().getName().startsWith("mcheli.weapon.")) {
+			com.hbm.blocks.bomb.Landmine.triggerNearby(world, ownerParty, posX, posY, posZ, size);
+		}
+
 		this.compat.exploder = this.exploder;
 		this.compat.explosionSize = this.size;
 

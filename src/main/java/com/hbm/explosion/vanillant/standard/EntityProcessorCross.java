@@ -75,7 +75,7 @@ public class EntityProcessorCross implements IEntityProcessor {
 
 		List list = world.getEntitiesWithinAABBExcludingEntity(allowSelfDamage ? null : explosion.exploder, AxisAlignedBB.getBoundingBox(minX, minY, minZ, maxX, maxY, maxZ));
 
-		ForgeEventFactory.onExplosionDetonate(world, explosion.compat, list, size);
+		onDetonate(explosion, list, size);
 
 		Vec3[] nodes;
 
@@ -161,6 +161,10 @@ public class EntityProcessorCross implements IEntityProcessor {
 		}
 
 		return affectedPlayers;
+	}
+
+	protected void onDetonate(ExplosionVNT explosion, List<Entity> targets, float radius) {
+		ForgeEventFactory.onExplosionDetonate(explosion.world, explosion.compat, targets, radius);
 	}
 
 	public static boolean shouldDealKnockback(Entity entity) {

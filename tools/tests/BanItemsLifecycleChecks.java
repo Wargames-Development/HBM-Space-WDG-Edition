@@ -72,7 +72,7 @@ public class BanItemsLifecycleChecks {
         try(Reader reader = new InputStreamReader(BanItems.class.getResourceAsStream("/assets/hbm/banitems-default.json"), "UTF-8")) {
             profile = new JsonParser().parse(reader).getAsJsonObject();
         }
-        check(profile.getAsJsonArray("disabled").size() == 341, "whole registration fixture count");
+        check(profile.getAsJsonArray("disabled").size() == 342, "whole registration fixture count");
         check(profile.getAsJsonArray("metadata").size() == 94, "exact metadata fixture count");
         for(JsonElement element : profile.getAsJsonArray("disabled")) {
             String name = element.getAsString();

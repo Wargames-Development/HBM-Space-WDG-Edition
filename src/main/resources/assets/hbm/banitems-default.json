@@ -336,6 +336,7 @@
     "hbm:tile.broadcaster_pc",
     "hbm:tile.float_bomb",
     "hbm:tile.machine_missile_assembly",
+    "hbm:tile.mine_shrap",
     "hbm:tile.nuke_antimatter",
     "hbm:tile.nuke_custom",
     "hbm:tile.nuke_fleija",

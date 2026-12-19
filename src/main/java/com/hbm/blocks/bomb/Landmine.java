@@ -1,7 +1,11 @@
 package com.hbm.blocks.bomb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+
+import api.hbm.wgc.Integrations;
 
 import org.apache.logging.log4j.Level;
 
@@ -36,6 +40,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -89,6 +94,7 @@ public class Landmine extends BlockContainer implements IBomb {
 
 		if(world.isBlockIndirectlyGettingPowered(x, y, z)) {
 			explode(world, x, y, z);
+			return;
 		}
 
 		if(!World.doesBlockHaveSolidTopSurface(world, x, y - 1, z) && !BlockFence.func_149825_a(world.getBlock(x, y - 1, z))) {
@@ -155,20 +161,52 @@ public class Landmine extends BlockContainer implements IBomb {
 		return false;
 	}
 
+	/** Called by MCHELI even for line charges that do not break terrain. */
+	public static void triggerNearby(World world, UUID shooter, double x, double y, double z, float strength) {
+		if(world == null || world.isRemote || !Float.isFinite(strength) || strength <= 0) return;
+		if(!Integrations.canDetonateWGC(shooter, world, MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))) return;
+		double radius = Math.min(16, strength);
+		List<TileEntityLandmine> mines = new ArrayList<>();
+		for(int cx = MathHelper.floor_double(x - radius) >> 4; cx <= MathHelper.floor_double(x + radius) >> 4; cx++) {
+			for(int cz = MathHelper.floor_double(z - radius) >> 4; cz <= MathHelper.floor_double(z + radius) >> 4; cz++) {
+				if(!world.getChunkProvider().chunkExists(cx, cz)) continue;
+				for(Object tile : world.getChunkFromChunkCoords(cx, cz).chunkTileEntityMap.values()) {
+					if(!(tile instanceof TileEntityLandmine)) continue;
+					TileEntityLandmine mine = (TileEntityLandmine) tile;
+					if(mine.isArmed() && mine.getDistanceFrom(x, y, z) <= radius * radius) mines.add(mine);
+				}
+			}
+		}
+		// Detonation can invalidate other tiles, so leave the chunk maps before changing the world.
+		for(TileEntityLandmine mine : mines) {
+			int mx = mine.xCoord, my = mine.yCoord, mz = mine.zCoord;
+			if(mine.isInvalid() || world.getTileEntity(mx, my, mz) != mine) continue;
+			Block block = world.getBlock(mx, my, mz);
+			if(!(block instanceof Landmine) || block == ModBlocks.mine_naval) continue;
+			if(Integrations.canExplodeBlockWGC(shooter, world, mx, mz) && Integrations.canDetonateWGC(mine.getOwner(), world, mx, my, mz)) {
+				((Landmine) block).explode(world, mx, my, mz);
+			}
+		}
+	}
+
 	@Override
 	public BombReturnCode explode(World world, int x, int y, int z) {
 
 		if(!world.isRemote) {
 			UUID party = getOwnerParty(world, x, y, z);
-			if(party == null) {
-				party = explosionOwnerCache.get();
+			if(party == null && world.getBlock(x, y, z) != this) party = explosionOwnerCache.get();
+			explosionOwnerCache.remove();
+			boolean previousSafeMode = safeMode;
+			safeMode = true;
+			try {
+				world.func_147480_a(x, y, z, false);
+			} finally {
+				safeMode = previousSafeMode;
+				explosionOwnerCache.remove();
 			}
-			Landmine.safeMode = true;
-			world.func_147480_a(x, y, z, false);
-			Landmine.safeMode = false;
 			if(this == ModBlocks.mine_ap) {
 				ExplosionVNT vnt = new ExplosionVNT(world, x + 0.5, y + 0.5, z + 0.5, 3F, party);
-				vnt.setEntityProcessor(new EntityProcessorCrossSmooth(0.5, ServerConfig.MINE_AP_DAMAGE.get()).setupPiercing(5F, 0.2F));
+				vnt.setEntityProcessor(new MineVehicleCompat.Processor(this, 0.5, ServerConfig.MINE_AP_DAMAGE.get()).setupPiercing(5F, 0.2F));
 				vnt.setPlayerProcessor(new PlayerProcessorStandard());
 				vnt.setSFX(new ExplosionEffectWeapon(5, 1F, 0.5F));
 				vnt.explode();
@@ -176,7 +214,7 @@ public class Landmine extends BlockContainer implements IBomb {
 				ExplosionVNT vnt = new ExplosionVNT(world, x + 0.5, y + 0.5, z + 0.5, 4F, party);
 				vnt.setBlockAllocator(new BlockAllocatorStandard());
 				vnt.setBlockProcessor(new BlockProcessorStandard());
-				vnt.setEntityProcessor(new EntityProcessorCrossSmooth(1, ServerConfig.MINE_HE_DAMAGE.get()).setupPiercing(15F, 0.2F));
+				vnt.setEntityProcessor(new MineVehicleCompat.Processor(this, 1, ServerConfig.MINE_HE_DAMAGE.get()).setupPiercing(15F, 0.2F));
 				vnt.setPlayerProcessor(new PlayerProcessorStandard());
 				vnt.setSFX(new ExplosionEffectWeapon(15, 3.5F, 1.25F));
 				vnt.explode();
@@ -190,10 +228,10 @@ public class Landmine extends BlockContainer implements IBomb {
 				ExplosionLarge.spawnShrapnelShower(world, x + 0.5, y + 0.5, z + 0.5, 0, 1D, 0, 45, 0.2D,party);
 				ExplosionLarge.spawnShrapnels(world, x + 0.5, y + 0.5, z + 0.5, 5,party);
 			} else if(this == ModBlocks.mine_naval) {
-				ExplosionVNT vnt = new ExplosionVNT(world, x + 5, y + 5, z + 5, 25F, party);
+				ExplosionVNT vnt = new ExplosionVNT(world, x + 0.5, y + 0.5, z + 0.5, 25F, party);
 				vnt.setBlockAllocator(new BlockAllocatorWater(32));
 				vnt.setBlockProcessor(new BlockProcessorStandard());
-				vnt.setEntityProcessor(new EntityProcessorCrossSmooth(0.5, ServerConfig.MINE_NAVAL_DAMAGE.get()).setupPiercing(5F, 0.2F));
+				vnt.setEntityProcessor(new MineVehicleCompat.Processor(this, 0.5, ServerConfig.MINE_NAVAL_DAMAGE.get()).setupPiercing(5F, 0.2F));
 				vnt.setPlayerProcessor(new PlayerProcessorStandard());
 				vnt.setSFX(new ExplosionEffectWeapon(10, 1F, 0.5F));
 				vnt.explode();

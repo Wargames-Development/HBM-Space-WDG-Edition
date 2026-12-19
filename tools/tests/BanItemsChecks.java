@@ -40,6 +40,7 @@ public class BanItemsChecks {
                 for(String part : new String[]{"helmet", "plate", "legs", "boots"})
                     check(BanItems.disabledName("hbm:item." + set + "_" + part), "default ban " + set + "_" + part);
             check(!BanItems.disabledName("hbm:item.insert_cmb"), "CMB insert enabled by default");
+            check(BanItems.disabledName("hbm:tile.mine_shrap"), "shrapnel mine banned by default");
             check(BanItems.supportedRegistrationNames().contains("hbm:item.insert_cmb"), "CMB insert remains configurable");
             String[] initialNames = config.get("wdg_banitems", "disabledRegistrations", new String[0]).getStringList();
             String[] legacyNames = java.util.Arrays.copyOf(initialNames, initialNames.length + 1);
@@ -56,13 +57,14 @@ public class BanItemsChecks {
             BanItems.load(legacy);
             check(BanItems.disabledName("hbm:item.gun_flaregun") && !BanItems.disabledName("hbm:item.ammo_bag"), "keep unrelated custom settings");
             check(!BanItems.disabledName("hbm:item.insert_cmb"), "remove old insert ban");
-            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 28, "add exactly 27 bans");
+            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 29, "add exactly 28 bans");
+            check(BanItems.disabledName("hbm:tile.mine_shrap"), "migrate shrapnel mine ban");
             legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
             legacy.save();
             Configuration edited = new Configuration(path);
             edited.load();
             BanItems.load(edited);
-            check(BanItems.disabledName("hbm:item.insert_cmb") && !BanItems.disabledName("hbm:item.wings_limp"), "migration runs only once");
+            check(BanItems.disabledName("hbm:item.insert_cmb") && !BanItems.disabledName("hbm:item.wings_limp") && !BanItems.disabledName("hbm:tile.mine_shrap"), "migration runs only once");
             config.get("wdg_banitems", "disabledRegistrations", initialNames).set(new String[]{"hbm:item.unreviewed_example"});
             boolean rejected = false;
             try { BanItems.load(config); }

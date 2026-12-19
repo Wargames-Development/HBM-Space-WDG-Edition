@@ -4,12 +4,15 @@ import java.util.List;
 import java.util.UUID;
 
 import api.hbm.tile.IPartyOwned;
+import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.bomb.Landmine;
+import com.hbm.blocks.bomb.MineVehicleCompat;
 import com.hbm.main.MainRegistry;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureType;
@@ -23,6 +26,10 @@ public class TileEntityLandmine extends TileEntity implements IPartyOwned {
 	private boolean isPrimed = false;
 	public boolean waitingForPlayer = false;
 	public UUID ownerParty;
+
+	public boolean isArmed() {
+		return isPrimed && !waitingForPlayer;
+	}
 
 	public void updateEntity() {
 		if(worldObj.isRemote) return;
@@ -43,9 +50,15 @@ public class TileEntityLandmine extends TileEntity implements IPartyOwned {
 			height *= 2;
 		}
 
-		if(!worldObj.getBlock(xCoord, yCoord + 1, zCoord).isAir(worldObj, xCoord, yCoord + 1, zCoord)) return;
+		Block above = worldObj.getBlock(xCoord, yCoord + 1, zCoord);
+		if(!above.isAir(worldObj, xCoord, yCoord + 1, zCoord)
+				&& !(block == ModBlocks.mine_naval && above.getMaterial() == Material.water)) return;
 
-		List<Entity> list = worldObj.getEntitiesWithinAABB(Entity.class, AxisAlignedBB.getBoundingBox(xCoord - range, yCoord - height, zCoord - range, xCoord + range + 1, yCoord + height, zCoord + range + 1));
+		if(isArmed() && MineVehicleCompat.checkTrigger(worldObj, landmine, xCoord, yCoord, zCoord)) return;
+
+		AxisAlignedBB bounds = AxisAlignedBB.getBoundingBox(xCoord - range, yCoord - height, zCoord - range,
+				xCoord + range + 1, yCoord + height, zCoord + range + 1);
+		List<Entity> list = worldObj.getEntitiesWithinAABB(isArmed() ? EntityLivingBase.class : Entity.class, bounds);
 
 		for(Entity entity : list) {
 
@@ -61,7 +74,8 @@ public class TileEntityLandmine extends TileEntity implements IPartyOwned {
 					return;
 				}
 			} else {
-				if(entity instanceof EntityLivingBase || !entity.isDead && isMchrTank(entity)) {
+				if(entity.isDead || MineVehicleCompat.isVehicleOrPart(entity.ridingEntity)) continue;
+				if(entity instanceof EntityLivingBase || !isPrimed && MineVehicleCompat.isVehicleOrPart(entity)) {
 
 					if(isPrimed) {
 						//the explosion is part of the mine block so that the IBomb interface works, i remember now
@@ -81,14 +95,6 @@ public class TileEntityLandmine extends TileEntity implements IPartyOwned {
 			this.worldObj.playSoundEffect(this.xCoord, this.yCoord, this.zCoord, "hbm:weapon.fstbmbStart", 3.0F, 1.0F);
 			isPrimed = true;
 		}
-	}
-
-	private static boolean isMchrTank(Entity entity) {
-		// Keep MCHR optional on both sides; subclasses share the tank's trigger behavior.
-		for(Class<?> type = entity.getClass(); type != null; type = type.getSuperclass()) {
-			if("mcheli.tank.MCH_EntityTank".equals(type.getName())) return true;
-		}
-		return false;
 	}
 
 	@Override

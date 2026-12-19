@@ -47,7 +47,7 @@ public final class BanItems {
         boolean existing = config.hasKey("wdg_banitems", "disabledRegistrations");
         Property registrations = config.get("wdg_banitems", "disabledRegistrations", defaults,
             "Exact audit-supported hbm registry names only. Removing a name restores registration on next launch (it does not restore already deleted world contents). Block names suppress Block and ItemBlock registration. Additional supported opt-in names, enabled by default: " + optionalNames + ". Other names require a code hook and dependency audit before use.");
-        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 2,
+        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 3,
             "Last applied BanItems registration update. Subsequent edits to disabledRegistrations are preserved.");
         if(enabled && revision.getInt() < 2) {
             // Forge retains the old list verbatim. Apply only this release's changes once.
@@ -59,6 +59,12 @@ public final class BanItems {
                     updated.add("hbm:item." + set + "_" + part);
             registrations.set(updated.toArray(new String[0]));
             revision.set(2);
+        }
+        if(enabled && revision.getInt() < 3) {
+            Set<String> updated = new TreeSet<String>(Arrays.asList(registrations.getStringList()));
+            updated.add("hbm:tile.mine_shrap");
+            registrations.set(updated.toArray(new String[0]));
+            revision.set(3);
         }
         names.clear();
         for(String name : registrations.getStringList()) {

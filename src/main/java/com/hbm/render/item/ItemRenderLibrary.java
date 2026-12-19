@@ -340,7 +340,7 @@ public class ItemRenderLibrary {
 			}
 		});
 
-		renderers.put(Item.getItemFromBlock(ModBlocks.mine_shrap), new ItemRenderBase() {
+		if(!com.hbm.config.BanItems.disabled(ModBlocks.mine_shrap)) renderers.put(Item.getItemFromBlock(ModBlocks.mine_shrap), new ItemRenderBase() {
 			public void renderInventory() {
 				GL11.glScaled(8, 8, 8);
 			}

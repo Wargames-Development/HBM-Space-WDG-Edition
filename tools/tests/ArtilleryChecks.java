@@ -1,4 +1,6 @@
 import api.hbm.wgc.Integrations;
+import com.hbm.blocks.ModBlocks;
+import com.hbm.tileentity.bomb.TileEntityLandmine;
 import com.wdg.wgcore.faction.model.Faction;
 import com.wdg.wgcore.faction.storage.FactionSavedData;
 import com.wdg.wgcore.territory.model.ZoneType;
@@ -182,6 +184,17 @@ public class ArtilleryChecks {
             check(Math.abs(damageByType.get(SMALL_HE) / reference - 0.5) < 0.00001, "227mm half HE damage");
             check(!he.isEmpty() && he.equals(large),"identical seeded 610mm and HE terrain");
             check(!small.isEmpty() && small.size()<large.size(),"227mm HE smaller crater");
+            // The optional mine integration must also load and detonate without MCHELI.
+            world.setBlock(64, 179, 0, Blocks.bedrock);
+            world.setBlock(64, 180, 0, ModBlocks.mine_ap);
+            TileEntityLandmine mine = (TileEntityLandmine) world.getTileEntity(64, 180, 0);
+            mine.setOwner(owner);
+            mine.updateEntity();
+            check(mine.isArmed(), "standalone mine arms");
+            Target infantry = new Target(world, 64);
+            mine.updateEntity();
+            check(world.isAirBlock(64,180,0) && !infantry.hits.isEmpty(), "standalone AP damage");
+            infantry.setDead();
             checkProtections();
             int satelliteChecks = new SatelliteChecks().run(world);
             Files.write(Paths.get("passed"), ("PASS "+checks+" impact checks, "+satelliteChecks+" satellite checks").getBytes("UTF-8"));
