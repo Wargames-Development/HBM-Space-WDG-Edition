@@ -1,5 +1,7 @@
 package com.hbm.tileentity.turret;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -209,7 +211,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 			}
 
 			if(target != null) {
-				if(!this.entityInLOS(this.target)) {
+				if(!SatelliteProtection.canTarget(getOwner(), target) || !this.entityInLOS(this.target)) {
 					this.target = null;
 				}
 			}
@@ -593,6 +595,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase imple
 	 * @return
 	 */
 	public boolean entityAcceptableTarget(Entity e) {
+		if(!SatelliteProtection.canTarget(getOwner(), e)) return false;
 
 		if(e.isDead || !e.isEntityAlive())
 			return false;

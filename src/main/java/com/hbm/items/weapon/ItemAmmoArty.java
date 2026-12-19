@@ -16,18 +16,16 @@ import com.hbm.explosion.ExplosionChaos;
 import com.hbm.explosion.ExplosionLarge;
 import com.hbm.explosion.ExplosionNukeSmall;
 import com.hbm.explosion.vanillant.ExplosionVNT;
-import com.hbm.explosion.vanillant.interfaces.ICustomDamageHandler;
+import com.hbm.explosion.vanillant.standard.ArtilleryEntityProcessor;
 import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
 import com.hbm.explosion.vanillant.standard.BlockMutatorDebris;
 import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
-import com.hbm.explosion.vanillant.standard.EntityProcessorCross;
 import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionHandler.PollutionType;
 import com.hbm.handler.threading.PacketThreading;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.lib.RefStrings;
-import com.hbm.lib.CombatDamageSource;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.particle.SpentCasing;
@@ -50,6 +48,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MovingObjectPosition;
@@ -209,31 +208,36 @@ public class ItemAmmoArty extends Item {
 		public void onUpdate(EntityArtilleryShell shell) { }
 	}
 
+	// Terrain stripping and phosphorus run outside the explosion processor.
+	static boolean canDetonate(UUID owner, World world, double x, double y, double z) {
+		return Integrations.canDetonateWGC(owner, world, MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z));
+	}
+
+	static void applyPhosphorus(UUID owner, Entity target, int duration) {
+		if(!Integrations.canExplodeBlockWGC(owner, target.worldObj, target.posX, target.posZ)) return;
+		if(target instanceof EntityPlayer && !Integrations.canHarmPlayerWGC(owner, target.getUniqueID(), target.worldObj)) return;
+		target.setFire(5);
+		if(target instanceof EntityLivingBase) {
+			PotionEffect effect = new PotionEffect(HbmPotion.phosphorus.id, duration, 0, true);
+			effect.getCurativeItems().clear();
+			((EntityLivingBase) target).addPotionEffect(effect);
+		}
+	}
+
 	public static void standardExplosion(EntityArtilleryShell shell, MovingObjectPosition mop, float size, float rangeMod, boolean breaksBlocks, int stripRadius, double offset) {
 		Vec3 vec = Vec3.createVectorHelper(shell.motionX, shell.motionY, shell.motionZ).normalize();
 		double explosionX = mop.hitVec.xCoord - vec.xCoord;
 		double explosionY = mop.hitVec.yCoord - vec.yCoord + offset;
 		double explosionZ = mop.hitVec.zCoord - vec.zCoord;
 		ExplosionVNT xnt = new ExplosionVNT(shell.worldObj, explosionX, explosionY, explosionZ, size, shell.getOwnerParty());
-		if (stripRadius > 0) {
+		if (stripRadius > 0 && canDetonate(shell.getOwnerParty(), shell.worldObj, explosionX, explosionY, explosionZ)) {
 			stripTerrain(shell.worldObj, shell.getOwnerParty(), explosionX, explosionY, explosionZ, stripRadius);
 		}
 		if(breaksBlocks) {
 			xnt.setBlockAllocator(new BlockAllocatorStandard(48));
 			xnt.setBlockProcessor(new BlockProcessorStandard().setNoDrop().withBlockEffect(new BlockMutatorDebris(ModBlocks.block_slag, 1)));
 		}
-		xnt.setEntityProcessor(new EntityProcessorCross(7.5D)
-			.withRangeMod(rangeMod)
-			.withDamageMod(new ICustomDamageHandler() {
-				@Override
-				public void handleAttack(ExplosionVNT explosion, Entity entity, double distanceScaled) {
-					if(entity == null || !entity.isEntityAlive() || distanceScaled > 1.0D) return;
-
-					double knockback = 1.0D - distanceScaled;
-					float baseDamage = (float) ((int) (((knockback * knockback + knockback) / 2.0D) * 8.0D * explosion.size + 1.0D));
-					entity.attackEntityFrom(CombatDamageSource.enrich(EntityProcessorCross.setExplosionSource(explosion.compat), explosion.exploder, explosion.getOwnerParty(), entity.worldObj), baseDamage * 4.0F);
-				}
-			}));
+		xnt.setEntityProcessor(new ArtilleryEntityProcessor(size, rangeMod, 1F));
 		xnt.setPlayerProcessor(new PlayerProcessorStandard());
 		//xnt.setSFX(new ExplosionEffectStandard());
 		xnt.explode();
@@ -341,9 +345,9 @@ public class ItemAmmoArty extends Item {
 
 	private void init() {
 		/* STANDARD SHELLS */
-		this.itemTypes[NORMAL] = new ArtilleryShell("ammo_arty", SpentCasing.COLOR_CASE_16INCH, 0.08) { public void onImpact(EntityArtilleryShell shell, MovingObjectPosition mop) { standardExplosion(shell, mop, 4F, 1.6F, true, 10, 0.0); ExplosionCreator.composeEffect(shell.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 10, 2F, 0.5F, 25F, 5, 0, 20, 0.75F, 1F, -2F, 150); }};
+		this.itemTypes[NORMAL] = new ArtilleryShell("ammo_arty", SpentCasing.COLOR_CASE_16INCH, 0.08) { public void onImpact(EntityArtilleryShell shell, MovingObjectPosition mop) { standardExplosion(shell, mop, ArtilleryEntityProcessor.SHELL_STRENGTH, ArtilleryEntityProcessor.SHELL_RANGE_MOD, true, 10, 0.0); ExplosionCreator.composeEffect(shell.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 10, 2F, 0.5F, 25F, 5, 0, 20, 0.75F, 1F, -2F, 150); }};
 		this.itemTypes[AIRBURST] = new ArtilleryShell("ammo_arty_airburst", SpentCasing.COLOR_CASE_16INCH, 0.08 * 2D / 3D) { public void onImpact(EntityArtilleryShell shell, MovingObjectPosition mop) { standardExplosion(shell, mop, 4F, 2.0F, false, 14, 6.0); ExplosionCreator.composeEffect(shell.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord + 20, mop.hitVec.zCoord, 10, 2F, 0.5F, 25F, 5, 0, 20, 0.75F, 1F, -2F, 150); }};
-		this.itemTypes[GUIDED] = new ArtilleryShell("ammo_arty_guided", SpentCasing.COLOR_CASE_16INCH, 0.02) { public void onImpact(EntityArtilleryShell shell, MovingObjectPosition mop) { standardExplosion(shell, mop, 4F, 1.6F, true, 10, 0.0); ExplosionCreator.composeEffect(shell.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 10, 2F, 0.5F, 25F, 5, 0, 20, 0.75F, 1F, -2F, 150); }};
+		this.itemTypes[GUIDED] = new ArtilleryShell("ammo_arty_guided", SpentCasing.COLOR_CASE_16INCH, 0.02) { public void onImpact(EntityArtilleryShell shell, MovingObjectPosition mop) { standardExplosion(shell, mop, ArtilleryEntityProcessor.SHELL_STRENGTH, ArtilleryEntityProcessor.SHELL_RANGE_MOD, true, 10, 0.0); ExplosionCreator.composeEffect(shell.worldObj, mop.hitVec.xCoord, mop.hitVec.yCoord, mop.hitVec.zCoord, 10, 2F, 0.5F, 25F, 5, 0, 20, 0.75F, 1F, -2F, 150); }};
 
 		/* MINI NUKE */
 		this.itemTypes[MINI_NUKE] = new ArtilleryShell("ammo_arty_mini_nuke", SpentCasing.COLOR_CASE_16INCH_NUKE, 0) {
@@ -368,17 +372,17 @@ public class ItemAmmoArty extends Item {
 			public void onImpact(EntityArtilleryShell shell, MovingObjectPosition mop) {
 				shell.worldObj.playSoundEffect(shell.posX, shell.posY, shell.posZ, "hbm:weapon.explosionMedium", 20.0F, 0.9F + rand.nextFloat() * 0.2F);
 				//shell.worldObj.playSoundEffect(shell.posX, shell.posY, shell.posZ, "hbm:weapon.explosionMedium", 20.0F, 0.9F + shell.worldObj.rand.nextFloat() * 0.2F);
-				ExplosionLarge.spawnShrapnels(shell.worldObj, (int) mop.hitVec.xCoord, (int) mop.hitVec.yCoord, (int) mop.hitVec.zCoord, 15,shell.getOwnerParty());
-				ExplosionChaos.igniteSomeBlocks(shell.getOwnerParty(),shell.worldObj, (int) mop.hitVec.xCoord, (int) mop.hitVec.yCoord, (int) mop.hitVec.zCoord, 16, 0.2D);
+				int x = MathHelper.floor_double(mop.hitVec.xCoord);
+				int y = MathHelper.floor_double(mop.hitVec.yCoord);
+				int z = MathHelper.floor_double(mop.hitVec.zCoord);
+				shell.killAndClear();
+				if(!canDetonate(shell.getOwnerParty(), shell.worldObj, x, y, z)) return;
+				ExplosionLarge.spawnShrapnels(shell.worldObj, x, y, z, 15, shell.getOwnerParty());
+				ExplosionChaos.igniteSomeBlocks(shell.getOwnerParty(), shell.worldObj, x, y, z, 16, 0.2D);
 				int radius = 15;
 				List<Entity> hit = shell.worldObj.getEntitiesWithinAABBExcludingEntity(shell, AxisAlignedBB.getBoundingBox(shell.posX - radius, shell.posY - radius, shell.posZ - radius, shell.posX + radius, shell.posY + radius, shell.posZ + radius));
 				for(Entity e : hit) {
-					e.setFire(5);
-					if(e instanceof EntityLivingBase) {
-						PotionEffect eff = new PotionEffect(HbmPotion.phosphorus.id, 15 * 20, 0, true);
-						eff.getCurativeItems().clear();
-						((EntityLivingBase)e).addPotionEffect(eff);
-					}
+					applyPhosphorus(shell.getOwnerParty(), e, 15 * 20);
 				}
 				for(int i = 0; i < 5; i++) {
 					NBTTagCompound haze = new NBTTagCompound();

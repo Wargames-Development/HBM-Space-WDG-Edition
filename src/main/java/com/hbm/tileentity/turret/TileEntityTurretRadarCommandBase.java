@@ -1,5 +1,7 @@
 package com.hbm.tileentity.turret;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import com.hbm.lib.Library;
 import com.hbm.tileentity.IRadarCommandReceiver;
 import com.hbm.util.Vec3NT;
@@ -17,7 +19,7 @@ public abstract class TileEntityTurretRadarCommandBase extends TileEntityTurretB
 	@Override
 	public boolean sendCommandEntity(Entity target) {
 		if(this.target != null || !isOn) return false;
-		if(target == null || !target.isEntityAlive()) return false;
+		if(target == null || !target.isEntityAlive() || !SatelliteProtection.canTarget(getOwner(), target)) return false;
 
 		this.radarDesignatedTarget = true;
 		if(!entityAcceptableTarget(target) || !entityInLOS(target)) return false;
@@ -66,7 +68,7 @@ public abstract class TileEntityTurretRadarCommandBase extends TileEntityTurretB
 			}
 
 			if(target != null) {
-				if(!this.entityInLOS(this.target)) {
+				if(!SatelliteProtection.canTarget(getOwner(), target) || !this.entityInLOS(this.target)) {
 					this.target = null;
 					this.radarDesignatedTarget = false;
 				}

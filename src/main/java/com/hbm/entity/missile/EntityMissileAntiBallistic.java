@@ -6,7 +6,14 @@ import java.util.List;
 import com.google.common.collect.ImmutableSet;
 import com.hbm.entity.logic.IChunkLoader;
 import com.hbm.entity.projectile.EntityThrowableInterp;
+import api.hbm.wgc.Integrations;
 import com.hbm.explosion.ExplosionLarge;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
+import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
+import com.hbm.explosion.vanillant.standard.EntityProcessorStandard;
+import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
+import net.minecraft.entity.player.EntityPlayer;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 
@@ -58,6 +65,12 @@ public class EntityMissileAntiBallistic extends EntityThrowableInterp implements
 
 	@Override
 	public void onUpdate() {
+		// Revalidate before movement, which can trigger onImpact in the superclass.
+		if(!worldObj.isRemote && tracking != null && !canTrack(tracking)) {
+			tracking = null;
+			setDead();
+			return;
+		}
 		super.onUpdate();
 
 		if(!worldObj.isRemote) {
@@ -105,6 +118,14 @@ public class EntityMissileAntiBallistic extends EntityThrowableInterp implements
 		while(this.rotationYaw - this.prevRotationYaw >= 180.0F) this.prevRotationYaw += 360.0F;
 	}
 
+	public boolean canTrack(Entity target) {
+		if(!SatelliteProtection.canTarget(getOwnerParty(), target)) return false;
+		if(target instanceof EntityMissileBaseNT && !(target instanceof EntityRideableRocket)) return true;
+		if(target instanceof EntityPlayer && !Integrations.canTargetPlayerWGC(getOwnerParty(), target.getUniqueID(), worldObj)) return false;
+		return Integrations.canTargetBlockWGC(getOwnerParty(), worldObj, MathHelper.floor_double(target.posX),
+				MathHelper.floor_double(target.posY), MathHelper.floor_double(target.posZ));
+	}
+
 	/** Detects and caches nearby EntityMissileBaseNT */
 	protected void targetMissile() {
 
@@ -118,7 +139,7 @@ public class EntityMissileAntiBallistic extends EntityThrowableInterp implements
 
 			Vec3 vec = Vec3.createVectorHelper(e.posX - posX, e.posY - posY, e.posZ - posZ);
 
-			if(vec.lengthVector() < dist) {
+			if(vec.lengthVector() < dist && !e.isDead && canTrack(e)) {
 				closest = e;
 			}
 		}
@@ -136,7 +157,7 @@ public class EntityMissileAntiBallistic extends EntityThrowableInterp implements
 
 		if(delta.lengthVector() < 10 && activationTimer >= 40) {
 			this.setDead();
-			ExplosionLarge.explodeUnchecked(worldObj, posX, posY, posZ, 15F, true, false, false);
+			detonate(15F);
 
 		}
 
@@ -145,11 +166,41 @@ public class EntityMissileAntiBallistic extends EntityThrowableInterp implements
 		this.motionZ = motion.zCoord * baseSpeed;
 	}
 
+	private void detonate(float strength) {
+		if(worldObj.isRemote) return;
+		if(!Integrations.isWGCoreActive()) {
+			ExplosionLarge.explodeUnchecked(worldObj, posX, posY, posZ, strength, true, false, false);
+			return;
+		}
+		if(tracking != null && !canTrack(tracking)) return;
+		if(!Integrations.canDetonateWGC(getOwnerParty(), worldObj, MathHelper.floor_double(posX),
+				MathHelper.floor_double(posY), MathHelper.floor_double(posZ))) {
+			// Automated missile defence can still intercept an incoming munition without an area blast.
+			if(tracking instanceof EntityMissileBaseNT && !(tracking instanceof EntityRideableRocket) && !tracking.isDead) {
+				double distance = getDistanceToEntity(tracking) / (2D * strength);
+				if(distance < 1) {
+					double density = worldObj.getBlockDensity(Vec3.createVectorHelper(posX, posY, posZ), tracking.boundingBox);
+					double exposure = (1 - distance) * density;
+					float damage = new EntityProcessorStandard().calculateDamage(distance, density, exposure, 2 * strength);
+					tracking.attackEntityFrom(EntityProcessorStandard.setExplosionSource(null), damage);
+				}
+			}
+			return;
+		}
+		ExplosionVNT blast = new ExplosionVNT(worldObj, posX, posY, posZ, strength, getOwnerParty(), this);
+		blast.setBlockAllocator(new BlockAllocatorStandard());
+		blast.setBlockProcessor(new BlockProcessorStandard());
+		blast.setEntityProcessor(new EntityProcessorStandard());
+		blast.setPlayerProcessor(new PlayerProcessorStandard());
+		blast.explode();
+		ExplosionLarge.spawnShock(worldObj, posX, posY, posZ, 24, 3F);
+	}
+
 	@Override
 	protected void onImpact(MovingObjectPosition mop) {
 		if(this.activationTimer >= 40) {
 			this.setDead();
-			ExplosionLarge.explodeUnchecked(worldObj, posX, posY, posZ, 20F, true, false, false);
+			detonate(20F);
 		}
 	}
 

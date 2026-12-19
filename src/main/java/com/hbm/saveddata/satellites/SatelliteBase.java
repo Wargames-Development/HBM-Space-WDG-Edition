@@ -1,5 +1,6 @@
 package com.hbm.saveddata.satellites;
 
+import java.util.UUID;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.lib.RefStrings;
@@ -63,6 +64,8 @@ public abstract class SatelliteBase {
 	public float blinkPeriod = DEFAULT_BLINK_PERIOD;
 
 	public String owner = DEFAULT_OWNER;
+	// Server-only. Legacy satellites without trustworthy ownership remain unassigned.
+	protected UUID ownerFaction;
 
 	public float colorR;
 	public float colorG;
@@ -94,6 +97,10 @@ public abstract class SatelliteBase {
 		nbt.setBoolean("satIsBlinking", isBlinking);
 		nbt.setFloat("satBlink", blinkPeriod);
 		nbt.setString("satOwner", owner);
+		if(ownerFaction != null) {
+			nbt.setLong("satFactionMost", ownerFaction.getMostSignificantBits());
+			nbt.setLong("satFactionLeast", ownerFaction.getLeastSignificantBits());
+		}
 		nbt.setFloat("satColorR", colorR);
 		nbt.setFloat("satColorG", colorG);
 		nbt.setFloat("satColorB", colorB);
@@ -123,6 +130,8 @@ public abstract class SatelliteBase {
 		phaseOffset = nbt.hasKey("satPhaseOffset") ? normalizePhaseOffset(nbt.getFloat("satPhaseOffset")) : DEFAULT_PHASE_OFFSET;
 		isBlinking = nbt.hasKey("satIsBlinking") ? nbt.getBoolean("satIsBlinking") : DEFAULT_IS_BLINKING;
 		blinkPeriod = nbt.hasKey("satBlink") ? clampBlinkPeriod(nbt.getFloat("satBlink")) : DEFAULT_BLINK_PERIOD;
+		ownerFaction = nbt.hasKey("satFactionMost", 4) && nbt.hasKey("satFactionLeast", 4)
+				? new UUID(nbt.getLong("satFactionMost"), nbt.getLong("satFactionLeast")) : null;
 		owner = nbt.hasKey("satOwner") ? nbt.getString("satOwner") : DEFAULT_OWNER;
 		float[] registeredColor = XSatelliteRegistry.getRegisteredColor(getClass());
 		colorR = nbt.hasKey("satColorR") ? nbt.getFloat("satColorR") : registeredColor[0];

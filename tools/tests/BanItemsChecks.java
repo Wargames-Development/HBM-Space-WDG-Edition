@@ -34,8 +34,13 @@ public class BanItemsChecks {
             BanItemsConfig.loadFromConfig(config);
             check(!BanItems.disabledName("hbm:item.gun_flaregun"), "flare gun remains enabled by default for artillery flares");
             check(BanItems.supportedRegistrationNames().contains("hbm:item.gun_flaregun"), "legacy flare gun config remains supported");
-            check(!BanItems.disabledName("hbm:item.wings_limp"), "optional wings remain enabled by default");
-            check(BanItems.supportedRegistrationNames().contains("hbm:item.wings_limp"), "optional hook appears in supported catalogue");
+            for(String name : new String[]{"lunge_mine", "wings_limp", "zirconium_legs"})
+                check(BanItems.disabledName("hbm:item." + name), "default ban " + name);
+            for(String set : new String[]{"hev", "dnt", "ajro", "ncrpa", "t51", "ajr"})
+                for(String part : new String[]{"helmet", "plate", "legs", "boots"})
+                    check(BanItems.disabledName("hbm:item." + set + "_" + part), "default ban " + set + "_" + part);
+            check(!BanItems.disabledName("hbm:item.insert_cmb"), "CMB insert enabled by default");
+            check(BanItems.supportedRegistrationNames().contains("hbm:item.insert_cmb"), "CMB insert remains configurable");
             String[] initialNames = config.get("wdg_banitems", "disabledRegistrations", new String[0]).getStringList();
             String[] legacyNames = java.util.Arrays.copyOf(initialNames, initialNames.length + 1);
             legacyNames[initialNames.length] = "hbm:item.gun_flaregun";
@@ -45,14 +50,19 @@ public class BanItemsChecks {
             config.get("wdg_banitems", "disabledRegistrations", initialNames).set(initialNames);
             BanItems.load(config);
             check(!BanItems.disabledName("hbm:item.gun_flaregun"), "removing legacy flare gun ban restores availability");
-            String[] withWings = java.util.Arrays.copyOf(initialNames, initialNames.length + 1);
-            withWings[initialNames.length] = "hbm:item.wings_limp";
-            config.get("wdg_banitems", "disabledRegistrations", initialNames).set(withWings);
-            BanItems.load(config);
-            check(BanItems.disabledName("hbm:item.wings_limp"), "adding supported optional name disables it");
-            config.get("wdg_banitems", "disabledRegistrations", initialNames).set(initialNames);
-            BanItems.load(config);
-            check(!BanItems.disabledName("hbm:item.wings_limp"), "removing optional name restores policy");
+            Configuration legacy = new Configuration(path);
+            String[] oldSelection = {"hbm:item.insert_cmb", "hbm:item.gun_flaregun"};
+            legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
+            BanItems.load(legacy);
+            check(BanItems.disabledName("hbm:item.gun_flaregun") && !BanItems.disabledName("hbm:item.ammo_bag"), "keep unrelated custom settings");
+            check(!BanItems.disabledName("hbm:item.insert_cmb"), "remove old insert ban");
+            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 28, "add exactly 27 bans");
+            legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
+            legacy.save();
+            Configuration edited = new Configuration(path);
+            edited.load();
+            BanItems.load(edited);
+            check(BanItems.disabledName("hbm:item.insert_cmb") && !BanItems.disabledName("hbm:item.wings_limp"), "migration runs only once");
             config.get("wdg_banitems", "disabledRegistrations", initialNames).set(new String[]{"hbm:item.unreviewed_example"});
             boolean rejected = false;
             try { BanItems.load(config); }

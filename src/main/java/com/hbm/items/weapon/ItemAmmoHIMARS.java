@@ -3,35 +3,32 @@ package com.hbm.items.weapon;
 import java.util.List;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.entity.missile.EntityMissileTier1.EntityMissileGeneric;
 import com.hbm.entity.projectile.EntityArtilleryRocket;
 import com.hbm.explosion.ExplosionChaos;
-import com.hbm.explosion.ExplosionLarge;
 import com.hbm.explosion.ExplosionNukeSmall;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
 import com.hbm.explosion.vanillant.standard.BlockMutatorDebris;
 import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
-import com.hbm.explosion.vanillant.standard.EntityProcessorCross;
+import com.hbm.explosion.vanillant.standard.ArtilleryEntityProcessor;
 import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.handler.threading.PacketThreading;
 import com.hbm.lib.RefStrings;
 import com.hbm.main.MainRegistry;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
 import com.hbm.particle.helper.ExplosionCreator;
-import com.hbm.potion.HbmPotion;
 
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MovingObjectPosition;
@@ -79,49 +76,22 @@ public class ItemAmmoHIMARS extends Item {
 		String y = EnumChatFormatting.YELLOW + "";
 		String b = EnumChatFormatting.BLUE + "";
 
-		switch(stack.getItemDamage()) {
-		case SMALL:
-			list.add(y + "Strength: 20");
-			list.add(y + "Damage modifier: 3x");
-			list.add(b + "Does not destroy blocks");
-			break;
-		case SMALL_HE:
-			list.add(y + "Strength: 20");
-			list.add(y + "Damage modifier: 3x");
-			list.add(r + "Destroys blocks");
-			break;
-		case SMALL_WP:
-			list.add(y + "Strength: 20");
-			list.add(y + "Damage modifier: 3x");
-			list.add(r + "Phosphorus splash");
-			list.add(b + "Does not destroy blocks");
-			break;
-		case SMALL_TB:
-			list.add(y + "Strength: 20");
-			list.add(y + "Damage modifier: 10x");
-			list.add(r + "Destroys blocks");
-			break;
-		case SMALL_MINI_NUKE:
+		int type = stack.getItemDamage();
+		if(type == SMALL_MINI_NUKE) {
 			list.add(y + "Strength: 20");
 			list.add(r + "Deals nuclear damage");
 			list.add(r + "Destroys blocks");
-			break;
-		case SMALL_LAVA:
-			list.add(y + "Strength: 20");
-			list.add(r + "Creates volcanic lava");
-			list.add(r + "Destroys blocks");
-			break;
-		case LARGE:
-			list.add(y + "Strength: 50");
-			list.add(y + "Damage modifier: 5x");
-			list.add(r + "Destroys blocks");
-			break;
-		case LARGE_TB:
-			list.add(y + "Strength: 50");
-			list.add(y + "Damage modifier: 12x");
-			list.add(r + "Destroys blocks");
-			break;
+			return;
 		}
+		if(type < 0 || type >= itemTypes.length) return;
+
+		int scale = entityScale(type);
+		list.add(y + "Entity radius: " + ArtilleryEntityProcessor.SHELL_RADIUS * scale + " blocks");
+		list.add(y + "Entity damage: " + scale + "x standard 16-inch shell");
+		if(type == SMALL_WP) list.add(r + "Phosphorus splash");
+		if(type == SMALL_LAVA) list.add(r + "Creates volcanic lava");
+		if(breaksBlocks(type)) list.add(r + "Block damage: " + (scale == 2 ? "100%" : "50%") + " of an HE missile");
+		else list.add(b + "Does not destroy blocks");
 	}
 
 	@Override
@@ -147,17 +117,36 @@ public class ItemAmmoHIMARS extends Item {
 		public void onUpdate(EntityArtilleryRocket rocket) { }
 	}
 
-	public static void standardExplosion(EntityArtilleryRocket rocket, MovingObjectPosition mop, float size, float rangeMod, boolean breaksBlocks, Block slag, int slagMeta) {
+	private static int entityScale(int type) {
+		return type == LARGE || type == LARGE_TB ? 2 : 1;
+	}
+
+	private static boolean breaksBlocks(int type) {
+		return type != SMALL && type != SMALL_WP;
+	}
+
+	private static float terrainStrength(int type) {
+		// WGCore partial block damage is proportional to strength squared at a given distance.
+		return entityScale(type) == 2 ? EntityMissileGeneric.HE_STRENGTH : (float) (EntityMissileGeneric.HE_STRENGTH / Math.sqrt(2D));
+	}
+
+	private static ExplosionVNT standardExplosion(EntityArtilleryRocket rocket, MovingObjectPosition mop, int type) {
 		Vec3 vec = Vec3.createVectorHelper(rocket.motionX, rocket.motionY, rocket.motionZ).normalize();
-		ExplosionVNT xnt = new ExplosionVNT(rocket.worldObj, mop.hitVec.xCoord - vec.xCoord, mop.hitVec.yCoord - vec.yCoord, mop.hitVec.zCoord - vec.zCoord, size,rocket.getOwnerParty());
-		if(breaksBlocks) {
-			xnt.setBlockAllocator(new BlockAllocatorStandard(48));
-			xnt.setBlockProcessor(new BlockProcessorStandard().setNoDrop().withBlockEffect(new BlockMutatorDebris(slag, slagMeta)));
+		float strength = breaksBlocks(type) ? terrainStrength(type) : ArtilleryEntityProcessor.SHELL_STRENGTH;
+		ExplosionVNT xnt = new ExplosionVNT(rocket.worldObj, mop.hitVec.xCoord - vec.xCoord, mop.hitVec.yCoord - vec.yCoord,
+				mop.hitVec.zCoord - vec.zCoord, strength, rocket.getOwnerParty());
+		if(breaksBlocks(type)) {
+			xnt.setBlockAllocator(new BlockAllocatorStandard(EntityMissileGeneric.HE_RESOLUTION));
+			BlockProcessorStandard processor = new BlockProcessorStandard().setNoDrop();
+			if(type == SMALL_LAVA) processor.withBlockEffect(new BlockMutatorDebris(ModBlocks.volcanic_lava_block, 0));
+			xnt.setBlockProcessor(processor);
 		}
-		xnt.setEntityProcessor(new EntityProcessorCross(7.5).withRangeMod(rangeMod));
+		xnt.setEntityProcessor(new ArtilleryEntityProcessor(ArtilleryEntityProcessor.SHELL_STRENGTH,
+				ArtilleryEntityProcessor.SHELL_RANGE_MOD, entityScale(type)));
 		xnt.setPlayerProcessor(new PlayerProcessorStandard());
 		xnt.explode();
 		rocket.killAndClear();
+		return xnt;
 	}
 
 	public static void standardMush(EntityArtilleryRocket rocket, MovingObjectPosition mop, float size) {
@@ -169,10 +158,10 @@ public class ItemAmmoHIMARS extends Item {
 
 	private void init() {
 		/* STANDARD ROCKETS */
-		this.itemTypes[SMALL] = new HIMARSRocket("standard", "himars_standard",					0) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, 20F, 3F, false, ModBlocks.block_slag, 1); ExplosionCreator.composeEffect(rocket.worldObj, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 15, 5F, 1F, 45F, 10, 0, 50, 1F, 3F, -2F, 200); }};
-		this.itemTypes[SMALL_HE] = new HIMARSRocket("standard_he", "himars_standard_he",		0) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, 20F, 3F, true, ModBlocks.block_slag, 1); ExplosionCreator.composeEffect(rocket.worldObj, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 15, 5F, 1F, 45F, 10, 16, 50, 1F, 3F, -2F, 200); }};
-		this.itemTypes[SMALL_LAVA] = new HIMARSRocket("standard_lava", "himars_standard_lava",	0) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, 20F, 3F, true, ModBlocks.volcanic_lava_block, 0); }};
-		this.itemTypes[LARGE] = new HIMARSRocket("single", "himars_single",						1) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, 50F, 5F, true, ModBlocks.block_slag, 1); ExplosionCreator.composeEffect(rocket.worldObj, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 30, 6.5F, 2F, 65F, 25, 16, 50, 1.25F, 3F, -2F, 350); }};
+		this.itemTypes[SMALL] = new HIMARSRocket("standard", "himars_standard",					0) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, SMALL); ExplosionCreator.composeEffect(rocket.worldObj, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 15, 5F, 1F, 45F, 10, 0, 50, 1F, 3F, -2F, 200); }};
+		this.itemTypes[SMALL_HE] = new HIMARSRocket("standard_he", "himars_standard_he",		0) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, SMALL_HE); ExplosionCreator.composeEffect(rocket.worldObj, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 15, 5F, 1F, 45F, 10, 16, 50, 1F, 3F, -2F, 200); }};
+		this.itemTypes[SMALL_LAVA] = new HIMARSRocket("standard_lava", "himars_standard_lava",	0) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, SMALL_LAVA); }};
+		this.itemTypes[LARGE] = new HIMARSRocket("single", "himars_single",						1) { public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) { standardExplosion(rocket, mop, LARGE); ExplosionCreator.composeEffect(rocket.worldObj, mop.blockX + 0.5, mop.blockY + 0.5, mop.blockZ + 0.5, 30, 6.5F, 2F, 65F, 25, 16, 50, 1.25F, 3F, -2F, 350); }};
 
 		this.itemTypes[SMALL_MINI_NUKE] = new HIMARSRocket("standard_mini_nuke", "himars_standard_mini_nuke", 0) {
 			public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) {
@@ -185,18 +174,16 @@ public class ItemAmmoHIMARS extends Item {
 		this.itemTypes[SMALL_WP] = new HIMARSRocket("standard_wp", "himars_standard_wp", 0) {
 			public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) {
 				rocket.worldObj.playSoundEffect(rocket.posX, rocket.posY, rocket.posZ, "hbm:weapon.explosionMedium", 20.0F, 0.9F + rocket.worldObj.rand.nextFloat() * 0.2F);
-				standardExplosion(rocket, mop, 20F, 3F, false, ModBlocks.block_slag, 1);
-				ExplosionLarge.spawnShrapnels(rocket.worldObj, (int) mop.hitVec.xCoord, (int) mop.hitVec.yCoord, (int) mop.hitVec.zCoord, 30,rocket.getOwnerParty());
-				ExplosionChaos.igniteAllBlocks(rocket.getOwnerParty(),rocket.worldObj, (int) mop.hitVec.xCoord, (int) mop.hitVec.yCoord, (int) mop.hitVec.zCoord, 20);
-				int radius = 30;
-				List<Entity> hit = rocket.worldObj.getEntitiesWithinAABBExcludingEntity(rocket, AxisAlignedBB.getBoundingBox(rocket.posX - radius, rocket.posY - radius, rocket.posZ - radius, rocket.posX + radius, rocket.posY + radius, rocket.posZ + radius));
+				ExplosionVNT blast = standardExplosion(rocket, mop, SMALL_WP);
+				float radius = ArtilleryEntityProcessor.SHELL_RADIUS;
+				double x = blast.posX, y = blast.posY, z = blast.posZ;
+				if(!ItemAmmoArty.canDetonate(rocket.getOwnerParty(), rocket.worldObj, x, y, z)) return;
+				ExplosionChaos.igniteAllBlocks(rocket.getOwnerParty(), rocket.worldObj, MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z), (int) radius);
+				AxisAlignedBB area = AxisAlignedBB.getBoundingBox(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius);
+				List<Entity> hit = rocket.worldObj.getEntitiesWithinAABBExcludingEntity(rocket, area);
 				for(Entity e : hit) {
-					e.setFire(5);
-					if(e instanceof EntityLivingBase) {
-						PotionEffect eff = new PotionEffect(HbmPotion.phosphorus.id, 30 * 20, 0, true);
-						eff.getCurativeItems().clear();
-						((EntityLivingBase)e).addPotionEffect(eff);
-					}
+					if(e.getDistanceSq(x, y, z) > radius * radius) continue;
+					ItemAmmoArty.applyPhosphorus(rocket.getOwnerParty(), e, 30 * 20);
 				}
 				for(int i = 0; i < 10; i++) {
 					NBTTagCompound haze = new NBTTagCompound();
@@ -209,16 +196,14 @@ public class ItemAmmoHIMARS extends Item {
 		this.itemTypes[SMALL_TB] = new HIMARSRocket("standard_tb", "himars_standard_tb", 0) {
 			public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) {
 				rocket.worldObj.playSoundEffect(rocket.posX, rocket.posY, rocket.posZ, "hbm:weapon.explosionMedium", 20.0F, 0.9F + rocket.worldObj.rand.nextFloat() * 0.2F);
-				standardExplosion(rocket, mop, 20F, 10F, true, ModBlocks.block_slag, 1);
-				ExplosionLarge.spawnShrapnels(rocket.worldObj, (int) mop.hitVec.xCoord, (int) mop.hitVec.yCoord, (int) mop.hitVec.zCoord, 30,rocket.getOwnerParty());
+				standardExplosion(rocket, mop, SMALL_TB);
 				standardMush(rocket, mop, 20);
 			}};
 
 		this.itemTypes[LARGE_TB] = new HIMARSRocket("single_tb", "himars_single_tb", 1) {
 			public void onImpact(EntityArtilleryRocket rocket, MovingObjectPosition mop) {
 				rocket.worldObj.playSoundEffect(rocket.posX, rocket.posY, rocket.posZ, "hbm:weapon.explosionMedium", 20.0F, 0.9F + rocket.worldObj.rand.nextFloat() * 0.2F);
-				standardExplosion(rocket, mop, 50F, 12F, true, ModBlocks.block_slag, 1);
-				ExplosionLarge.spawnShrapnels(rocket.worldObj, (int) mop.hitVec.xCoord, (int) mop.hitVec.yCoord, (int) mop.hitVec.zCoord, 30,rocket.getOwnerParty());
+				standardExplosion(rocket, mop, LARGE_TB);
 				standardMush(rocket, mop, 35);
 			}};
 		}

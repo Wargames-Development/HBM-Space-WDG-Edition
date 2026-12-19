@@ -72,7 +72,7 @@ public class BanItemsLifecycleChecks {
         try(Reader reader = new InputStreamReader(BanItems.class.getResourceAsStream("/assets/hbm/banitems-default.json"), "UTF-8")) {
             profile = new JsonParser().parse(reader).getAsJsonObject();
         }
-        check(profile.getAsJsonArray("disabled").size() == 315, "whole registration fixture count");
+        check(profile.getAsJsonArray("disabled").size() == 341, "whole registration fixture count");
         check(profile.getAsJsonArray("metadata").size() == 94, "exact metadata fixture count");
         for(JsonElement element : profile.getAsJsonArray("disabled")) {
             String name = element.getAsString();
@@ -88,15 +88,27 @@ public class BanItemsLifecycleChecks {
             } else check(item != null, "shared parent remains " + parts[0]);
             check(BanItems.disabled(new ItemStack(item, 1, Integer.parseInt(parts[1]))) == BanItems.enabled, "selected exact metadata " + element);
         }
-        boolean wingsDisabled = BanItems.enabled && Files.exists(Paths.get("expect-wings-limp-disabled"));
-        check(BanItems.supportedRegistrationNames().contains("hbm:item.wings_limp"), "optional wings supported independently of defaults");
-        check(Item.itemRegistry.containsKey("hbm:item.wings_limp") != wingsDisabled, "optional wings actual registration follows selected config");
-        check(BanItems.disabled(new ItemStack(ModItems.wings_limp)) == wingsDisabled, "optional unregistered object retains disabled identity");
+        boolean wingsDisabled = BanItems.enabled;
+        check(BanItems.disabled(new ItemStack(ModItems.wings_limp)) == wingsDisabled, "wings follow profile");
+        boolean cmbDisabled = Files.exists(Paths.get("expect-insert-cmb-disabled"));
+        check(Item.itemRegistry.containsKey("hbm:item.insert_cmb") != cmbDisabled, "CMB insert registration");
+        check(BanItems.disabled(new ItemStack(ModItems.insert_cmb)) == cmbDisabled, "CMB insert identity");
+        boolean cmbRecipe = false;
+        for(com.hbm.inventory.recipes.ArcWelderRecipes.ArcWelderRecipe recipe : com.hbm.inventory.recipes.ArcWelderRecipes.recipes)
+            if(recipe.output.getItem() == ModItems.insert_cmb) cmbRecipe = true;
+        check(cmbRecipe != cmbDisabled, "CMB insert arc welder recipe follows registration");
+        com.hbm.items.armor.ItemModInsert insert = (com.hbm.items.armor.ItemModInsert) ModItems.insert_cmb;
+        check(insert.corrosionProtection, "CMB resists corrosion");
+        for(String field : new String[]{"damageMod", "projectileMod", "explosionMod", "speed"}) {
+            java.lang.reflect.Field modifier = insert.getClass().getDeclaredField(field);
+            modifier.setAccessible(true);
+            check(modifier.getFloat(insert) == 1F, "neutral CMB " + field);
+        }
         boolean wingsRecipe = false;
         for(com.hbm.inventory.recipes.anvil.AnvilRecipes.AnvilConstructionRecipe recipe : com.hbm.inventory.recipes.anvil.AnvilRecipes.constructionRecipes)
             for(com.hbm.inventory.recipes.anvil.AnvilRecipes.AnvilOutput output : recipe.output)
                 if(output.stack != null && output.stack.getItem() == ModItems.wings_limp) wingsRecipe = true;
-        check(wingsRecipe != wingsDisabled, "optional wings construction recipe removed and restored with registration");
+        check(wingsRecipe != wingsDisabled, "wings construction recipe removed and restored with registration");
         check(Item.itemRegistry.getObject("hbm:item.gun_flaregun") == ModItems.gun_flaregun, "flare gun stays registered for artillery flares");
         check(!BanItems.disabled(new ItemStack(ModItems.gun_flaregun)), "flare gun remains available");
         com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo artillery = com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo.G26_FLARE_ARTILLERY;

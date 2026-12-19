@@ -1,5 +1,7 @@
 package com.hbm.saveddata.satellites;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import java.util.Locale;
 
 import com.hbm.entity.logic.EntityOrbitalLaser;
@@ -24,6 +26,8 @@ public class SatellitePrecisionLaser extends SatelliteBase {
 	public static final int CHARGE_TIME = 5 * 20;
 	
 	public long lastShot;
+	// A denied entity command must not fall back to firing on old coordinates.
+	private static final int DENIED_TARGET = -2;
 	public int targetedEntity = -1;
 	
 	public SatellitePrecisionLaser() { }
@@ -63,10 +67,12 @@ public class SatellitePrecisionLaser extends SatelliteBase {
 		if(cmd[0].equals(CMD_FIRE)) {
 			
 			if(this.targetedEntity != -1) {
-				Entity e = world.getEntityByID(this.targetedEntity);
+				int id = this.targetedEntity;
 				this.targetedEntity = -1;
+				if(id == DENIED_TARGET) return;
+				Entity e = world.getEntityByID(id);
 				
-				if(e == null || e.isDead) return;
+				if(e == null || e.isDead || !SatelliteProtection.canTarget(ownerFaction, e)) return;
 				
 				int x = (int) Math.floor(e.posX);
 				int z = (int) Math.floor(e.posZ);
@@ -95,7 +101,9 @@ public class SatellitePrecisionLaser extends SatelliteBase {
 		}
 		
 		if(cmd[0].equals(CMD_SETENTITYTARGET) && cmd.length == 2) {
-			this.targetedEntity = IRORInteractive.parseInt(cmd[1]);
+			int id = IRORInteractive.parseInt(cmd[1]);
+			Entity target = world.getEntityByID(id);
+			this.targetedEntity = target != null && !SatelliteProtection.canTarget(ownerFaction, target) ? DENIED_TARGET : id;
 			return;
 		}
 	}

@@ -1,7 +1,6 @@
 package com.hbm.blocks.machine;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collections;
 
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.blocks.ILookOverlay;
@@ -10,6 +9,8 @@ import com.hbm.tileentity.machine.TileEntityMachineVacuumCircuit;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.i18n.I18nUtil;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
@@ -44,26 +45,22 @@ public class MachineVacuumCircuit extends BlockDummyable implements ILookOverlay
 	}
 
 	@Override
+	@SideOnly(Side.CLIENT)
 	public void printHook(Pre event, World world, int x, int y, int z) {
 		int[] pos = this.findCore(world, x, y, z);
-
 		if(pos == null) return;
 
 		TileEntity tile = world.getTileEntity(pos[0], pos[1], pos[2]);
-
-		if(!(tile instanceof TileEntityMachineVacuumCircuit)) return;
-
-		TileEntityMachineVacuumCircuit machine = (TileEntityMachineVacuumCircuit) tile;
-
-		List<String> text = new ArrayList<>();
-
-		if(!machine.canOperate) {
-			text.add("&[" + (BobMathUtil.getBlink() ? 0xff0000 : 0xffff00) + "&]! ! ! " + I18nUtil.resolveKey("atmosphere.noAir") + " ! ! !");
+		if(tile instanceof TileEntityMachineVacuumCircuit && !((TileEntityMachineVacuumCircuit) tile).canOperate) {
+			printVacuumWarning(event, getUnlocalizedName());
 		}
+	}
 
-		if(text.isEmpty()) return;
-
-		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(getUnlocalizedName() + ".name"), 0xffff00, 0x404000, text);
+	@SideOnly(Side.CLIENT)
+	static void printVacuumWarning(Pre event, String blockName) {
+		int color = BobMathUtil.getBlink() ? 0xff0000 : 0xffff00;
+		String warning = "&[" + color + "&]! ! ! " + I18nUtil.resolveKey("atmosphere.noAir") + " ! ! !";
+		ILookOverlay.printGeneric(event, I18nUtil.resolveKey(blockName + ".name"), 0xffff00, 0x404000, Collections.singletonList(warning));
 	}
 
 }

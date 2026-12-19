@@ -27,8 +27,8 @@ with tempfile.TemporaryDirectory(prefix='hbm-banitems-lifecycle-') as temporary:
   if optional:
    (world/'config').mkdir(exist_ok=True)
    defaults=json.loads((r/'src/main/resources/assets/hbm/banitems-default.json').read_text())['disabled']
-   (world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=true\n S:disabledRegistrations <\n'+'\n'.join('  '+name for name in defaults+['hbm:item.wings_limp'])+'\n >\n}\n')
-   (world/'expect-wings-limp-disabled').write_text('test fixture\n')
+   (world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=true\n I:registrationRevision=2\n S:disabledRegistrations <\n'+'\n'.join('  '+name for name in defaults+['hbm:item.insert_cmb'])+'\n >\n}\n')
+   (world/'expect-insert-cmb-disabled').write_text('test fixture\n')
   audit=r/'docs/banitems-audit-2026-10-20'
   shutil.copy2(audit/'unselected-variants-KEEP.csv',world/'keep-variants.csv');shutil.copy2(audit/'loot-pool-summary.csv',world/'pool-baseline.csv')
   log=world/'console.log'

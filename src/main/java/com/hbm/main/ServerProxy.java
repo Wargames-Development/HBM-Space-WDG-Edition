@@ -21,7 +21,6 @@ public class ServerProxy {
 	private static final I18nServer I18N = new I18nServer();
 
 	//sort by estimated time of display. longer lasting ones should be sorted at the top.
-	public static final int ID_DUCK = 0;
 	public static final int ID_FILTER = 1;
 	public static final int ID_COMPASS = 2;
 	public static final int ID_CABLE = 3;

@@ -1,5 +1,7 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -212,6 +214,7 @@ public class TileEntitySoyuzLauncher extends TileEntityMachineBase implements IS
 		soyuz.setSkin(this.getType());
 		soyuz.mode = this.mode;
 		soyuz.setLocationAndAngles(xCoord + 0.5, yCoord + 1, zCoord + 0.5, 0, 0);
+		if(soyuz.mode == 0) SatelliteProtection.bindLauncher(soyuz, this);
 		worldObj.spawnEntityInWorld(soyuz);
 
 		worldObj.playSoundEffect(xCoord, yCoord, zCoord, "hbm:entity.soyuzTakeoff", 100F, 1.1F);

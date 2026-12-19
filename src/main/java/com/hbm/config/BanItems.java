@@ -10,6 +10,7 @@ import net.minecraft.item.*;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
 /** Startup-only availability policy. Objects and enum ordinals remain intact. */
 public final class BanItems {
@@ -43,10 +44,24 @@ public final class BanItems {
         enabled = config.get("wdg_banitems", "enableItemProfile", true,
             "Startup-only BanItems registry/metadata policy. Match this on server and clients. Remove individual names from disabledRegistrations and restart to re-enable their registrations. Deleting the category/file regenerates the default bans; use false to disable this item profile. Back up saves before changing registrations.").getBoolean(true);
         String[] defaults = defaultNames.toArray(new String[0]); Arrays.sort(defaults);
-        String[] configured = config.get("wdg_banitems", "disabledRegistrations", defaults,
-            "Exact audit-supported hbm registry names only. Removing a name restores registration on next launch (it does not restore already deleted world contents). Block names suppress Block and ItemBlock registration. Additional supported opt-in names, enabled by default: " + optionalNames + ". Other names require a code hook and dependency audit before use.").getStringList();
+        boolean existing = config.hasKey("wdg_banitems", "disabledRegistrations");
+        Property registrations = config.get("wdg_banitems", "disabledRegistrations", defaults,
+            "Exact audit-supported hbm registry names only. Removing a name restores registration on next launch (it does not restore already deleted world contents). Block names suppress Block and ItemBlock registration. Additional supported opt-in names, enabled by default: " + optionalNames + ". Other names require a code hook and dependency audit before use.");
+        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 2,
+            "Last applied BanItems registration update. Subsequent edits to disabledRegistrations are preserved.");
+        if(enabled && revision.getInt() < 2) {
+            // Forge retains the old list verbatim. Apply only this release's changes once.
+            Set<String> updated = new TreeSet<String>(Arrays.asList(registrations.getStringList()));
+            updated.remove("hbm:item.insert_cmb");
+            Collections.addAll(updated, "hbm:item.lunge_mine", "hbm:item.wings_limp", "hbm:item.zirconium_legs");
+            for(String set : new String[]{"hev", "dnt", "ajro", "ncrpa", "t51", "ajr"})
+                for(String part : new String[]{"helmet", "plate", "legs", "boots"})
+                    updated.add("hbm:item." + set + "_" + part);
+            registrations.set(updated.toArray(new String[0]));
+            revision.set(2);
+        }
         names.clear();
-        for(String name : configured) {
+        for(String name : registrations.getStringList()) {
             validateName(name);
             if(!supportedNames.contains(name)) throw new IllegalArgumentException(
                 "Unsupported BanItems registration: " + name + ". Remove this entry from wdg_banitems.disabledRegistrations to start. "
@@ -56,7 +71,7 @@ public final class BanItems {
         }
         List<String> selected = new ArrayList<String>(defaultMetadata);
         Collections.sort(selected);
-        configured = config.get("wdg_banitems", "disabledMetadata", selected.toArray(new String[0]),
+        String[] configured = config.get("wdg_banitems", "disabledMetadata", selected.toArray(new String[0]),
             "Exact hbm registry@metadata variants; shared parents and unlisted variants stay registered. Do not remove or reorder enum entries.").getStringList();
         metas.clear(); for(String entry : configured) {
             int separator = entry.lastIndexOf('@');

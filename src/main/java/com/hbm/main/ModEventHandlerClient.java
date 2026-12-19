@@ -48,7 +48,6 @@ import com.hbm.lib.Library;
 import com.hbm.lib.RefStrings;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.potion.HbmPotion;
-import com.hbm.packet.toserver.AuxButtonPacket;
 import com.hbm.qmaw.GuiQMAW;
 import com.hbm.qmaw.QMAWLoader;
 import com.hbm.qmaw.QuickManualAndWiki;
@@ -371,11 +370,6 @@ public class ModEventHandlerClient {
 			}
 		}
 
-		if(!ducked && Keyboard.isKeyDown(Keyboard.KEY_O) && Minecraft.getMinecraft().currentScreen == null) {
-			ducked = true;
-			PacketDispatcher.wrapper.sendToServer(new AuxButtonPacket(0, 0, 0, 999, 0));
-		}
-
 		/// HANDLE SCOPE OVERLAY ///
 		ItemStack held = player.getHeldItem();
 
@@ -569,8 +563,6 @@ public class ModEventHandlerClient {
 		ItemRenderWeaponBase renderGun = (ItemRenderWeaponBase) customRenderer;
 		event.newfov = renderGun.getViewFOV(held, event.fov);
 	}
-
-	public static boolean ducked = false;
 
 	@SubscribeEvent
 	public void preRenderEvent(RenderPlayerEvent.Pre event) {

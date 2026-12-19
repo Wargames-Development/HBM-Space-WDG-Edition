@@ -1,6 +1,12 @@
 package api.hbm.wgc;
 
 import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.wdg.wgcore.WGCore;
+import com.wdg.wgcore.faction.service.FactionManager;
+import com.wdg.wgcore.faction.storage.FactionSavedData;
+import com.wdg.wgcore.territory.storage.ClaimData;
+import com.wdg.wgcore.war.service.WarManager;
+import net.minecraft.server.MinecraftServer;
 import com.wdg.wgcore.integration.api.WGCoreIntegrationAccess;
 import com.wdg.wgcore.integration.model.ActionAttribution;
 import com.wdg.wgcore.integration.model.ActionSourceType;
@@ -223,6 +229,12 @@ public final class Integrations {
 
     public static UUID getPlayerFaction(World world, UUID player) {
         return backend().getPlayerFaction(world, player);
+    }
+
+    public static boolean canAttackSatellite(World world, UUID party, UUID satelliteFaction) {
+        if (!isWGCoreActive()) return true;
+        if (world == null || world.isRemote || party == null || satelliteFaction == null) return false;
+        return WGCoreIntegrationBackend.canAttackSatellite(world, party, satelliteFaction);
     }
 
     public static boolean canNaturalHazardAffectWGC(World world, int sourceX, int sourceZ,
@@ -624,6 +636,21 @@ final class NoOpIntegrationBackend implements IntegrationBackend {
  * present, keeping the public facade loadable without WGCore at runtime.
  */
 final class WGCoreIntegrationBackend implements IntegrationBackend {
+    static boolean canAttackSatellite(World world, UUID party, UUID satelliteFaction) {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server == null || WGCore.instance == null) return false;
+        World storage = server.worldServerForDimension(0);
+        if (storage == null) return false;
+        FactionManager factions = FactionSavedData.get(storage).getFactionManager();
+        WarManager wars = WGCore.instance.getWarManager();
+        if (factions == null || wars == null || !factions.hasFaction(satelliteFaction)) return false;
+        UUID attacker = factions.hasFaction(party) ? party : WGCoreIntegrationAccess.getPlayerFaction(world, party);
+        if (attacker == null || attacker.equals(satelliteFaction) || !factions.hasFaction(attacker)) return false;
+        // CORE requires a full war in a combat phase. Also exclude post-war vulnerability.
+        return wars.getActiveWarBetween(attacker, satelliteFaction) != null
+            && wars.canFactionUseHostileDamageAgainstClaim(attacker, satelliteFaction, ClaimData.ClaimType.CORE);
+    }
+
     private final Method terrainImpact = optionalMethod("evaluateTerrainImpact", ExplosionActionContext.class, Map.class);
     private final Method resistanceOverride = optionalMethod("getBlockResistanceOverride",
             World.class, int.class, int.class, int.class, double.class);

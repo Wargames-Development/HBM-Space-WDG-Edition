@@ -95,7 +95,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
 
 				if(load.getItem() instanceof ISatChip) {
 					int freq = ISatChip.getFreqS(load);
-					XSatelliteRegistry.orbit(worldObj, load, freq, posX, posY, posZ);
+					XSatelliteRegistry.orbit(worldObj, load, freq, posX, posY, posZ, SatelliteProtection.factionOf(this));
 				}
 			}
 		}

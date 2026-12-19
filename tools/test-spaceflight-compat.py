@@ -17,7 +17,8 @@ stubs={
 'cpw/mods/fml/relauncher/Side.java':'''package cpw.mods.fml.relauncher; public enum Side {CLIENT,SERVER}''',
 'cpw/mods/fml/relauncher/SideOnly.java':'''package cpw.mods.fml.relauncher; public @interface SideOnly {Side value();}''',
 'com/hbm/items/ISatChip.java':'''package com.hbm.items; import net.minecraft.item.ItemStack; public interface ISatChip {static int getFreqS(ItemStack s){return 0;} }''',
-'com/hbm/saveddata/satellites/XSatelliteRegistry.java':'''package com.hbm.saveddata.satellites; import net.minecraft.world.World; import net.minecraft.item.ItemStack; public class XSatelliteRegistry {public static void orbit(World w,ItemStack s,int f,double x,double y,double z){} }''',
+'com/hbm/saveddata/satellites/XSatelliteRegistry.java':'''package com.hbm.saveddata.satellites; import net.minecraft.world.World; import net.minecraft.item.ItemStack; public class XSatelliteRegistry {public static void orbit(World w,ItemStack s,int f,double x,double y,double z,java.util.UUID owner){} }''',
+'com/hbm/entity/missile/SatelliteProtection.java':'''package com.hbm.entity.missile; public class SatelliteProtection {public static java.util.UUID factionOf(EntityRocketBase rocket){return null;} }''',
 'SpaceflightCheck.java':'''import com.hbm.dim.CelestialAltitudeCompat; import com.hbm.entity.missile.EntityRocketBase; import net.minecraft.world.World; import net.minecraft.item.ItemStack; import net.minecraft.nbt.NBTTagCompound; import java.util.Arrays;
 public class SpaceflightCheck {
  static int checks; static void check(boolean ok,String name){checks++;if(!ok)throw new AssertionError(name);}

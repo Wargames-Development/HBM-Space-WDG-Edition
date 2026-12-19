@@ -1,5 +1,7 @@
 package com.hbm.items.machine;
 
+import api.hbm.wgc.Integrations;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -146,7 +148,8 @@ public class ItemSatellite extends ItemCustomMissilePart implements ISatChip, IG
 				if(targetWorld == null) return stack;
 			}
 
-			XSatelliteRegistry.orbit(targetWorld, stack, getFreq(stack), player.posX, player.posY, player.posZ);
+			XSatelliteRegistry.orbit(targetWorld, stack, getFreq(stack), player.posX, player.posY, player.posZ,
+					Integrations.getPlayerFaction(world, player.getUniqueID()));
 
 			player.addChatMessage(new ChatComponentText("Satellite launched successfully!"));
 		}

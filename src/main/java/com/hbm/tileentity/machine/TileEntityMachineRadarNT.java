@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
+import com.hbm.entity.missile.SatelliteProtection;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.handler.CompatHandler;
 import com.hbm.interfaces.IControlReceiver;
@@ -510,7 +511,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
 
 						if(data.hasKey("launchEntity")) {
 							Entity entity = worldObj.getEntityByID(data.getInteger("launchEntity"));
-							if(entity != null) {
+							if(entity != null && SatelliteProtection.canTarget(player.getUniqueID(), entity)) {
 								if(rec.sendCommandEntity(entity)) {
 									worldObj.playSoundAtEntity(player, "hbm:item.techBleep", 1.0F, 1.0F);
 								}

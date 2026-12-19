@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.DimensionManager;
 
 import java.util.HashMap;
+import java.util.UUID;
 
 public class XSatelliteRegistry {
 	
@@ -72,6 +73,10 @@ public class XSatelliteRegistry {
 	}
 	
 	public static void orbit(World world, ItemStack stack, int freq, double x, double y, double z) {
+		orbit(world, stack, freq, x, y, z, null);
+	}
+
+	public static void orbit(World world, ItemStack stack, int freq, double x, double y, double z, UUID ownerFaction) {
 		if(world.isRemote) return;
 
 		SatelliteSavedData data = SatelliteSavedData.getData(world, (int)x, (int)z);
@@ -104,6 +109,9 @@ public class XSatelliteRegistry {
 				sat.colorB = SatelliteBase.getColorB(stack);
 
 				data = SatelliteSavedData.getData(world, (int)x, (int)z);
+				// A satellite routed to a different planet must not replace an occupied frequency.
+				if(data.isFreqTaken(freq)) return;
+				sat.ownerFaction = ownerFaction;
 				data.sats.put(freq, sat);
 				sat.onOrbit(world, x, y, z);
 				data.markDirty();

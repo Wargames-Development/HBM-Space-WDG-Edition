@@ -38,9 +38,12 @@ public abstract class EntityMissileTier1 extends EntityMissileBaseNT {
 	}
 
 	public static class EntityMissileGeneric extends EntityMissileTier1 {
+		public static final float HE_STRENGTH = 15F;
+		public static final int HE_RESOLUTION = 24;
+
 		public EntityMissileGeneric(World world) { super(world); }
 		public EntityMissileGeneric(World world, float x, float y, float z, int a, int b, UUID ownerParty) { super(world, x, y, z, a, b, ownerParty); }
-		@Override public void onMissileImpact(MovingObjectPosition mop) { this.explodeStandard(15F, 24, false); ExplosionCreator.composeEffectSmall(worldObj, posX, posY, posZ); }
+		@Override public void onMissileImpact(MovingObjectPosition mop) { this.explodeStandard(HE_STRENGTH, HE_RESOLUTION, false); ExplosionCreator.composeEffectSmall(worldObj, posX, posY, posZ); }
 		@Override public ItemStack getDebrisRareDrop() { return new ItemStack(ModItems.warhead_generic_small); }
 		@Override public ItemStack getMissileItemForInfo() { return new ItemStack(ModItems.missile_generic); }
 	}

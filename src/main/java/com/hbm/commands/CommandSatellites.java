@@ -1,5 +1,7 @@
 package com.hbm.commands;
 
+import api.hbm.wgc.Integrations;
+
 import com.hbm.items.ISatChip;
 import com.hbm.items.ModItems;
 import com.hbm.saveddata.SatelliteSavedData;
@@ -48,7 +50,8 @@ public class CommandSatellites extends CommandBase {
 			if(player.getHeldItem().getItem() instanceof ISatChip && player.getHeldItem().getItem() != ModItems.sat_chip) {
 				int freq = ISatChip.getFreqS(player.getHeldItem());
 				if(args.length >= 2) freq = parseInt(sender, args[1]);
-				XSatelliteRegistry.orbit(player.worldObj, player.getHeldItem(), freq, player.posX, player.posY, player.posZ);
+				XSatelliteRegistry.orbit(player.worldObj, player.getHeldItem(), freq, player.posX, player.posY, player.posZ,
+						Integrations.getPlayerFaction(player.worldObj, player.getUniqueID()));
 				player.getHeldItem().stackSize -= 1;
 				sender.addChatMessage(new ChatComponentTranslation("commands.satellite.satellite_orbited").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
 			} else {

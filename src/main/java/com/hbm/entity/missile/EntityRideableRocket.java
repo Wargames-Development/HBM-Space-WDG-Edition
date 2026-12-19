@@ -137,6 +137,9 @@ public class EntityRideableRocket extends EntityMissileBaseNT implements ILookOv
 	public EntityRideableRocket(World world, float x, float y, float z, ItemStack stack, UUID ownerParty) {
 		super(world, x, y, z, (int)x + 10000, (int)z, ownerParty);
 		RocketStruct rocket = ItemCustomRocket.get(stack);
+		if(!world.isRemote && ownerParty != null && rocket.capsule != null && rocket.capsule.part instanceof ISatChip) {
+			SatelliteProtection.bind(this, Integrations.getPlayerFaction(world, ownerParty));
+		}
 		satFreq = ISatChip.getFreqS(stack);
 		satInclination = SatelliteBase.getInclination(stack);
 		satAltitude = SatelliteBase.getAltitude(stack);
@@ -255,7 +258,7 @@ public class EntityRideableRocket extends EntityMissileBaseNT implements ILookOv
 				if(targetWorld != null) {
 					ItemStack stack = new ItemStack(rocket.capsule.part);
 					applySatData(stack);
-					XSatelliteRegistry.orbit(targetWorld, stack, satFreq, posX, posY, posZ);
+					XSatelliteRegistry.orbit(targetWorld, stack, satFreq, posX, posY, posZ, SatelliteProtection.factionOf(this));
 				}
 			} else if(rocket.capsule.part == ModItems.rp_station_core_20 && destination.body == SolarSystem.Body.ORBIT) {
 				if(thrower instanceof EntityPlayer) {

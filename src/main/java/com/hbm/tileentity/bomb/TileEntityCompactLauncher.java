@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import api.hbm.wgc.Integrations;
+import com.hbm.entity.missile.SatelliteProtection;
 import com.hbm.entity.missile.EntityMissileCustom;
 import com.hbm.handler.MissileStruct;
 import com.hbm.inventory.container.ContainerCompactLauncher;
@@ -287,6 +288,7 @@ public class TileEntityCompactLauncher extends TileEntityLoadedBase implements I
 
 	@Override
 	public boolean sendCommandEntity(Entity target) {
+		if(!SatelliteProtection.canTarget(getOwnerParty(), target)) return false;
 		return sendCommandPosition((int) Math.floor(target.posX), yCoord, (int) Math.floor(target.posZ));
 	}
 

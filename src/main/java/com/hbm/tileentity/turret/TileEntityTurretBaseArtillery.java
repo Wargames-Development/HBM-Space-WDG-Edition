@@ -3,6 +3,7 @@ package com.hbm.tileentity.turret;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hbm.entity.missile.SatelliteProtection;
 import com.hbm.blocks.BlockDummyable;
 import com.hbm.lib.Library;
 import com.hbm.tileentity.IRadarCommandReceiver;
@@ -27,6 +28,7 @@ public abstract class TileEntityTurretBaseArtillery extends TileEntityTurretBase
 	}
 	
 	public boolean sendCommandEntity(Entity target) {
+		if(!SatelliteProtection.canTarget(getOwner(), target)) return false;
 		this.enqueueTarget(target.posX, target.posY, target.posZ);
 		return true;
 	}

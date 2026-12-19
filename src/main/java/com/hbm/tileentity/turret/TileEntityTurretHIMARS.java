@@ -1,5 +1,7 @@
 package com.hbm.tileentity.turret;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -172,7 +174,7 @@ public class TileEntityTurretHIMARS extends TileEntityTurretBaseArtillery implem
 			}
 
 			if(target != null && this.mode != this.MODE_MANUAL) {
-				if(!this.entityInLOS(this.target)) {
+				if(!SatelliteProtection.canTarget(getOwner(), target) || !this.entityInLOS(this.target)) {
 					this.target = null;
 				}
 			}

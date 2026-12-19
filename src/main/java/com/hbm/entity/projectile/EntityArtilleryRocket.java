@@ -1,5 +1,7 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -32,7 +34,6 @@ import net.minecraftforge.common.ForgeChunkManager.Type;
 public class EntityArtilleryRocket extends EntityThrowableInterp implements IChunkLoader, IRadarDetectable {
 
 	private Ticket loaderTicket;
-	private UUID ownerParty;
 
 	//TODO: find satisfying solution for when an entity is unloaded and reloaded, possibly a custom entity lookup using persistent UUIDs
 	public Entity targetEntity = null;
@@ -123,6 +124,10 @@ public class EntityArtilleryRocket extends EntityThrowableInterp implements IChu
 			this.lastTickPosZ = this.posZ;
 		}
 
+		if(!worldObj.isRemote && targetEntity != null && !SatelliteProtection.canTarget(getOwnerParty(), targetEntity)) {
+			killAndClear();
+			return;
+		}
 		super.onUpdate();
 
 		if(!worldObj.isRemote) {

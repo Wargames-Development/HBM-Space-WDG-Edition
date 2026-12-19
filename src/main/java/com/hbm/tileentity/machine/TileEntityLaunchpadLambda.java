@@ -1,5 +1,7 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.entity.missile.SatelliteProtection;
+
 import com.hbm.entity.missile.EntityRocketLambda;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.container.ContainerLaunchpadLambda;
@@ -330,6 +332,7 @@ public class TileEntityLaunchpadLambda extends TileEntityMachineBase implements 
 		
 		EntityRocketLambda soyuz = new EntityRocketLambda(worldObj);
 		soyuz.setLocationAndAngles(x, y, z, 0, 0);
+		SatelliteProtection.bindLauncher(soyuz, this);
 		worldObj.spawnEntityInWorld(soyuz);
 
 		tanks[0].setFill(tanks[0].getFill() - 24_000);

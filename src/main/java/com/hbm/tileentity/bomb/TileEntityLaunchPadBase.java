@@ -400,6 +400,7 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 	}
 
 	public BombReturnCode launchToEntity(Entity entity) {
+		if(!SatelliteProtection.canTarget(getOwner(), entity)) return BombReturnCode.ERROR_MISSING_COMPONENT;
 		return launchAt((int) Math.floor(entity.posX), (int) Math.floor(entity.posZ), entity);
 	}
 
@@ -413,8 +414,15 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase impl
 		Entity missile = instantiateMissile(targetX, targetZ);
 		if(missile == null) return BombReturnCode.ERROR_MISSING_COMPONENT;
 		if(missile instanceof EntityMissileAntiBallistic) {
-			((EntityMissileAntiBallistic) missile).tracking = target;
+			EntityMissileAntiBallistic interceptor = (EntityMissileAntiBallistic) missile;
+			interceptor.setOwnerParty(getOwner());
+			if(target != null && !interceptor.canTrack(target)) {
+				interceptor.setDead();
+				return BombReturnCode.ERROR_MISSING_COMPONENT;
+			}
+			interceptor.tracking = target;
 		} else if(!Integrations.canTargetBlockWGC(getOwner(), worldObj, targetX, 0, targetZ)) {
+			missile.setDead();
 			return BombReturnCode.ERROR_MISSING_COMPONENT;
 		}
 		finalizeLaunch(missile);
