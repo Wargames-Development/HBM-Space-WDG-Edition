@@ -15,7 +15,6 @@ import com.hbm.entity.logic.EntityNukeExplosionMK5;
 import com.hbm.interfaces.IBomb;
 import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.bomb.TileEntityNukeBoy;
-import com.hbm.util.TrackerUtil;
 
 import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
 import net.minecraft.block.Block;
@@ -135,8 +134,7 @@ public class NukeBoy extends BlockContainer implements IBomb {
 			EntityNukeTorex torex = new EntityNukeTorex(world);
 			torex.setPositionAndRotation(x + 0.5, y + 1, z + 0.5, 0, 0);
 			torex.getDataWatcher().updateObject(10, 1.5F);
-			world.spawnEntityInWorld(torex);
-			TrackerUtil.setTrackingRange(world, torex, 1000);
+			torex.spawn();
 		}
 		return false;
 	}

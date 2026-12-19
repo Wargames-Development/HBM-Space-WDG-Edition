@@ -3,12 +3,17 @@ package com.hbm.entity.effect;
 import java.awt.Color;
 import java.util.ArrayList;
 
+import com.hbm.config.BombConfig;
 import com.hbm.dim.CelestialBody;
 import com.hbm.dim.trait.CBT_Atmosphere;
+import com.hbm.handler.threading.PacketThreading;
 import com.hbm.main.MainRegistry;
+import com.hbm.packet.toclient.AuxParticlePacketNT;
+import com.hbm.render.entity.effect.DistantTorex;
 import com.hbm.util.BobMathUtil;
 import com.hbm.util.TrackerUtil;
 
+import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.Entity;
@@ -36,6 +41,7 @@ public class EntityNukeTorex extends Entity {
 	public boolean didShake = false;
 
 	private boolean hasSufficientPressure = true;
+	public boolean distantOnly;
 
 	public EntityNukeTorex(World world) {
 		super(world);
@@ -67,7 +73,11 @@ public class EntityNukeTorex extends Entity {
 
 		if(worldObj.isRemote) {
 
-			if(ticksExisted == 1) this.setScale((float) s);
+			if(ticksExisted == 1) {
+				distantOnly = DistantTorex.useLodOnly(this);
+				this.setScale((float) s);
+			}
+			if(distantOnly) return;
 
 			if(lastSpawnY == -1) {
 				lastSpawnY = posY - 3;
@@ -214,9 +224,34 @@ public class EntityNukeTorex extends Entity {
 			cloudlets.removeIf(x -> x.isDead);
 		}
 
-		if(!worldObj.isRemote && this.ticksExisted > maxAge) {
-			this.setDead();
+		if(!worldObj.isRemote) {
+			if(ticksExisted > maxAge) setDead();
+			else if(ticksExisted % 100 == 0) broadcastVisual();
 		}
+	}
+
+	public void spawn() {
+		if(!worldObj.spawnEntityInWorld(this) || worldObj.isRemote) return;
+		TrackerUtil.setTrackingRange(worldObj, this, 1000);
+		broadcastVisual();
+	}
+
+	// Entity tracking requires the viewer to watch the source chunk. Send only the
+	// parameters needed to reconstruct the visual, including age for late viewers.
+	private void broadcastVisual() {
+		int range = BombConfig.torexRenderDistance;
+		if(range <= 0) return;
+		NBTTagCompound data = new NBTTagCompound();
+		data.setString("type", "torex");
+		data.setInteger("dimension", dimension);
+		data.setInteger("id", getEntityId());
+		data.setInteger("age", ticksExisted);
+		data.setFloat("scale", (float) getScale());
+		data.setInteger("variant", dataWatcher.getWatchableObjectInt(11));
+		data.setBoolean("vacuum", !hasSufficientPressure);
+		data.setInteger("range", range);
+		PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, posX, posY, posZ),
+				new TargetPoint(dimension, posX, posY, posZ, range));
 	}
 
 	public EntityNukeTorex setScale(float scale) {
@@ -636,13 +671,11 @@ public class EntityNukeTorex extends Entity {
 		torex.setType(type);
 		torex.setPosition(x, y, z);
 		torex.forceSpawn = true;
-		world.spawnEntityInWorld(torex);
-		TrackerUtil.setTrackingRange(world, torex, 1000);
+		torex.spawn();
 	}
 	public static void startFacAnti(World world, double x, double y, double z, float scale) {
 		EntityNukeTorex torex = new EntityNukeTorex(world).setScale(MathHelper.clamp_float(scale * 0.01F, 0.5F, 5F)).setType(2);
 		torex.setPosition(x, y, z);
-		world.spawnEntityInWorld(torex);
-		TrackerUtil.setTrackingRange(world, torex, 1000);
+		torex.spawn();
 	}
 }

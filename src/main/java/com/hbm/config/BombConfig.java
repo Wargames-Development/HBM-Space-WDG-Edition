@@ -27,6 +27,7 @@ public class BombConfig {
 	public static int limitExplosionLifespan = 0;
 	public static boolean chunkloading = true;
 	public static int explosionAlgorithm = 2;
+	public static int torexRenderDistance = 4096;
 
 	public static void loadFromConfig(Configuration config) {
 
@@ -96,5 +97,7 @@ public class BombConfig {
 
 		chunkloading = CommonConfig.createConfigBool(config, CATEGORY_NUKE, "6.05_enableChunkLoading", "Allows all types of procedural explosions to keep the central chunk loaded and to generate new chunks.", true);
 		explosionAlgorithm = CommonConfig.createConfigInt(config, CATEGORY_NUKE, "6.06_explosionAlgorithm", "Configures the algorithm of mk5 explosion. \n0 = Legacy, 1 = Threaded DDA, 2 = Threaded DDA with damage accumulation.", 2);
+		torexRenderDistance = config.getInt("6.07_torexRenderDistance", CATEGORY_NUKE, 4096, 0, 16384,
+				"Server range in blocks for distant nuclear cloud visuals. Zero disables the extra broadcasts.");
 	}
 }

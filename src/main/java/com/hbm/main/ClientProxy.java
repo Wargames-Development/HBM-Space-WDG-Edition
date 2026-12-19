@@ -960,6 +960,11 @@ public class ClientProxy extends ServerProxy {
 		double y = data.getDouble("posY");
 		double z = data.getDouble("posZ");
 
+		if("torex".equals(type)) {
+			DistantTorex.receive(world, data, x, y, z);
+			return;
+		}
+
 		boolean inOrbit = CelestialBody.inOrbit(world);
 		CBT_Atmosphere atmosphere = !inOrbit ? CelestialBody.getTrait(world, CBT_Atmosphere.class) : null;
 		double pressure = atmosphere != null ? atmosphere.getPressure() : 0;

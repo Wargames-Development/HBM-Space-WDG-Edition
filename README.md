@@ -39,6 +39,23 @@ HBM-Space project.
 
 ## WDG Features
 
+### Distant nuclear clouds
+
+Torex detonations show a flash, shock wave and rising mushroom cloud beyond
+the normal chunk view. Nearby observers keep the full particle simulation.
+Distant observers see progressively fewer sprites at 768 and 2,048 blocks.
+Vacuum detonations keep their expanding fireball instead of forming a mushroom cloud.
+
+Install the updated HBM jar on both the server and clients. In the server's
+`config/hbm.cfg`, the `06_explosions` setting `6.07_torexRenderDistance`
+defaults to 4,096 blocks. Set it to 0 to disable distant broadcasts or raise
+it up to 16,384. These messages carry the detonation position and age to
+players in range in the same dimension. They do not load chunks or change damage.
+
+Distant Horizons is optional. With the WDG builds of Distant Horizons and
+Angelica, the renderer can also sample distant terrain depth with shaders on.
+If that depth is unavailable, only Minecraft's own depth buffer occludes the cloud.
+
 ### WGCore integration
 
 HBM-Space Wargames Edition contains an HBM-facing WGCore integration layer for
