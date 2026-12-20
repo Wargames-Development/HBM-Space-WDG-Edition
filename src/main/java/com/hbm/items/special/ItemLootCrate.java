@@ -24,12 +24,13 @@ public class ItemLootCrate extends Item {
 
 		player.inventoryContainer.detectAndSendChanges();
 
-		if(stack.getItem() == ModItems.loot_10)
-			player.inventory.addItemStackToInventory(new ItemStack(choose(list10)));
-		if(stack.getItem() == ModItems.loot_15)
-			player.inventory.addItemStackToInventory(new ItemStack(choose(list15)));
-		if(stack.getItem() == ModItems.loot_misc)
-			player.inventory.addItemStackToInventory(new ItemStack(choose(listMisc)));
+		// Rarity lists are built before registration. A restored crate can still roll a banned part.
+		Item reward = null;
+		if(stack.getItem() == ModItems.loot_10) reward = choose(list10);
+		if(stack.getItem() == ModItems.loot_15) reward = choose(list15);
+		if(stack.getItem() == ModItems.loot_misc) reward = choose(listMisc);
+		if(reward != null && !com.hbm.config.BanItems.disabled(reward))
+			player.inventory.addItemStackToInventory(new ItemStack(reward));
 		
 		stack.stackSize--;
 		return stack;

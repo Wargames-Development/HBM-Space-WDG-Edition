@@ -27,6 +27,11 @@ import net.minecraft.world.World;
 @Spaghetti("i do not care how much 'optimization' you want to throw at this dumpster fire but there's no saving grace here")
 public class ItemStarterKit extends Item {
 
+	private static void givePart(EntityPlayer player, Item item, int count) {
+		if(item == null || com.hbm.config.BanItems.disabled(item)) return;
+		for(int i = 0; i < count; i++) player.inventory.addItemStackToInventory(new ItemStack(item));
+	}
+
 	private void giveHaz(World world, EntityPlayer p, int tier) {
 
 		for(int i = 0; i < 4; i++) {
@@ -269,26 +274,14 @@ public class ItemStarterKit extends Item {
 		
 		if(this == ModItems.custom_kit)
 		{
-			player.inventory.addItemStackToInventory(new ItemStack(ModBlocks.nuke_custom));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_tnt, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_tnt, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_tnt, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_tnt, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_tnt, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_tnt, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_nuke, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_nuke, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_nuke, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_nuke, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_hydro, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_hydro, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_amat, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_amat, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_dirty, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_dirty, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_dirty, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_schrab, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.custom_fall, 1));
+			givePart(player, Item.getItemFromBlock(ModBlocks.nuke_custom), 1);
+			givePart(player, ModItems.custom_tnt, 6);
+			givePart(player, ModItems.custom_nuke, 4);
+			givePart(player, ModItems.custom_hydro, 2);
+			givePart(player, ModItems.custom_amat, 2);
+			givePart(player, ModItems.custom_dirty, 3);
+			givePart(player, ModItems.custom_schrab, 1);
+			givePart(player, ModItems.custom_fall, 1);
 		}
 		
 		if(this == ModItems.fleija_kit)
@@ -357,7 +350,7 @@ public class ItemStarterKit extends Item {
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_drill, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_nuclear, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_nuclear_cluster, 1));
-			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_volcano, 1));
+			givePart(player, ModItems.missile_volcano, 1);
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_doomsday, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_taint, 1));
 			player.inventory.addItemStackToInventory(new ItemStack(ModItems.missile_micro, 1));

@@ -26,15 +26,20 @@ with tempfile.TemporaryDirectory(prefix='hbm-banitems-lifecycle-') as temporary:
    (world/'config').mkdir();(world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=false\n}\n')
   if optional:
    (world/'config').mkdir(exist_ok=True)
-   defaults=json.loads((r/'src/main/resources/assets/hbm/banitems-default.json').read_text())['disabled']
-   # Older saved profiles predate the shrapnel ban and can lack the jacket and HIMRAAL bans.
+   profile=json.loads((r/'src/main/resources/assets/hbm/banitems-default.json').read_text())
+   defaults=profile['disabled']
+   # Exercise cumulative migrations with representative missing registrations and saved ammo choices.
    for name in ['hbm:tile.mine_shrap','hbm:item.jackt','hbm:item.jackt2','hbm:item.gun_fliegerfaust',
-                'hbm:item.mask_of_infamy','hbm:item.nossy_hat']:
+                'hbm:item.mask_of_infamy','hbm:item.nossy_hat','hbm:tile.machine_teleporter','hbm:tile.book_guide',
+                'hbm:item.coupling_tool','hbm:item.mp_c_3','hbm:item.mp_warhead_15_nuclear_shark','hbm:item.alloy_plate']:
     defaults.remove(name)
    for armor in ['robes','cobalt']:
     for part in ['helmet','plate','legs','boots']:
      defaults.remove('hbm:item.'+armor+'_'+part)
-   (world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=true\n I:registrationRevision=2\n S:disabledRegistrations <\n'+'\n'.join('  '+name for name in defaults+['hbm:item.insert_cmb'])+'\n >\n}\n')
+   profile['metadata'].remove('hbm:item.ammo_standard@96')
+   (world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=true\n I:registrationRevision=2\n S:disabledRegistrations <\n'
+       +'\n'.join('  '+name for name in defaults+['hbm:item.insert_cmb'])+'\n >\n S:disabledMetadata <\n'
+       +'\n'.join('  '+name for name in profile['metadata'])+'\n >\n}\n')
    (world/'expect-insert-cmb-disabled').write_text('test fixture\n')
   audit=r/'docs/banitems-audit-2026-10-20'
   shutil.copy2(audit/'unselected-variants-KEEP.csv',world/'keep-variants.csv');shutil.copy2(audit/'loot-pool-summary.csv',world/'pool-baseline.csv')

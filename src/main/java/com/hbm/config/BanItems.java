@@ -4,6 +4,7 @@ import java.io.InputStreamReader;
 import java.util.*;
 import com.google.gson.*;
 import com.hbm.items.ModItems;
+import com.hbm.items.weapon.ItemCustomMissile;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.item.*;
@@ -44,11 +45,15 @@ public final class BanItems {
         enabled = config.get("wdg_banitems", "enableItemProfile", true,
             "Startup-only BanItems registry/metadata policy. Match this on server and clients. Remove individual names from disabledRegistrations and restart to re-enable their registrations. Deleting the category/file regenerates the default bans; use false to disable this item profile. Back up saves before changing registrations.").getBoolean(true);
         String[] defaults = defaultNames.toArray(new String[0]); Arrays.sort(defaults);
-        boolean existing = config.hasKey("wdg_banitems", "disabledRegistrations");
+        boolean existing = config.hasKey("wdg_banitems", "disabledRegistrations") || config.hasKey("wdg_banitems", "disabledMetadata");
         Property registrations = config.get("wdg_banitems", "disabledRegistrations", defaults,
             "Exact audit-supported hbm registry names only. Removing a name restores registration on next launch (it does not restore already deleted world contents). Block names suppress Block and ItemBlock registration. Additional supported opt-in names, enabled by default: " + optionalNames + ". Other names require a code hook and dependency audit before use.");
-        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 4,
-            "Last applied BanItems registration update. Subsequent edits to disabledRegistrations are preserved.");
+        List<String> selected = new ArrayList<String>(defaultMetadata);
+        Collections.sort(selected);
+        Property metadata = config.get("wdg_banitems", "disabledMetadata", selected.toArray(new String[0]),
+            "Exact hbm registry@metadata variants; shared parents and unlisted variants stay registered. Do not remove or reorder enum entries.");
+        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 5,
+            "Last applied BanItems update. Subsequent edits to disabledRegistrations and disabledMetadata are preserved.");
         if(enabled && revision.getInt() < 2) {
             // Forge retains the old list verbatim. Apply only this release's changes once.
             Set<String> updated = new TreeSet<String>(Arrays.asList(registrations.getStringList()));
@@ -77,6 +82,10 @@ public final class BanItems {
             registrations.set(updated.toArray(new String[0]));
             revision.set(4);
         }
+        if(enabled && revision.getInt() < 5) {
+            applyRevisionFive(registrations, metadata);
+            revision.set(5);
+        }
         names.clear();
         for(String name : registrations.getStringList()) {
             validateName(name);
@@ -86,11 +95,7 @@ public final class BanItems {
                 + "Additional supported opt-in names: " + optionalNames);
             names.add(name);
         }
-        List<String> selected = new ArrayList<String>(defaultMetadata);
-        Collections.sort(selected);
-        String[] configured = config.get("wdg_banitems", "disabledMetadata", selected.toArray(new String[0]),
-            "Exact hbm registry@metadata variants; shared parents and unlisted variants stay registered. Do not remove or reorder enum entries.").getStringList();
-        metas.clear(); for(String entry : configured) {
+        metas.clear(); for(String entry : metadata.getStringList()) {
             int separator = entry.lastIndexOf('@');
             if(separator < 0) throw new IllegalArgumentException("Expected registry@metadata: " + entry);
             String parent = entry.substring(0, separator);
@@ -99,6 +104,32 @@ public final class BanItems {
             if(!supported) throw new IllegalArgumentException("Name outside audited metadata hooks: " + entry);
             addMeta(entry);
         }
+    }
+    private static void applyRevisionFive(Property registrations, Property metadata) {
+        // Merge only this revision's additions. Prior choices, including optional bans, stay intact.
+        Set<String> updated = new TreeSet<String>(Arrays.asList(registrations.getStringList()));
+        Collections.addAll(updated, "hbm:tile.machine_teleporter", "hbm:tile.teleanchor", "hbm:tile.flame_war",
+            "hbm:tile.book_guide", "hbm:item.linker", "hbm:item.coupling_tool", "hbm:item.wrench_flipped",
+            "hbm:item.cobalt_sword", "hbm:item.cobalt_decorated_sword", "hbm:item.dnt_sword", "hbm:item.butter_sword",
+            "hbm:item.diamond_gavel", "hbm:item.lead_gavel", "hbm:item.warhead_volcano", "hbm:item.missile_volcano",
+            "hbm:item.missile_kit", "hbm:item.loot_10", "hbm:item.loot_15", "hbm:item.loot_misc");
+        for(String material : new String[]{"volcanic", "bismuth", "chlorophyte", "mese"})
+            Collections.addAll(updated, "hbm:item." + material + "_pickaxe", "hbm:item." + material + "_axe");
+        for(String part : new String[]{"sword", "pickaxe", "axe", "shovel", "hoe", "helmet", "plate", "legs", "boots"})
+            updated.add("hbm:item.alloy_" + part);
+        for(String part : new String[]{"tnt", "nuke", "hydro", "amat", "dirty", "schrab", "fall"})
+            updated.add("hbm:item.custom_" + part);
+        for(String part : new String[]{"he", "incendiary", "buster", "nuclear", "nuclear_large", "taint", "cloud"})
+            updated.add("hbm:item.mp_warhead_10_" + part);
+        for(String part : new String[]{"he", "incendiary", "nuclear", "nuclear_shark", "balefire", "boxcar", "n2"})
+            updated.add("hbm:item.mp_warhead_15_" + part);
+        for(int tier = 1; tier <= 5; tier++) updated.add("hbm:item.mp_c_" + tier);
+        registrations.set(updated.toArray(new String[0]));
+
+        // Micro Rocket was already a default, but older saved metadata lists can omit it.
+        Set<String> variants = new TreeSet<String>(Arrays.asList(metadata.getStringList()));
+        variants.add("hbm:item.ammo_standard@96");
+        metadata.set(variants.toArray(new String[0]));
     }
     /** Immutable catalogue for config tooling; membership does not disable an item. */
     public static Set<String> supportedRegistrationNames() {
@@ -132,6 +163,7 @@ public final class BanItems {
         if(stack.getItem() == null) return true;
         String name = name(stack.getItem());
         if(names.contains(name)) return true;
+        if(stack.getItem() == ModItems.missile_custom && ItemCustomMissile.hasUnavailablePart(stack)) return true;
         Set<Integer> selected = metas.get(name);
         return selected != null && selected.contains(stack.getItemDamage());
     }

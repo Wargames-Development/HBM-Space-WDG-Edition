@@ -50,6 +50,8 @@ public class BanItemsChecks {
             check(BanItems.disabledName("hbm:tile.mine_shrap"), "shrapnel mine banned by default");
             check(BanItems.supportedRegistrationNames().contains("hbm:item.insert_cmb"), "CMB insert remains configurable");
             String[] initialNames = config.get("wdg_banitems", "disabledRegistrations", new String[0]).getStringList();
+            check(initialNames.length == 414 && config.get("wdg_banitems", "registrationRevision", 0).getInt() == 5,
+                    "fresh registration defaults and revision");
             String[] legacyNames = java.util.Arrays.copyOf(initialNames, initialNames.length + 1);
             legacyNames[initialNames.length] = "hbm:item.gun_flaregun";
             config.get("wdg_banitems", "disabledRegistrations", initialNames).set(legacyNames);
@@ -64,7 +66,7 @@ public class BanItemsChecks {
             BanItems.load(legacy);
             check(BanItems.disabledName("hbm:item.gun_flaregun") && !BanItems.disabledName("hbm:item.ammo_bag"), "keep unrelated custom settings");
             check(!BanItems.disabledName("hbm:item.insert_cmb"), "remove old insert ban");
-            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 29 + PATCH_ITEMS.length, "cumulative registration updates");
+            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 29 + PATCH_ITEMS.length + 62, "cumulative registration updates");
             check(BanItems.disabledName("hbm:tile.mine_shrap"), "migrate shrapnel mine ban");
             legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
             legacy.save();
@@ -85,15 +87,41 @@ public class BanItemsChecks {
                 check(BanItems.disabledName("hbm:item." + item), "upgrade from revision 3: " + item);
             check(BanItems.disabledName("hbm:item.insert_cmb") && BanItems.disabledName("hbm:item.gun_flaregun")
                     && !BanItems.disabledName("hbm:tile.mine_shrap"), "keep unrelated profile choices");
-            check(revision3.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == oldSelection.length + PATCH_ITEMS.length,
+            check(revision3.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == oldSelection.length + PATCH_ITEMS.length + 62,
                     "only apply the patch registrations");
             revision3.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
             revision3.save();
-            Configuration revision4 = new Configuration(path);
-            revision4.load();
-            BanItems.load(revision4);
+            Configuration migrated = new Configuration(path);
+            migrated.load();
+            BanItems.load(migrated);
             for(String item : PATCH_ITEMS)
                 check(!BanItems.disabledName("hbm:item." + item), "preserve later override " + item);
+            Configuration revision4 = new Configuration(path);
+            revision4.get("wdg_banitems", "registrationRevision", 4).set(4);
+            String[] partial = {"hbm:item.insert_cmb", "hbm:item.mp_c_3"};
+            String[] oldMetadata = {"hbm:item.ammo_standard@4"};
+            revision4.get("wdg_banitems", "disabledRegistrations", partial).set(partial);
+            revision4.get("wdg_banitems", "disabledMetadata", oldMetadata).set(oldMetadata);
+            BanItems.load(revision4);
+            check(revision4.get("wdg_banitems", "registrationRevision", 0).getInt() == 5, "revision 4 upgraded");
+            check(revision4.get("wdg_banitems", "disabledRegistrations", partial).getStringList().length == 63,
+                    "merge 62 entries without duplicating the saved circuit ban");
+            for(String name : new String[]{"tile.machine_teleporter", "tile.book_guide", "item.linker", "item.coupling_tool",
+                    "item.volcanic_pickaxe", "item.alloy_plate", "item.custom_fall", "item.mp_c_5", "item.mp_warhead_15_nuclear_shark"})
+                check(BanItems.disabledName("hbm:" + name), "revision 5 adds " + name);
+            check(BanItems.disabledName("hbm:item.insert_cmb") && !BanItems.disabledName("hbm:item.jackt"),
+                    "revision 5 preserves prior opt-ins and opt-outs");
+            check(java.util.Arrays.equals(revision4.get("wdg_banitems", "disabledMetadata", oldMetadata).getStringList(),
+                    new String[]{"hbm:item.ammo_standard@4", "hbm:item.ammo_standard@96"}), "merge only Micro Rocket metadata");
+            revision4.get("wdg_banitems", "disabledRegistrations", partial).set(partial);
+            revision4.get("wdg_banitems", "disabledMetadata", oldMetadata).set(oldMetadata);
+            revision4.save();
+            Configuration revision5 = new Configuration(path);
+            revision5.load();
+            BanItems.load(revision5);
+            check(!BanItems.disabledName("hbm:item.linker") && BanItems.disabledName("hbm:item.mp_c_3")
+                    && java.util.Arrays.equals(revision5.get("wdg_banitems", "disabledMetadata", oldMetadata).getStringList(), oldMetadata),
+                    "later edits to both lists survive restart");
             config.get("wdg_banitems", "disabledRegistrations", initialNames).set(new String[]{"hbm:item.unreviewed_example"});
             boolean rejected = false;
             try { BanItems.load(config); }
