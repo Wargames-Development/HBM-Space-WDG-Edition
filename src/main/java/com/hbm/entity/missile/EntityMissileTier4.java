@@ -101,7 +101,9 @@ public abstract class EntityMissileTier4 extends EntityMissileBaseNT {
 			for(int x = -1; x <= 1; x++) for(int y = -1; y <= 1; y++) for(int z = -1; z <= 1; z++) worldObj.setBlock((int)Math.floor(posX + x), (int)Math.floor(posY + y), (int)Math.floor(posZ + z), ModBlocks.volcanic_lava_block);
 			worldObj.setBlock((int)Math.floor(posX), (int)Math.floor(posY), (int)Math.floor(posZ), ModBlocks.volcano_core);
 		}
-		@Override public ItemStack getDebrisRareDrop() { return new ItemStack(ModItems.warhead_volcano); }
+		@Override public ItemStack getDebrisRareDrop() {
+			return com.hbm.config.BanItems.disabled(ModItems.warhead_volcano) ? null : new ItemStack(ModItems.warhead_volcano);
+		}
 		@Override public ItemStack getMissileItemForInfo() { return new ItemStack(ModItems.missile_volcano); }
 	}
 

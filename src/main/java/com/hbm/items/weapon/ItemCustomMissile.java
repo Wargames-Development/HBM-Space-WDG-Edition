@@ -2,7 +2,9 @@ package com.hbm.items.weapon;
 
 import java.util.List;
 
+import com.hbm.config.BanItems;
 import com.hbm.handler.MissileStruct;
+import com.hbm.items.weapon.ItemCustomMissilePart.PartType;
 import com.hbm.items.ModItems;
 import com.hbm.util.i18n.I18nUtil;
 import net.minecraft.entity.player.EntityPlayer;
@@ -86,9 +88,21 @@ public class ItemCustomMissile extends Item {
 		}
 	}
 
+	// Existing presets store part IDs, which can stop resolving when registrations are removed.
+	public static boolean hasUnavailablePart(ItemStack stack) {
+		NBTTagCompound tag = stack.getTagCompound();
+		return tag != null && (unavailable(tag, "chip", PartType.CHIP) || unavailable(tag, "warhead", PartType.WARHEAD));
+	}
+
+	private static boolean unavailable(NBTTagCompound tag, String key, PartType type) {
+		if(!tag.hasKey(key)) return false;
+		Item part = Item.getItemById(tag.getInteger(key));
+		return !(part instanceof ItemCustomMissilePart) || ((ItemCustomMissilePart) part).type != type || BanItems.disabled(part);
+	}
+
 	public static MissileStruct getStruct(ItemStack stack) {
 
-		if(stack == null || !(stack.getItem() instanceof ItemCustomMissile))
+		if(stack == null || !(stack.getItem() instanceof ItemCustomMissile) || BanItems.disabled(stack))
 			return null;
 
 		ItemCustomMissilePart warhead = (ItemCustomMissilePart) Item.getItemById(readFromNBT(stack, "warhead"));

@@ -3,6 +3,7 @@ import com.hbm.config.*;
 import com.hbm.inventory.recipes.loader.*;
 import com.hbm.itempool.*;
 import com.hbm.items.ModItems;
+import com.hbm.items.weapon.ItemCustomMissile;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import net.minecraft.block.Block;
@@ -72,11 +73,12 @@ public class BanItemsLifecycleChecks {
         try(Reader reader = new InputStreamReader(BanItems.class.getResourceAsStream("/assets/hbm/banitems-default.json"), "UTF-8")) {
             profile = new JsonParser().parse(reader).getAsJsonObject();
         }
-        check(profile.getAsJsonArray("disabled").size() == 352, "whole registration fixture count");
+        check(profile.getAsJsonArray("disabled").size() == 414, "whole registration fixture count");
         check(profile.getAsJsonArray("metadata").size() == 94, "exact metadata fixture count");
         for(JsonElement element : profile.getAsJsonArray("disabled")) {
             String name = element.getAsString();
             check(Item.itemRegistry.containsKey(name) != BanItems.enabled, "item registration " + name);
+            check(BanItems.findItem(name) != null, "retained data identity " + name);
             if(name.startsWith("hbm:tile.")) check(Block.blockRegistry.containsKey(name) != BanItems.enabled, "block registration " + name);
         }
         for(JsonElement element : profile.getAsJsonArray("metadata")) {
@@ -115,6 +117,17 @@ public class BanItemsLifecycleChecks {
         check(artillery.ordinal() == 95, "artillery flare keeps saved metadata identity");
         check(!BanItems.disabled(new ItemStack(ModItems.ammo_standard, 1, artillery.ordinal())), "artillery flare remains available");
         check(com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo.ROCKET_MICRO.ordinal() == 96, "micro rocket follows existing WDG ammo");
+        check(BanItems.disabled(new ItemStack(ModItems.ammo_standard, 1, 96)) == BanItems.enabled, "Micro Rocket follows profile");
+        for(Item retainedItem : new Item[]{ModItems.book_guide, ModItems.coin_nuke, ModItems.missile_micro,
+                ModItems.missile_custom, ModItems.mp_warhead_15_nuclear_mimi, ModItems.mp_warhead_15_turbine}) {
+            check(Item.getIdFromItem(retainedItem) > 0 && !BanItems.disabled(new ItemStack(retainedItem)),
+                    "unrelated item remains registered " + retainedItem.getUnlocalizedName());
+        }
+        ItemStack preset = ItemCustomMissile.buildMissile(ModItems.mp_chip_3, ModItems.mp_warhead_10_he,
+                ModItems.mp_fuselage_10_kerosene, ModItems.mp_stability_10_flat, ModItems.mp_thruster_10_kerosene);
+        preset.setStackDisplayName("Renamed Lil Bub");
+        check(BanItems.disabled(preset) == BanItems.enabled, "preset follows part availability independently of display name");
+        check((ItemCustomMissile.getStruct(preset) == null) == BanItems.enabled, "unavailable preset cannot load in launchers");
         check(BanItems.disabled(new ItemStack(ModItems.gun_fliegerfaust)) == BanItems.enabled, "Fliegerfaust follows weapon profile");
         int retained = 0;
         for(String line : Files.readAllLines(Paths.get("keep-variants.csv"))) {
@@ -130,11 +143,11 @@ public class BanItemsLifecycleChecks {
         check(BanItems.disabled(new ItemStack(ModItems.jackt2)) == BanItems.enabled, "second jacket follows profile");
         for(Item item : new Item[]{ModItems.hat, ModItems.mask_of_infamy, ModItems.robes_helmet, ModItems.robes_plate,
                 ModItems.robes_legs, ModItems.robes_boots, ModItems.cobalt_helmet, ModItems.cobalt_plate,
-                ModItems.cobalt_legs, ModItems.cobalt_boots}) {
+                ModItems.cobalt_legs, ModItems.cobalt_boots, ModItems.cobalt_sword, ModItems.cobalt_decorated_sword}) {
             check(BanItems.disabled(new ItemStack(item)) == BanItems.enabled, "gear follows profile " + item.getUnlocalizedName());
             check(BanItems.findItem("hbm:" + item.getUnlocalizedName()) == item, "gear retains data identity");
         }
-        check(Item.itemRegistry.getObject("hbm:item.cobalt_sword") == ModItems.cobalt_sword, "cobalt sword stays registered");
+        check(Item.itemRegistry.getObject("hbm:item.cobalt_pickaxe") == ModItems.cobalt_pickaxe, "cobalt pickaxe stays registered");
         check(BanItems.disabled(new ItemStack(ModItems.glitch)) == BanItems.enabled, "Glitch availability follows profile");
         for(int meta = 0; meta <= 5; meta++)
             check(BanItems.disabled(new ItemStack(com.hbm.blocks.ModBlocks.block_cap, 1, meta)) == (BanItems.enabled && meta != 0), "bottle-cap block exact scope: " + meta);

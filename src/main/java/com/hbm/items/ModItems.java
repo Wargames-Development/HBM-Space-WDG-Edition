@@ -4959,7 +4959,7 @@ public class ModItems {
 		//Weapons
 		GameRegistry.registerItem(redstone_sword, redstone_sword.getUnlocalizedName());
 		GameRegistry.registerItem(big_sword, big_sword.getUnlocalizedName());
-		GameRegistry.registerItem(butter_sword, butter_sword.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(butter_sword, butter_sword.getUnlocalizedName());
 
 		//Ingots
 		GameRegistry.registerItem(ingot_uranium, ingot_uranium.getUnlocalizedName());
@@ -5637,7 +5637,7 @@ public class ModItems {
 		GameRegistry.registerItem(warhead_buster_large, warhead_buster_large.getUnlocalizedName());
 		GameRegistry.registerItem(warhead_nuclear, warhead_nuclear.getUnlocalizedName());
 		GameRegistry.registerItem(warhead_mirv, warhead_mirv.getUnlocalizedName());
-		GameRegistry.registerItem(warhead_volcano, warhead_volcano.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(warhead_volcano, warhead_volcano.getUnlocalizedName());
 		GameRegistry.registerItem(fuel_tank_small, fuel_tank_small.getUnlocalizedName());
 		GameRegistry.registerItem(fuel_tank_medium, fuel_tank_medium.getUnlocalizedName());
 		GameRegistry.registerItem(fuel_tank_large, fuel_tank_large.getUnlocalizedName());
@@ -6160,7 +6160,7 @@ public class ModItems {
 		GameRegistry.registerItem(designator_manual, designator_manual.getUnlocalizedName());
 		GameRegistry.registerItem(designator_arty_range, designator_arty_range.getUnlocalizedName());
 		GameRegistry.registerItem(turret_chip, turret_chip.getUnlocalizedName());
-		GameRegistry.registerItem(linker, linker.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(linker, linker.getUnlocalizedName());
 		GameRegistry.registerItem(reactor_sensor, reactor_sensor.getUnlocalizedName());
 		GameRegistry.registerItem(oil_detector, oil_detector.getUnlocalizedName());
 		GameRegistry.registerItem(ore_density_scanner, ore_density_scanner.getUnlocalizedName());
@@ -6172,7 +6172,7 @@ public class ModItems {
 		GameRegistry.registerItem(coltan_tool, coltan_tool.getUnlocalizedName());
 		GameRegistry.registerItem(power_net_tool, power_net_tool.getUnlocalizedName());
 		GameRegistry.registerItem(analysis_tool, analysis_tool.getUnlocalizedName());
-		GameRegistry.registerItem(coupling_tool, coupling_tool.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(coupling_tool, coupling_tool.getUnlocalizedName());
 		GameRegistry.registerItem(settings_tool, settings_tool.getUnlocalizedName());
 		GameRegistry.registerItem(rtty_pager, rtty_pager.getUnlocalizedName());
 		GameRegistry.registerItem(rtty_designator, rtty_designator.getUnlocalizedName());
@@ -6235,7 +6235,7 @@ public class ModItems {
 		//Tier 4
 		GameRegistry.registerItem(missile_nuclear, missile_nuclear.getUnlocalizedName());
 		GameRegistry.registerItem(missile_nuclear_cluster, missile_nuclear_cluster.getUnlocalizedName());
-		GameRegistry.registerItem(missile_volcano, missile_volcano.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(missile_volcano, missile_volcano.getUnlocalizedName());
 		GameRegistry.registerItem(missile_doomsday, missile_doomsday.getUnlocalizedName());
 		GameRegistry.registerItem(missile_doomsday_rusted, missile_doomsday_rusted.getUnlocalizedName());
 		//Rockets
@@ -6357,27 +6357,27 @@ public class ModItems {
 		GameRegistry.registerItem(mp_fuselage_15_20_kerosene, mp_fuselage_15_20_kerosene.getUnlocalizedName());
 		GameRegistry.registerItem(mp_fuselage_15_20_kerosene_magnusson, mp_fuselage_15_20_kerosene_magnusson.getUnlocalizedName());
 		GameRegistry.registerItem(mp_fuselage_15_20_solid, mp_fuselage_15_20_solid.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_he, mp_warhead_10_he.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_incendiary, mp_warhead_10_incendiary.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_buster, mp_warhead_10_buster.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_nuclear, mp_warhead_10_nuclear.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_nuclear_large, mp_warhead_10_nuclear_large.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_taint, mp_warhead_10_taint.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_10_cloud, mp_warhead_10_cloud.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_he, mp_warhead_15_he.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_incendiary, mp_warhead_15_incendiary.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_nuclear, mp_warhead_15_nuclear.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_nuclear_shark, mp_warhead_15_nuclear_shark.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_he, mp_warhead_10_he.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_incendiary, mp_warhead_10_incendiary.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_buster, mp_warhead_10_buster.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_nuclear, mp_warhead_10_nuclear.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_nuclear_large, mp_warhead_10_nuclear_large.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_taint, mp_warhead_10_taint.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_10_cloud, mp_warhead_10_cloud.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_he, mp_warhead_15_he.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_incendiary, mp_warhead_15_incendiary.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_nuclear, mp_warhead_15_nuclear.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_nuclear_shark, mp_warhead_15_nuclear_shark.getUnlocalizedName());
 		GameRegistry.registerItem(mp_warhead_15_nuclear_mimi, mp_warhead_15_nuclear_mimi.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_boxcar, mp_warhead_15_boxcar.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_n2, mp_warhead_15_n2.getUnlocalizedName());
-		GameRegistry.registerItem(mp_warhead_15_balefire, mp_warhead_15_balefire.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_boxcar, mp_warhead_15_boxcar.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_n2, mp_warhead_15_n2.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_warhead_15_balefire, mp_warhead_15_balefire.getUnlocalizedName());
 		GameRegistry.registerItem(mp_warhead_15_turbine, mp_warhead_15_turbine.getUnlocalizedName());
-		GameRegistry.registerItem(mp_chip_1, mp_chip_1.getUnlocalizedName());
-		GameRegistry.registerItem(mp_chip_2, mp_chip_2.getUnlocalizedName());
-		GameRegistry.registerItem(mp_chip_3, mp_chip_3.getUnlocalizedName());
-		GameRegistry.registerItem(mp_chip_4, mp_chip_4.getUnlocalizedName());
-		GameRegistry.registerItem(mp_chip_5, mp_chip_5.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_chip_1, mp_chip_1.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_chip_2, mp_chip_2.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_chip_3, mp_chip_3.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_chip_4, mp_chip_4.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mp_chip_5, mp_chip_5.getUnlocalizedName());
 
 		GameRegistry.registerItem(rp_fuselage_20_12, rp_fuselage_20_12.getUnlocalizedName());
 		GameRegistry.registerItem(rp_fuselage_20_6, rp_fuselage_20_6.getUnlocalizedName());
@@ -6542,8 +6542,8 @@ public class ModItems {
 		com.hbm.config.BanItems.registerItem(shimmer_sledge, shimmer_sledge.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(shimmer_axe, shimmer_axe.getUnlocalizedName());
 		GameRegistry.registerItem(wood_gavel, wood_gavel.getUnlocalizedName());
-		GameRegistry.registerItem(lead_gavel, lead_gavel.getUnlocalizedName());
-		GameRegistry.registerItem(diamond_gavel, diamond_gavel.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(lead_gavel, lead_gavel.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(diamond_gavel, diamond_gavel.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(mese_gavel, mese_gavel.getUnlocalizedName());
 		GameRegistry.registerItem(schrabidium_pickaxe, schrabidium_pickaxe.getUnlocalizedName());
 		GameRegistry.registerItem(schrabidium_axe, schrabidium_axe.getUnlocalizedName());
@@ -6559,12 +6559,12 @@ public class ModItems {
 		GameRegistry.registerItem(titanium_axe, titanium_axe.getUnlocalizedName());
 		GameRegistry.registerItem(titanium_shovel, titanium_shovel.getUnlocalizedName());
 		GameRegistry.registerItem(titanium_hoe, titanium_hoe.getUnlocalizedName());
-		GameRegistry.registerItem(cobalt_sword, cobalt_sword.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(cobalt_sword, cobalt_sword.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_pickaxe, cobalt_pickaxe.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_axe, cobalt_axe.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_shovel, cobalt_shovel.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_hoe, cobalt_hoe.getUnlocalizedName());
-		GameRegistry.registerItem(cobalt_decorated_sword, cobalt_decorated_sword.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(cobalt_decorated_sword, cobalt_decorated_sword.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_decorated_pickaxe, cobalt_decorated_pickaxe.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_decorated_axe, cobalt_decorated_axe.getUnlocalizedName());
 		GameRegistry.registerItem(cobalt_decorated_shovel, cobalt_decorated_shovel.getUnlocalizedName());
@@ -6574,11 +6574,11 @@ public class ModItems {
 		GameRegistry.registerItem(starmetal_axe, starmetal_axe.getUnlocalizedName());
 		GameRegistry.registerItem(starmetal_shovel, starmetal_shovel.getUnlocalizedName());
 		GameRegistry.registerItem(starmetal_hoe, starmetal_hoe.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_sword, alloy_sword.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_pickaxe, alloy_pickaxe.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_axe, alloy_axe.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_shovel, alloy_shovel.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_hoe, alloy_hoe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_sword, alloy_sword.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_pickaxe, alloy_pickaxe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_axe, alloy_axe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_shovel, alloy_shovel.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_hoe, alloy_hoe.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(cmb_sword, cmb_sword.getUnlocalizedName());
 		GameRegistry.registerItem(cmb_pickaxe, cmb_pickaxe.getUnlocalizedName());
 		GameRegistry.registerItem(cmb_axe, cmb_axe.getUnlocalizedName());
@@ -6593,23 +6593,23 @@ public class ModItems {
 		GameRegistry.registerItem(elec_pickaxe, elec_pickaxe.getUnlocalizedName());
 		GameRegistry.registerItem(elec_axe, elec_axe.getUnlocalizedName());
 		GameRegistry.registerItem(elec_shovel, elec_shovel.getUnlocalizedName());
-		GameRegistry.registerItem(dnt_sword, dnt_sword.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(dnt_sword, dnt_sword.getUnlocalizedName());
 		GameRegistry.registerItem(smashing_hammer, smashing_hammer.getUnlocalizedName());
 		GameRegistry.registerItem(centri_stick, centri_stick.getUnlocalizedName());
-		GameRegistry.registerItem(bismuth_pickaxe, bismuth_pickaxe.getUnlocalizedName());
-		GameRegistry.registerItem(bismuth_axe, bismuth_axe.getUnlocalizedName());
-		GameRegistry.registerItem(volcanic_pickaxe, volcanic_pickaxe.getUnlocalizedName());
-		GameRegistry.registerItem(volcanic_axe, volcanic_axe.getUnlocalizedName());
-		GameRegistry.registerItem(chlorophyte_pickaxe, chlorophyte_pickaxe.getUnlocalizedName());
-		GameRegistry.registerItem(chlorophyte_axe, chlorophyte_axe.getUnlocalizedName());
-		GameRegistry.registerItem(mese_pickaxe, mese_pickaxe.getUnlocalizedName());
-		GameRegistry.registerItem(mese_axe, mese_axe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(bismuth_pickaxe, bismuth_pickaxe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(bismuth_axe, bismuth_axe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(volcanic_pickaxe, volcanic_pickaxe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(volcanic_axe, volcanic_axe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(chlorophyte_pickaxe, chlorophyte_pickaxe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(chlorophyte_axe, chlorophyte_axe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mese_pickaxe, mese_pickaxe.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mese_axe, mese_axe.getUnlocalizedName());
 		GameRegistry.registerItem(matchstick, matchstick.getUnlocalizedName());
 		GameRegistry.registerItem(balefire_and_steel, balefire_and_steel.getUnlocalizedName());
 		GameRegistry.registerItem(crowbar, crowbar.getUnlocalizedName());
 		GameRegistry.registerItem(wrench, wrench.getUnlocalizedName());
 		GameRegistry.registerItem(wrench_archineer, wrench_archineer.getUnlocalizedName());
-		GameRegistry.registerItem(wrench_flipped, wrench_flipped.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(wrench_flipped, wrench_flipped.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(memespoon, memespoon.getUnlocalizedName());
 		GameRegistry.registerItem(pipe_lead, pipe_lead.getUnlocalizedName());
 		GameRegistry.registerItem(reer_graar, reer_graar.getUnlocalizedName());
@@ -6926,19 +6926,19 @@ public class ModItems {
 		GameRegistry.registerItem(titanium_plate, titanium_plate.getUnlocalizedName());
 		GameRegistry.registerItem(titanium_legs, titanium_legs.getUnlocalizedName());
 		GameRegistry.registerItem(titanium_boots, titanium_boots.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_helmet, alloy_helmet.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_plate, alloy_plate.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_legs, alloy_legs.getUnlocalizedName());
-		GameRegistry.registerItem(alloy_boots, alloy_boots.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_helmet, alloy_helmet.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_plate, alloy_plate.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_legs, alloy_legs.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(alloy_boots, alloy_boots.getUnlocalizedName());
 
 		//Custom Rods
-		GameRegistry.registerItem(custom_tnt, custom_tnt.getUnlocalizedName());
-		GameRegistry.registerItem(custom_nuke, custom_nuke.getUnlocalizedName());
-		GameRegistry.registerItem(custom_hydro, custom_hydro.getUnlocalizedName());
-		GameRegistry.registerItem(custom_amat, custom_amat.getUnlocalizedName());
-		GameRegistry.registerItem(custom_dirty, custom_dirty.getUnlocalizedName());
-		GameRegistry.registerItem(custom_schrab, custom_schrab.getUnlocalizedName());
-		GameRegistry.registerItem(custom_fall, custom_fall.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_tnt, custom_tnt.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_nuke, custom_nuke.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_hydro, custom_hydro.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_amat, custom_amat.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_dirty, custom_dirty.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_schrab, custom_schrab.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(custom_fall, custom_fall.getUnlocalizedName());
 
 		//Power Armor
 		com.hbm.config.BanItems.registerItem(steamsuit_helmet, steamsuit_helmet.getUnlocalizedName());
@@ -7134,7 +7134,7 @@ public class ModItems {
 		GameRegistry.registerItem(solinium_kit, solinium_kit.getUnlocalizedName());
 		GameRegistry.registerItem(multi_kit, multi_kit.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(custom_kit, custom_kit.getUnlocalizedName());
-		GameRegistry.registerItem(missile_kit, missile_kit.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(missile_kit, missile_kit.getUnlocalizedName());
 		GameRegistry.registerItem(hazmat_kit, hazmat_kit.getUnlocalizedName());
 		GameRegistry.registerItem(hazmat_red_kit, hazmat_red_kit.getUnlocalizedName());
 		GameRegistry.registerItem(hazmat_grey_kit, hazmat_grey_kit.getUnlocalizedName());
@@ -7143,9 +7143,9 @@ public class ModItems {
 		GameRegistry.registerItem(toolbox, toolbox.getUnlocalizedName());
 
 		//Misile Loot Boxes
-		GameRegistry.registerItem(loot_10, loot_10.getUnlocalizedName());
-		GameRegistry.registerItem(loot_15, loot_15.getUnlocalizedName());
-		GameRegistry.registerItem(loot_misc, loot_misc.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(loot_10, loot_10.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(loot_15, loot_15.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(loot_misc, loot_misc.getUnlocalizedName());
 
 		//THIS is a bucket.
 		GameRegistry.registerItem(bucket_mud, bucket_mud.getUnlocalizedName());

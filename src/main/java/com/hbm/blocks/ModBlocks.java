@@ -3398,7 +3398,7 @@ public class ModBlocks {
 		GameRegistry.registerBlock(mine_naval, mine_naval.getUnlocalizedName());
 
 		//Block Bombs
-		GameRegistry.registerBlock(flame_war, flame_war.getUnlocalizedName());
+		com.hbm.config.BanItems.registerBlock(flame_war, flame_war.getUnlocalizedName());
 		com.hbm.config.BanItems.registerBlock(float_bomb, float_bomb.getUnlocalizedName());
 		GameRegistry.registerBlock(therm_endo, therm_endo.getUnlocalizedName());
 		GameRegistry.registerBlock(therm_exo, therm_exo.getUnlocalizedName());
@@ -3818,8 +3818,8 @@ public class ModBlocks {
 		register(machine_xenon_thruster);
 		register(machine_magma);
 
-		GameRegistry.registerBlock(machine_teleporter, machine_teleporter.getUnlocalizedName());
-		GameRegistry.registerBlock(teleanchor, teleanchor.getUnlocalizedName());
+		com.hbm.config.BanItems.registerBlock(machine_teleporter, machine_teleporter.getUnlocalizedName());
+		com.hbm.config.BanItems.registerBlock(teleanchor, teleanchor.getUnlocalizedName());
 		GameRegistry.registerBlock(field_disturber, field_disturber.getUnlocalizedName());
 		GameRegistry.registerBlock(troll_disturber, troll_disturber.getUnlocalizedName());
 		GameRegistry.registerBlock(machine_satlinker, machine_satlinker.getUnlocalizedName());
@@ -3944,7 +3944,7 @@ public class ModBlocks {
 		GameRegistry.registerBlock(gas_dock, gas_dock.getUnlocalizedName());
 
 		//Guide
-		GameRegistry.registerBlock(book_guide, book_guide.getUnlocalizedName());
+		com.hbm.config.BanItems.registerBlock(book_guide, book_guide.getUnlocalizedName());
 
 		//Rails
 		register(rail_wood);
