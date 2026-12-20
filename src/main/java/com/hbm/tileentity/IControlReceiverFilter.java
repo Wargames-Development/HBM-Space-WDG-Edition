@@ -73,17 +73,18 @@ public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
 		int listSize = items.tagCount();
 		if(listSize > 0) {
 			int count = 0;
+			int[] filterRange = getFilterSlots();
 
-			for (int i = getFilterSlots()[0]; i < getFilterSlots()[1]; i++) {
+			for (int i = filterRange[0]; i < filterRange[1]; i++) {
 				if (i < listSize) {
 					NBTTagCompound slotNBT = items.getCompoundTagAt(count);
 					byte slot = slotNBT.getByte("slot");
+					// Copied slots are relative to the destination's filter range.
+					int targetSlot = filterRange[0] + slot;
 					ItemStack loadedStack = ItemStack.loadItemStackFromNBT(slotNBT);
-					//whether the filter info came from a router
-					boolean router = nbt.hasKey("modes") && slot > index * 5 && slot < index * + 5;
 
-					if (loadedStack != null && index < listSize && (slot < getFilterSlots()[1] || router)) {
-						inv.setInventorySlotContents(slot + getFilterSlots()[0], ItemStack.loadItemStackFromNBT(slotNBT));
+					if (loadedStack != null && index < listSize && targetSlot >= filterRange[0] && targetSlot < filterRange[1]) {
+						inv.setInventorySlotContents(targetSlot, loadedStack);
 						nextMode(slot);
 						tile.getWorldObj().markTileEntityChunkModified(tile.xCoord, tile.yCoord, tile.zCoord, tile);
 					}

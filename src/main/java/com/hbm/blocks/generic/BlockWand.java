@@ -1,10 +1,13 @@
 package com.hbm.blocks.generic;
 
+import java.util.Random;
+
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.item.Item;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -18,6 +21,8 @@ public class BlockWand extends Block {
 		this.exportAs = exportAs;
 		setBlockBounds(1F/16F, 1F/16F, 1F/16F, 15F/16F, 15F/16F, 15F/16F);
 	}
+
+	@Override public Item getItemDropped(int meta, Random random, int fortune) { return null; }
 
 	public static int renderID = RenderingRegistry.getNextAvailableRenderId();
 

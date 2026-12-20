@@ -25,6 +25,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.Constants;
 
 public class ItemFluidIDMulti extends Item implements IItemFluidIdentifier, IItemControlReceiver, IGUIProvider {
 
@@ -71,9 +72,9 @@ public class ItemFluidIDMulti extends Item implements IItemFluidIdentifier, IIte
 		if(data.hasKey("secondary")) {
 			setType(stack, Fluids.fromID(data.getInteger("secondary")), false);
 		}
-		if(data.hasKey("bookmarks")) {
+		if(data.hasKey("bookmarks", Constants.NBT.TAG_INT_ARRAY)) {
 			if(!stack.hasTagCompound()) stack.stackTagCompound = new NBTTagCompound();
-			stack.stackTagCompound.setTag("bookmarks", data.getTag("bookmarks"));
+			stack.stackTagCompound.setIntArray("bookmarks", data.getIntArray("bookmarks"));
 		}
 		
 		updateMeta(stack);
