@@ -27,7 +27,13 @@ with tempfile.TemporaryDirectory(prefix='hbm-banitems-lifecycle-') as temporary:
   if optional:
    (world/'config').mkdir(exist_ok=True)
    defaults=json.loads((r/'src/main/resources/assets/hbm/banitems-default.json').read_text())['disabled']
-   defaults.remove('hbm:tile.mine_shrap')  # revision 2 fixture
+   # Older saved profiles predate the shrapnel ban and can lack the jacket and HIMRAAL bans.
+   for name in ['hbm:tile.mine_shrap','hbm:item.jackt','hbm:item.jackt2','hbm:item.gun_fliegerfaust',
+                'hbm:item.mask_of_infamy','hbm:item.nossy_hat']:
+    defaults.remove(name)
+   for armor in ['robes','cobalt']:
+    for part in ['helmet','plate','legs','boots']:
+     defaults.remove('hbm:item.'+armor+'_'+part)
    (world/'config/hbm.cfg').write_text('wdg_banitems {\n B:enableItemProfile=true\n I:registrationRevision=2\n S:disabledRegistrations <\n'+'\n'.join('  '+name for name in defaults+['hbm:item.insert_cmb'])+'\n >\n}\n')
    (world/'expect-insert-cmb-disabled').write_text('test fixture\n')
   audit=r/'docs/banitems-audit-2026-10-20'

@@ -8,6 +8,11 @@ import java.io.File;
 import java.nio.file.Files;
 
 public class BanItemsChecks {
+    private static final String[] PATCH_ITEMS = {
+        "jackt", "jackt2", "gun_fliegerfaust", "mask_of_infamy", "nossy_hat",
+        "robes_helmet", "robes_plate", "robes_legs", "robes_boots",
+        "cobalt_helmet", "cobalt_plate", "cobalt_legs", "cobalt_boots"
+    };
     private static int checks;
     private static void check(boolean value, String name) {
         if(!value) throw new AssertionError(name);
@@ -32,6 +37,8 @@ public class BanItemsChecks {
         try {
             Configuration config = new Configuration(path);
             BanItemsConfig.loadFromConfig(config);
+            for(String item : PATCH_ITEMS)
+                check(BanItems.disabledName("hbm:item." + item), "default ban " + item);
             check(!BanItems.disabledName("hbm:item.gun_flaregun"), "flare gun remains enabled by default for artillery flares");
             check(BanItems.supportedRegistrationNames().contains("hbm:item.gun_flaregun"), "legacy flare gun config remains supported");
             for(String name : new String[]{"lunge_mine", "wings_limp", "zirconium_legs"})
@@ -57,7 +64,7 @@ public class BanItemsChecks {
             BanItems.load(legacy);
             check(BanItems.disabledName("hbm:item.gun_flaregun") && !BanItems.disabledName("hbm:item.ammo_bag"), "keep unrelated custom settings");
             check(!BanItems.disabledName("hbm:item.insert_cmb"), "remove old insert ban");
-            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 29, "add exactly 28 bans");
+            check(legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == 29 + PATCH_ITEMS.length, "cumulative registration updates");
             check(BanItems.disabledName("hbm:tile.mine_shrap"), "migrate shrapnel mine ban");
             legacy.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
             legacy.save();
@@ -65,6 +72,28 @@ public class BanItemsChecks {
             edited.load();
             BanItems.load(edited);
             check(BanItems.disabledName("hbm:item.insert_cmb") && !BanItems.disabledName("hbm:item.wings_limp") && !BanItems.disabledName("hbm:tile.mine_shrap"), "migration runs only once");
+            Configuration revision3 = new Configuration(path);
+            revision3.get("wdg_banitems", "registrationRevision", 3).set(3);
+            revision3.get("wdg_banitems", "enableItemProfile", false).set(false);
+            revision3.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
+            BanItems.load(revision3);
+            check(!BanItems.disabledName("hbm:item.jackt") && revision3.get("wdg_banitems", "registrationRevision", 0).getInt() == 3,
+                    "disabled profile defers update");
+            revision3.get("wdg_banitems", "enableItemProfile", false).set(true);
+            BanItems.load(revision3);
+            for(String item : PATCH_ITEMS)
+                check(BanItems.disabledName("hbm:item." + item), "upgrade from revision 3: " + item);
+            check(BanItems.disabledName("hbm:item.insert_cmb") && BanItems.disabledName("hbm:item.gun_flaregun")
+                    && !BanItems.disabledName("hbm:tile.mine_shrap"), "keep unrelated profile choices");
+            check(revision3.get("wdg_banitems", "disabledRegistrations", oldSelection).getStringList().length == oldSelection.length + PATCH_ITEMS.length,
+                    "only apply the patch registrations");
+            revision3.get("wdg_banitems", "disabledRegistrations", oldSelection).set(oldSelection);
+            revision3.save();
+            Configuration revision4 = new Configuration(path);
+            revision4.load();
+            BanItems.load(revision4);
+            for(String item : PATCH_ITEMS)
+                check(!BanItems.disabledName("hbm:item." + item), "preserve later override " + item);
             config.get("wdg_banitems", "disabledRegistrations", initialNames).set(new String[]{"hbm:item.unreviewed_example"});
             boolean rejected = false;
             try { BanItems.load(config); }

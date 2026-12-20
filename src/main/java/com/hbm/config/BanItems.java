@@ -47,7 +47,7 @@ public final class BanItems {
         boolean existing = config.hasKey("wdg_banitems", "disabledRegistrations");
         Property registrations = config.get("wdg_banitems", "disabledRegistrations", defaults,
             "Exact audit-supported hbm registry names only. Removing a name restores registration on next launch (it does not restore already deleted world contents). Block names suppress Block and ItemBlock registration. Additional supported opt-in names, enabled by default: " + optionalNames + ". Other names require a code hook and dependency audit before use.");
-        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 3,
+        Property revision = config.get("wdg_banitems", "registrationRevision", existing ? 1 : 4,
             "Last applied BanItems registration update. Subsequent edits to disabledRegistrations are preserved.");
         if(enabled && revision.getInt() < 2) {
             // Forge retains the old list verbatim. Apply only this release's changes once.
@@ -65,6 +65,17 @@ public final class BanItems {
             updated.add("hbm:tile.mine_shrap");
             registrations.set(updated.toArray(new String[0]));
             revision.set(3);
+        }
+        if(enabled && revision.getInt() < 4) {
+            // Older saved lists can also predate the default jacket and HIMRAAL bans.
+            Set<String> updated = new TreeSet<String>(Arrays.asList(registrations.getStringList()));
+            Collections.addAll(updated, "hbm:item.jackt", "hbm:item.jackt2", "hbm:item.gun_fliegerfaust",
+                "hbm:item.mask_of_infamy", "hbm:item.nossy_hat");
+            for(String set : new String[]{"robes", "cobalt"})
+                for(String part : new String[]{"helmet", "plate", "legs", "boots"})
+                    updated.add("hbm:item." + set + "_" + part);
+            registrations.set(updated.toArray(new String[0]));
+            revision.set(4);
         }
         names.clear();
         for(String name : registrations.getStringList()) {

@@ -72,7 +72,7 @@ public class BanItemsLifecycleChecks {
         try(Reader reader = new InputStreamReader(BanItems.class.getResourceAsStream("/assets/hbm/banitems-default.json"), "UTF-8")) {
             profile = new JsonParser().parse(reader).getAsJsonObject();
         }
-        check(profile.getAsJsonArray("disabled").size() == 342, "whole registration fixture count");
+        check(profile.getAsJsonArray("disabled").size() == 352, "whole registration fixture count");
         check(profile.getAsJsonArray("metadata").size() == 94, "exact metadata fixture count");
         for(JsonElement element : profile.getAsJsonArray("disabled")) {
             String name = element.getAsString();
@@ -128,6 +128,13 @@ public class BanItemsLifecycleChecks {
             check(BanItems.disabled(new ItemStack(ModItems.disperser_canister, 1, meta)) == BanItems.enabled, "all canister metadata restricted: " + meta);
         check(BanItems.disabled(new ItemStack(ModItems.jackt)) == BanItems.enabled, "first jacket follows profile");
         check(BanItems.disabled(new ItemStack(ModItems.jackt2)) == BanItems.enabled, "second jacket follows profile");
+        for(Item item : new Item[]{ModItems.hat, ModItems.mask_of_infamy, ModItems.robes_helmet, ModItems.robes_plate,
+                ModItems.robes_legs, ModItems.robes_boots, ModItems.cobalt_helmet, ModItems.cobalt_plate,
+                ModItems.cobalt_legs, ModItems.cobalt_boots}) {
+            check(BanItems.disabled(new ItemStack(item)) == BanItems.enabled, "gear follows profile " + item.getUnlocalizedName());
+            check(BanItems.findItem("hbm:" + item.getUnlocalizedName()) == item, "gear retains data identity");
+        }
+        check(Item.itemRegistry.getObject("hbm:item.cobalt_sword") == ModItems.cobalt_sword, "cobalt sword stays registered");
         check(BanItems.disabled(new ItemStack(ModItems.glitch)) == BanItems.enabled, "Glitch availability follows profile");
         for(int meta = 0; meta <= 5; meta++)
             check(BanItems.disabled(new ItemStack(com.hbm.blocks.ModBlocks.block_cap, 1, meta)) == (BanItems.enabled && meta != 0), "bottle-cap block exact scope: " + meta);
