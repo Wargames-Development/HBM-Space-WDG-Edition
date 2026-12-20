@@ -37,11 +37,6 @@ public class ItemModFlippers extends ItemArmorMod {
 		if(entity instanceof EntityPlayer) {
 			EntityPlayer player = (EntityPlayer) entity;
 
-			// Skip if we already have armor that applies swim speed buff
-			if(armor.getItem() instanceof ArmorEnvsuit) {
-				if(ArmorFSB.hasFSBArmor(player)) return;
-			}
-
 			if(entity.isInWater()) {
 				double mo = 0.08 * player.moveForward;
 				Vec3 vec = entity.getLookVec();

@@ -1130,6 +1130,7 @@ public class ResourceManager {
 	public static final IModelCustom armor_tail = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/tail_peep.obj")).asVBO();
 	public static final IModelCustom player_manly_af = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/player_fem.obj")).noSmooth().asVBO();
 	public static final IModelCustom armor_envsuit = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/envsuit.obj")).asVBO();
+	public static final IModelCustom armor_nasa = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/nasa.obj")).asVBO();
 	public static final IModelCustom armor_taurun = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/taurun.obj")).asVBO();
 	public static final IModelCustom armor_trenchmaster = new HFRWavefrontObject(new ResourceLocation(RefStrings.MODID, "models/armor/trenchmaster.obj")).asVBO();
 
@@ -1279,6 +1280,11 @@ public class ResourceManager {
 	public static final ResourceLocation envsuit_chest = new ResourceLocation(RefStrings.MODID, "textures/armor/envsuit_chest.png");
 	public static final ResourceLocation envsuit_arm = new ResourceLocation(RefStrings.MODID, "textures/armor/envsuit_arm.png");
 	public static final ResourceLocation envsuit_tail = new ResourceLocation(RefStrings.MODID, "textures/armor/envsuit_tail.png");
+
+	public static final ResourceLocation nasa_helmet = new ResourceLocation(RefStrings.MODID, "textures/armor/nasa_helmet.png");
+	public static final ResourceLocation nasa_plate = new ResourceLocation(RefStrings.MODID, "textures/armor/nasa_plate.png");
+	public static final ResourceLocation nasa_legs = new ResourceLocation(RefStrings.MODID, "textures/armor/nasa_legs.png");
+	public static final ResourceLocation nasa_boots = new ResourceLocation(RefStrings.MODID, "textures/armor/nasa_boots.png");
 
 	public static final ResourceLocation hev_helmet = new ResourceLocation(RefStrings.MODID, "textures/armor/hev_helmet.png");
 	public static final ResourceLocation hev_leg = new ResourceLocation(RefStrings.MODID, "textures/armor/hev_leg.png");

@@ -75,6 +75,7 @@ import com.hbm.items.IEquipReceiver;
 import com.hbm.items.ItemVOTVdrive;
 import com.hbm.items.ModItems;
 import com.hbm.items.armor.ArmorFSB;
+import com.hbm.items.armor.ArmorNasa;
 import com.hbm.items.armor.IAttackHandler;
 import com.hbm.items.armor.IDamageHandler;
 import com.hbm.items.armor.ItemArmorMod;
@@ -1289,9 +1290,11 @@ public class ModEventHandler {
 
 	@SubscribeEvent
 	public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if(event.phase == TickEvent.Phase.END && !event.player.worldObj.isRemote && event.player.ticksExisted % 20 == 0) com.hbm.config.BanItems.clean(event.player.inventory);
-
 		EntityPlayer player = event.player;
+		if(event.phase == TickEvent.Phase.END && !player.worldObj.isRemote) {
+			if(player.ticksExisted % 20 == 0) com.hbm.config.BanItems.clean(player.inventory);
+			ArmorNasa.updateWeight(player);
+		}
 		if(player.posY > CelestialAltitudeCompat.reentryHeatStartY(player.worldObj)
 				&& player.posY < CelestialAltitudeCompat.reentryHeatEndY(player.worldObj)) {
 			Vec3 vec = Vec3.createVectorHelper(3 * rand.nextDouble(), 0, 0);

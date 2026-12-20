@@ -18,6 +18,15 @@ import net.minecraftforge.common.util.EnumHelper;
 
 public class ModItemsArmor {
 
+	// Keep the combat values in sync without making different suits count as one set.
+	static int[] paaProtection() {
+		int[] protection = new int[4];
+		for(int slot = 0; slot < protection.length; slot++) {
+			protection[slot] = MainRegistry.aMatPaa.getDamageReductionAmount(slot);
+		}
+		return protection;
+	}
+
 	public static void init() {
 		ArmorMaterial aMatRags = EnumHelper.addArmorMaterial("HBM_RAGS", 150, new int[] { 1, 1, 1, 1 }, 0);
 		aMatRags.customCraftingMaterial = ModItems.rag;
@@ -245,11 +254,9 @@ public class ModItemsArmor {
 		bj_legs = new ArmorBJ(aMatBJ, 2, RefStrings.MODID + ":textures/armor/starmetal_2.png", 10000000, 10000, 1000, 100).cloneStats((ArmorFSB) bj_helmet).setUnlocalizedName("bj_legs").setTextureName(RefStrings.MODID + ":bj_legs");
 		bj_boots = new ArmorBJ(aMatBJ, 3, RefStrings.MODID + ":textures/armor/starmetal_1.png", 10000000, 10000, 1000, 100).cloneStats((ArmorFSB) bj_helmet).setUnlocalizedName("bj_boots").setTextureName(RefStrings.MODID + ":bj_boots");
 
-		ArmorMaterial aMatEnv = EnumHelper.addArmorMaterial("HBM_ENV", 150, new int[] { 3, 8, 6, 3 }, 10);
+		ArmorMaterial aMatEnv = EnumHelper.addArmorMaterial("HBM_ENV", 150, paaProtection(), 10);
 		aMatEnv.customCraftingMaterial = ModItems.plate_armor_hev;
 		envsuit_helmet = new ArmorEnvsuit(aMatEnv, 0, RefStrings.MODID + ":textures/armor/starmetal_1.png", 100_000, 1_000, 250, 0)
-				.addEffect(new PotionEffect(Potion.moveSpeed.id, 20, 1))
-				.addEffect(new PotionEffect(Potion.jump.id, 20, 0))
 				.setSealed(true)
 				.hides(EnumPlayerPart.HAT)
 				.setHazardClass(ArmorUtil.FULL_PACKAGE).setRadResist(1.0D /*90%*/)
@@ -257,6 +264,16 @@ public class ModItemsArmor {
 		envsuit_plate = new ArmorEnvsuit(aMatEnv, 1, RefStrings.MODID + ":textures/armor/starmetal_1.png", 100_000, 1_000, 250, 0).cloneStats((ArmorFSB) envsuit_helmet).setUnlocalizedName("envsuit_plate").setTextureName(RefStrings.MODID + ":envsuit_plate");
 		envsuit_legs = new ArmorEnvsuit(aMatEnv, 2, RefStrings.MODID + ":textures/armor/starmetal_2.png", 100_000, 1_000, 250, 0).cloneStats((ArmorFSB) envsuit_helmet).setUnlocalizedName("envsuit_legs").setTextureName(RefStrings.MODID + ":envsuit_legs");
 		envsuit_boots = new ArmorEnvsuit(aMatEnv, 3, RefStrings.MODID + ":textures/armor/starmetal_1.png", 100_000, 1_000, 250, 0).cloneStats((ArmorFSB) envsuit_helmet).setUnlocalizedName("envsuit_boots").setTextureName(RefStrings.MODID + ":envsuit_boots");
+
+		ArmorMaterial aMatNasa = EnumHelper.addArmorMaterial("HBM_NASA", 150, paaProtection(), 10);
+		aMatNasa.customCraftingMaterial = ModItems.plate_armor_hev;
+		nasa_helmet = new ArmorNasa(aMatNasa, 0, "nasa_helmet")
+				.setSealed(true)
+				.hides(EnumPlayerPart.HAT)
+				.setHazardClass(ArmorUtil.FULL_PACKAGE).setRadResist(1.0D);
+		nasa_plate = new ArmorNasa(aMatNasa, 1, "nasa_plate").cloneStats((ArmorFSB) nasa_helmet);
+		nasa_legs = new ArmorNasa(aMatNasa, 2, "nasa_legs").cloneStats((ArmorFSB) nasa_helmet);
+		nasa_boots = new ArmorNasa(aMatNasa, 3, "nasa_boots").cloneStats((ArmorFSB) nasa_helmet);
 
 		ArmorMaterial aMatHEV = EnumHelper.addArmorMaterial("HBM_HEV", 150, new int[] { 3, 8, 6, 3 }, 0);
 		aMatHEV.customCraftingMaterial = ModItems.plate_armor_hev;

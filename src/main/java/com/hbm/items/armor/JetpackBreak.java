@@ -33,64 +33,63 @@ public class JetpackBreak extends JetpackFueledBase {
 		return "hbm:textures/models/JetPackBlue.png";
 	}
 
+	@Override
 	public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
+		if(getFuel(stack) <= 0) return;
 
+		Flight mode = fly(player, CelestialBody.getGravity(player), 1F, false);
+		if(mode != Flight.OFF) useUpFuel(player, stack, mode == Flight.THRUST ? 5 : 10);
+	}
+
+	enum Flight { OFF, THRUST, HOVER }
+
+	/** The standalone pack and the NASA suit share controls and movement. */
+	static Flight fly(EntityPlayer player, float gravity, float power, boolean airExhaust) {
 		HbmPlayerProps props = HbmPlayerProps.getData(player);
-		float gravity = CelestialBody.getGravity(player);
+		if(!props.enableBackpack || power <= 0) return Flight.OFF;
 
-		if(!world.isRemote) {
+		boolean active = props.isJetpackActive();
+		boolean thrust = active && !player.isSneaking();
+		boolean hover = !player.onGround && gravity > 0 && (active || !player.isSneaking());
+		World world = player.worldObj;
 
-			if(getFuel(stack) > 0 && (props.isJetpackActive() || (!player.onGround && !player.isSneaking() && props.enableBackpack && gravity > 0))) {
-
-				NBTTagCompound data = new NBTTagCompound();
-				data.setString("type", "jetpack");
-				data.setInteger("player", player.getEntityId());
-				PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, player.posX, player.posY, player.posZ), new TargetPoint(world.provider.dimensionId, player.posX, player.posY, player.posZ, 100));
-			}
+		if(!world.isRemote && (hover || (airExhaust ? thrust : active))) {
+			NBTTagCompound data = new NBTTagCompound();
+			data.setString("type", airExhaust ? "jetpack_nasa" : "jetpack");
+			if(airExhaust && gravity == 0) data.setInteger("mode", 1);
+			data.setInteger("player", player.getEntityId());
+			PacketThreading.createAllAroundThreadedPacket(new AuxParticlePacketNT(data, player.posX, player.posY, player.posZ), new TargetPoint(world.provider.dimensionId, player.posX, player.posY, player.posZ, 100));
 		}
 
-		if(getFuel(stack) > 0) {
-			boolean playerTriesToHover = player.isSneaking() && props.isJetpackActive();
-			boolean playerShouldHover = playerTriesToHover || !player.isSneaking();
+		if(!thrust && !hover) return Flight.OFF;
 
-			if(props.isJetpackActive() && !playerTriesToHover) {
-				player.fallDistance = 0;
-
-				if(gravity == 0) {
-					Vec3 look = player.getLookVec();
-
-					player.motionX += look.xCoord * 0.05;
-					player.motionY += look.yCoord * 0.05;
-					player.motionZ += look.zCoord * 0.05;
-				} else if(player.motionY < 0.4D) {
-					player.motionY += 0.1D * Math.max(gravity / AstronomyUtil.STANDARD_GRAVITY, 1);
-				}
-
-				world.playSoundEffect(player.posX, player.posY, player.posZ, "hbm:weapon.flamethrowerShoot", 0.25F, 1.5F);
-				this.useUpFuel(player, stack, 5);
-				ArmorUtil.resetFlightTime(player);
-
-			} else if(playerShouldHover && !player.onGround && props.enableBackpack && gravity > 0) {
-				player.fallDistance = 0;
-
-				float thrustMultiplier = Math.max(gravity / AstronomyUtil.STANDARD_GRAVITY, 1);
-
-				if(player.motionY < -1 * thrustMultiplier)
-					player.motionY += 0.2D * thrustMultiplier;
-				else if(player.motionY < -0.1 * thrustMultiplier)
-					player.motionY += 0.1D * thrustMultiplier;
-				else if(player.motionY < 0)
-					player.motionY = 0;
-
-				player.motionX *= 1.025D;
-				player.motionZ *= 1.025D;
-
-				world.playSoundEffect(player.posX, player.posY, player.posZ, "hbm:weapon.flamethrowerShoot", 0.25F, 1.5F);
-				this.useUpFuel(player, stack, 10);
-				ArmorUtil.resetFlightTime(player);
+		// Reduce the lift left over after gravity, so a low-power pack can still hover.
+		double lift = 0.1D * Math.max(gravity / AstronomyUtil.STANDARD_GRAVITY, 1) * power + gravity / 20D * (1 - power);
+		if(thrust) {
+			if(gravity == 0) {
+				Vec3 look = player.getLookVec();
+				player.motionX += look.xCoord * 0.05;
+				player.motionY += look.yCoord * 0.05;
+				player.motionZ += look.zCoord * 0.05;
+			} else if(player.motionY < 0.4D * power) {
+				player.motionY += lift;
 			}
+		} else {
+			if(player.motionY < -10 * lift)
+				player.motionY += 2 * lift;
+			else if(player.motionY < -lift)
+				player.motionY += lift;
+			else if(player.motionY < 0)
+				player.motionY = 0;
 
+			player.motionX *= 1 + 0.025D * power;
+			player.motionZ *= 1 + 0.025D * power;
 		}
+
+		player.fallDistance = 0;
+		world.playSoundEffect(player.posX, player.posY, player.posZ, "hbm:weapon.flamethrowerShoot", 0.25F, 1.5F);
+		ArmorUtil.resetFlightTime(player);
+		return thrust ? Flight.THRUST : Flight.HOVER;
 	}
 
 	@SideOnly(Side.CLIENT)

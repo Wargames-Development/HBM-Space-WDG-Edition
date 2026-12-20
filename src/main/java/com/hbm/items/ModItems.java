@@ -1953,6 +1953,10 @@ public class ModItems {
 	public static Item envsuit_plate;
 	public static Item envsuit_legs;
 	public static Item envsuit_boots;
+	public static Item nasa_helmet;
+	public static Item nasa_plate;
+	public static Item nasa_legs;
+	public static Item nasa_boots;
 	public static Item hev_helmet;
 	public static Item hev_plate;
 	public static Item hev_legs;
@@ -4775,12 +4779,7 @@ public class ModItems {
 		hazmat_paa_legs = new ArmorHazmat(MainRegistry.aMatPaa, 2, RefStrings.MODID + ":textures/armor/hazmat_paa_2.png").cloneStats((ArmorFSB) hazmat_paa_helmet).setUnlocalizedName("hazmat_paa_legs").setTextureName(RefStrings.MODID + ":hazmat_paa_legs");
 		hazmat_paa_boots = new ArmorHazmat(MainRegistry.aMatPaa, 3, RefStrings.MODID + ":textures/armor/hazmat_paa_1.png").cloneStats((ArmorFSB) hazmat_paa_helmet).setUnlocalizedName("hazmat_paa_boots").setTextureName(RefStrings.MODID + ":hazmat_paa_boots");
 
-		// Match PaA's armor points while keeping Liquidator's own durability, repairs and set checks.
-		int[] liquidatorProtection = new int[4];
-		for(int slot = 0; slot < liquidatorProtection.length; slot++) {
-			liquidatorProtection[slot] = MainRegistry.aMatPaa.getDamageReductionAmount(slot);
-		}
-		ArmorMaterial aMatLiquidator = EnumHelper.addArmorMaterial("HBM_LIQUIDATOR", 750, liquidatorProtection, 10);
+		ArmorMaterial aMatLiquidator = EnumHelper.addArmorMaterial("HBM_LIQUIDATOR", 750, ModItemsArmor.paaProtection(), 10);
 		aMatLiquidator.customCraftingMaterial = ModItems.plate_lead;
 		liquidator_helmet = new ArmorLiquidatorMask(aMatLiquidator, 0, RefStrings.MODID + ":textures/armor/liquidator_helmet.png")
 				.setStep("hbm:step.metal")
@@ -6978,6 +6977,10 @@ public class ModItems {
 		GameRegistry.registerItem(envsuit_plate, envsuit_plate.getUnlocalizedName());
 		GameRegistry.registerItem(envsuit_legs, envsuit_legs.getUnlocalizedName());
 		GameRegistry.registerItem(envsuit_boots, envsuit_boots.getUnlocalizedName());
+		GameRegistry.registerItem(nasa_helmet, nasa_helmet.getUnlocalizedName());
+		GameRegistry.registerItem(nasa_plate, nasa_plate.getUnlocalizedName());
+		GameRegistry.registerItem(nasa_legs, nasa_legs.getUnlocalizedName());
+		GameRegistry.registerItem(nasa_boots, nasa_boots.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(hev_helmet, hev_helmet.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(hev_plate, hev_plate.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(hev_legs, hev_legs.getUnlocalizedName());

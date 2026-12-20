@@ -1,6 +1,8 @@
 package com.hbm.handler;
 
+import com.hbm.items.armor.ArmorNasa;
 import com.hbm.items.armor.ItemArmorMod;
+import com.hbm.items.armor.JetpackBase;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -56,6 +58,10 @@ public class ArmorModHandler {
 			return false;
 
 		if(!(mod.getItem() instanceof ItemArmorMod))
+			return false;
+
+		// The NASA chestplate already has a jetpack. A second one would bypass its gravity limit.
+		if(armor.getItem() instanceof ArmorNasa && mod.getItem() instanceof JetpackBase)
 			return false;
 
 		int type = ((ItemArmor)armor.getItem()).armorType;

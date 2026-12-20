@@ -96,7 +96,7 @@ public class DamageResistanceHandler {
 			writer.setIndent("  ");
 			writer.beginObject();
 			writer.name("comment").value("Template file, remove the underscore ('_') from the name to enable the config. "
-					+ "Missing or empty Liquidator piece and set entries inherit the corresponding PaA Battle Hazmat resistances.");
+					+ "Missing or empty Liquidator, M1TTY and NASA piece and set entries inherit the corresponding PaA Battle Hazmat resistances.");
 			
 			serialize(writer);
 			
@@ -207,11 +207,6 @@ public class DamageResistanceHandler {
 				.setOther(2F, 0.15F);
 		registerSet(ModItems.bj_helmet, ModItems.bj_plate, ModItems.bj_legs, ModItems.bj_boots, bj);
 		registerSet(ModItems.bj_helmet, ModItems.bj_plate_jetpack, ModItems.bj_legs, ModItems.bj_boots, bj);
-		registerSet(ModItems.envsuit_helmet, ModItems.envsuit_plate, ModItems.envsuit_legs, ModItems.envsuit_boots, new ResistanceStats()
-				.addCategory(CATEGORY_FIRE, 2F, 0.75F)
-				.addExact(DamageSource.drown.damageType, 0F, 1F)
-				.addExact(DamageSource.fall.damageType, 5F, 0.75F)
-				.setOther(0F, 0.1F));
 		registerSet(ModItems.hev_helmet, ModItems.hev_plate, ModItems.hev_legs, ModItems.hev_boots, new ResistanceStats()
 				.addCategory(CATEGORY_PHYSICAL, 2F, 0.25F)
 				.addCategory(CATEGORY_FIRE, 0.5F, 0.5F)
@@ -258,26 +253,32 @@ public class DamageResistanceHandler {
 		registerSet(ModItems.hazmat_helmet_red, ModItems.hazmat_plate_red, ModItems.hazmat_legs_red, ModItems.hazmat_boots_red, new ResistanceStats());
 		registerSet(ModItems.hazmat_helmet_grey, ModItems.hazmat_plate_grey, ModItems.hazmat_legs_grey, ModItems.hazmat_boots_grey, new ResistanceStats());
 		registerSet(ModItems.hazmat_paa_helmet, ModItems.hazmat_paa_plate, ModItems.hazmat_paa_legs, ModItems.hazmat_paa_boots, new ResistanceStats());
-		inheritLiquidatorResistance();
+		inheritPaAResistance();
 		registerSet(ModItems.asbestos_helmet, ModItems.asbestos_plate, ModItems.asbestos_legs, ModItems.asbestos_boots, new ResistanceStats()
 				.addCategory(CATEGORY_FIRE, 10F, 0.9F));
 	}
 
-	private static void inheritLiquidatorResistance() {
-		inheritPieceResistance(ModItems.hazmat_paa_helmet, ModItems.liquidator_helmet);
-		inheritPieceResistance(ModItems.hazmat_paa_plate, ModItems.liquidator_plate);
-		inheritPieceResistance(ModItems.hazmat_paa_legs, ModItems.liquidator_legs);
-		inheritPieceResistance(ModItems.hazmat_paa_boots, ModItems.liquidator_boots);
+	private static void inheritPaAResistance() {
+		inheritPaAResistance(ModItems.liquidator_helmet, ModItems.liquidator_plate, ModItems.liquidator_legs, ModItems.liquidator_boots);
+		inheritPaAResistance(ModItems.envsuit_helmet, ModItems.envsuit_plate, ModItems.envsuit_legs, ModItems.envsuit_boots);
+		inheritPaAResistance(ModItems.nasa_helmet, ModItems.nasa_plate, ModItems.nasa_legs, ModItems.nasa_boots);
+	}
+
+	private static void inheritPaAResistance(Item helmet, Item plate, Item legs, Item boots) {
+		inheritPieceResistance(ModItems.hazmat_paa_helmet, helmet);
+		inheritPieceResistance(ModItems.hazmat_paa_plate, plate);
+		inheritPieceResistance(ModItems.hazmat_paa_legs, legs);
+		inheritPieceResistance(ModItems.hazmat_paa_boots, boots);
 
 		ResistanceStats paa = setStats.get(new Quartet<>(ModItems.hazmat_paa_helmet, ModItems.hazmat_paa_plate, ModItems.hazmat_paa_legs, ModItems.hazmat_paa_boots));
 		if(paa == null) return;
-		Quartet<Item, Item, Item, Item> liquidator = new Quartet<>(ModItems.liquidator_helmet, ModItems.liquidator_plate, ModItems.liquidator_legs, ModItems.liquidator_boots);
-		ResistanceStats current = setStats.get(liquidator);
+		Quartet<Item, Item, Item, Item> target = new Quartet<>(helmet, plate, legs, boots);
+		ResistanceStats current = setStats.get(target);
 		if(current == null) {
-			registerSet(ModItems.liquidator_helmet, ModItems.liquidator_plate, ModItems.liquidator_legs, ModItems.liquidator_boots, paa);
+			registerSet(helmet, plate, legs, boots, paa);
 		} else if(current.isEmpty()) {
 			// Older templates already registered this set for tooltips.
-			setStats.put(liquidator, paa);
+			setStats.put(target, paa);
 		}
 	}
 
@@ -422,7 +423,7 @@ public class DamageResistanceHandler {
 			JsonObject stats = statArray.get(4).getAsJsonObject();
 			registerSet(helmet, plate, legs, boots, ResistanceStats.deserialize(stats));
 		}
-		inheritLiquidatorResistance();
+		inheritPaAResistance();
 
 		/// ENTITIES ///
 		JsonArray entityStatsArray = json.get("entityStats").getAsJsonArray();

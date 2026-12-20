@@ -1521,7 +1521,8 @@ public class ClientProxy extends ServerProxy {
 			world.spawnParticle(data.getString("mode"), x, y, z, mX, mY, mZ);
 		}
 
-		if("jetpack".equals(type)) {
+		boolean airExhaust = "jetpack_nasa".equals(type);
+		if(airExhaust || "jetpack".equals(type)) {
 
 			if(particleSetting == 2)
 				return;
@@ -1531,6 +1532,13 @@ public class ClientProxy extends ServerProxy {
 			if(ent instanceof EntityPlayer) {
 
 				EntityPlayer p = (EntityPlayer)ent;
+
+				if(airExhaust) {
+					if(particleSetting == 0 || p.ticksExisted % 2 == 0) {
+						ParticleAirJet.emit(p, data.getInteger("mode") == 1);
+					}
+					return;
+				}
 
 				Vec3 vec = Vec3.createVectorHelper(0, 0, -0.25);
 				Vec3 offset = Vec3.createVectorHelper(0.125, 0, 0);
