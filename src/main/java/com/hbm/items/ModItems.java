@@ -1117,6 +1117,7 @@ public class ModItems {
 	public static Item coin_ufo;
 	public static Item coin_airliner;
 	public static Item coin_token;
+	public static Item coin_nuke;
 	//public static Item coin_siege;
 	//public static Item source;
 
@@ -3368,6 +3369,7 @@ public class ModItems {
 		coin_ufo = new ItemCustomLore().setRarity(EnumRarity.uncommon).setUnlocalizedName("coin_ufo").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":coin_ufo");
 		coin_airliner = new ItemCustomLore().setRarity(EnumRarity.uncommon).setUnlocalizedName("coin_airliner").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":coin_airliner");
 		coin_token = new Item().setUnlocalizedName("coin_token").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":coin_token");
+		coin_nuke = new Item().setUnlocalizedName("coin_nuke").setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":coin_nuke");
 
 		rod_empty = new Item().setUnlocalizedName("rod_empty").setCreativeTab(MainRegistry.controlTab).setTextureName(RefStrings.MODID + ":rod_empty");
 		rod = (ItemEnumMulti) new ItemBreedingRod().setUnlocalizedName("rod").setContainerItem(ModItems.rod_empty).setCreativeTab(MainRegistry.controlTab);
@@ -6758,6 +6760,7 @@ public class ModItems {
 		com.hbm.config.BanItems.registerItem(coin_ufo, coin_ufo.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(coin_airliner, coin_airliner.getUnlocalizedName());
 		GameRegistry.registerItem(coin_token, coin_token.getUnlocalizedName());
+		GameRegistry.registerItem(coin_nuke, coin_nuke.getUnlocalizedName());
 		GameRegistry.registerItem(medal_liquidator, medal_liquidator.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(v1, v1.getUnlocalizedName());
 		GameRegistry.registerItem(protection_charm, protection_charm.getUnlocalizedName());
