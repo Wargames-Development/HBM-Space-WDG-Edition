@@ -6906,7 +6906,7 @@ public class ModItems {
 		GameRegistry.registerItem(gas_mask_olde, gas_mask_olde.getUnlocalizedName());
 		GameRegistry.registerItem(mask_rag, mask_rag.getUnlocalizedName());
 		GameRegistry.registerItem(mask_piss, mask_piss.getUnlocalizedName());
-		GameRegistry.registerItem(hat, hat.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(hat, hat.getUnlocalizedName());
 		GameRegistry.registerItem(beta, beta.getUnlocalizedName());
 		GameRegistry.registerItem(no9, no9.getUnlocalizedName());
 
@@ -7042,10 +7042,10 @@ public class ModItems {
 		com.hbm.config.BanItems.registerItem(security_plate, security_plate.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(security_legs, security_legs.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(security_boots, security_boots.getUnlocalizedName());
-		GameRegistry.registerItem(cobalt_helmet, cobalt_helmet.getUnlocalizedName());
-		GameRegistry.registerItem(cobalt_plate, cobalt_plate.getUnlocalizedName());
-		GameRegistry.registerItem(cobalt_legs, cobalt_legs.getUnlocalizedName());
-		GameRegistry.registerItem(cobalt_boots, cobalt_boots.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(cobalt_helmet, cobalt_helmet.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(cobalt_plate, cobalt_plate.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(cobalt_legs, cobalt_legs.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(cobalt_boots, cobalt_boots.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(starmetal_helmet, starmetal_helmet.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(starmetal_plate, starmetal_plate.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(starmetal_legs, starmetal_legs.getUnlocalizedName());
@@ -7067,13 +7067,13 @@ public class ModItems {
 		com.hbm.config.BanItems.registerItem(euphemium_plate, euphemium_plate.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(euphemium_legs, euphemium_legs.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(euphemium_boots, euphemium_boots.getUnlocalizedName());
-		GameRegistry.registerItem(robes_helmet, robes_helmet.getUnlocalizedName());
-		GameRegistry.registerItem(robes_plate, robes_plate.getUnlocalizedName());
-		GameRegistry.registerItem(robes_legs, robes_legs.getUnlocalizedName());
-		GameRegistry.registerItem(robes_boots, robes_boots.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(robes_helmet, robes_helmet.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(robes_plate, robes_plate.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(robes_legs, robes_legs.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(robes_boots, robes_boots.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(apple_euphemium, apple_euphemium.getUnlocalizedName());
 		GameRegistry.registerItem(watch, watch.getUnlocalizedName());
-		GameRegistry.registerItem(mask_of_infamy, mask_of_infamy.getUnlocalizedName());
+		com.hbm.config.BanItems.registerItem(mask_of_infamy, mask_of_infamy.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(jackt, jackt.getUnlocalizedName());
 		com.hbm.config.BanItems.registerItem(jackt2, jackt2.getUnlocalizedName());
 		GameRegistry.registerItem(jetpack_fly, jetpack_fly.getUnlocalizedName());
