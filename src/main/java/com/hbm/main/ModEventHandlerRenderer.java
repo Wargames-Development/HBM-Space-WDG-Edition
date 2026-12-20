@@ -18,6 +18,7 @@ import com.hbm.items.armor.ItemModOxy;
 import com.hbm.items.weapon.sedna.factory.XFactoryDrill;
 import com.hbm.packet.PermaSyncHandler;
 import com.hbm.render.item.weapon.sedna.ItemRenderWeaponBase;
+import com.hbm.render.model.FirstPersonArmor;
 import com.hbm.render.model.ModelMan;
 import com.hbm.util.ArmorUtil;
 import com.hbm.render.util.RenderScreenOverlay;
@@ -73,6 +74,7 @@ import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GLContext;
 
 public class ModEventHandlerRenderer {
+	private final FirstPersonArmor firstPersonArmor = new FirstPersonArmor();
 
 	private float previousZoom = 4.0F;
 	private boolean previousZoomActive = false;
@@ -84,6 +86,7 @@ public class ModEventHandlerRenderer {
 
 	@SubscribeEvent
 	public void onRenderTickPre(TickEvent.RenderTickEvent event) {
+		if(event.phase == Phase.END) firstPersonArmor.clear();
 		Minecraft mc = Minecraft.getMinecraft();
 		EntityPlayer player = mc.thePlayer;
 
@@ -169,6 +172,7 @@ public class ModEventHandlerRenderer {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
 	public void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
+		firstPersonArmor.clear();
 
 		EntityPlayer player = event.entityPlayer;
 		RenderPlayer renderer = event.renderer;
@@ -656,13 +660,12 @@ public class ModEventHandlerRenderer {
 		//can't use player.getHeldItem() here because the item rendering persists for a few frames after hitting the switch key
 		ItemStack toRender = Minecraft.getMinecraft().entityRenderer.itemRenderer.itemToRender;
 
-		if(toRender != null) {
-			IItemRenderer renderer = MinecraftForgeClient.getItemRenderer(toRender, ItemRenderType.EQUIPPED_FIRST_PERSON);
-
-			if(renderer instanceof ItemRenderWeaponBase) {
-				((ItemRenderWeaponBase) renderer).setPerspectiveAndRender(toRender, event.partialTicks);
-				event.setCanceled(true);
-			}
+		IItemRenderer renderer = toRender == null ? null : MinecraftForgeClient.getItemRenderer(toRender, ItemRenderType.EQUIPPED_FIRST_PERSON);
+		if(renderer instanceof ItemRenderWeaponBase) {
+			((ItemRenderWeaponBase) renderer).setPerspectiveAndRender(toRender, event.partialTicks);
+			event.setCanceled(true);
+		} else {
+			firstPersonArmor.begin(Minecraft.getMinecraft().thePlayer, renderer);
 		}
 	}
 
