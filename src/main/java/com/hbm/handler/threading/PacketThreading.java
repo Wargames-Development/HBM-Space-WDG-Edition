@@ -6,6 +6,7 @@ import com.hbm.main.MainRegistry;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.threading.PrecompiledPacket;
 import com.hbm.packet.threading.ThreadedPacket;
+import com.hbm.packet.toclient.ExtPropPacket;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -84,58 +85,46 @@ public class PacketThreading {
 	 * @param target TargetPoint to send to.
 	 */
 	public static void createAllAroundThreadedPacket(IMessage message, TargetPoint target) {
-
-		if(preparePacket(message))
-			return;
-
-		ThreadedPacket packet = (ThreadedPacket) message;
-
-		Runnable task = () -> {
-			try {
-				lock.lock();
-				PacketDispatcher.wrapper.sendToAllAround(message, target);
-				packet.getCompiledBuffer().release();
-			} finally {
-				lock.unlock();
-			}
-		};
-
-		addTask(task);
+		dispatch(message, () -> PacketDispatcher.wrapper.sendToAllAround(message, target));
 	}
 
-	/**
-	 * Adds a packet to the thread pool to be processed in the future. This is only compatible with the `sendTo` dispatch operation.
-	 *
-	 * @param message Message to process.
-	 * @param player PlayerMP to send to.
-	 */
+	/** Send one precompiled snapshot to the requested player. */
 	public static void createSendToThreadedPacket(IMessage message, EntityPlayerMP player) {
-
-		if(preparePacket(message))
-			return;
-
-		ThreadedPacket packet = (ThreadedPacket) message;
-
-		Runnable task = () -> {
-			try {
-				lock.lock();
-				PacketDispatcher.wrapper.sendTo(message, player);
-				packet.getCompiledBuffer().release();
-			} finally {
-				lock.unlock();
-			}
-		};
-
-		addTask(task);
+		dispatch(message, () -> PacketDispatcher.wrapper.sendTo(message, player));
 	}
 
-	private static void addTask(Runnable task) {
-		if(isTriggered())
-			task.run();
-		else if(GeneralConfig.enablePacketThreading)
-			futureList.add(threadPool.submit(task));
-		else
-			task.run();
+	static void dispatch(IMessage message, Runnable send) {
+		if(preparePacket(message)) return;
+		ThreadedPacket packet = (ThreadedPacket) message;
+		boolean threaded = GeneralConfig.enablePacketThreading && !isTriggered();
+
+		// Player properties are already encoded on this thread. Avoid waking a worker
+		// just to copy a small buffer, but never pass an earlier queued packet.
+		if(threaded && message instanceof ExtPropPacket && futureList.isEmpty() && lock.tryLock()) {
+			try {
+				sendAndUnlock(packet, send);
+			} catch(RuntimeException failure) {
+				// A failed worker send used to be isolated by its Future.
+				MainRegistry.logger.error("NTM player property sync failed", failure);
+			}
+			return;
+		}
+
+		Runnable task = () -> {
+			lock.lock();
+			sendAndUnlock(packet, send);
+		};
+		if(threaded) futureList.add(threadPool.submit(task));
+		else task.run();
+	}
+
+	private static void sendAndUnlock(ThreadedPacket packet, Runnable send) {
+		try {
+			send.run();
+		} finally {
+			lock.unlock();
+			packet.releaseCompiledBuffer();
+		}
 	}
 
 	/**
@@ -146,10 +135,7 @@ public class PacketThreading {
 		try {
 			if (GeneralConfig.enablePacketThreading && (!GeneralConfig.packetThreadingErrorBypass && !hasTriggered)) {
 				for (Future<?> future : futureList) {
-					nanoTimeWaited = System.nanoTime() - startTime;
-					future.get(50, TimeUnit.MILLISECONDS); // I HATE EVERYTHING
-					// if(TimeUnit.MILLISECONDS.convert(nanoTimeWaited, TimeUnit.NANOSECONDS) > 50) throw new TimeoutException(); // >50ms total time? timeout? yes sir, ooh rah!
-					// this seems to cause big problems with large worlds, never mind...
+					future.get(50, TimeUnit.MILLISECONDS);
 				}
 			}
 		} catch (ExecutionException ignored) {
@@ -161,6 +147,7 @@ public class PacketThreading {
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt(); // maybe not the best thing but it's gotta be here
 		} finally {
+			nanoTimeWaited = futureList.isEmpty() ? 0L : System.nanoTime() - startTime;
 			futureList.clear();
 			if(!threadPool.getQueue().isEmpty()) {
 				if(!GeneralConfig.packetThreadingErrorBypass && !hasTriggered)

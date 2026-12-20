@@ -1546,9 +1546,12 @@ public class ModEventHandler {
 		}
 	}
 
+	private static final long SLOW_PHASE_NS = 5_000_000L;
+	private long lastSlowStart, lastSlowEnd;
+
 	@SubscribeEvent
 	public void onServerTick(TickEvent.ServerTickEvent event) {
-		if(event.phase == Phase.END) BunkerBusterTerrain.tick();
+		long start = System.nanoTime();
 
 		if(event.phase == Phase.START) {
 			CBT_Weather.updateGlobalWeather();
@@ -1559,37 +1562,45 @@ public class ModEventHandler {
 				}
 			}
 
-			// do other shit I guess?
+			long traitsDone = System.nanoTime();
 			RTTYSystem.updateBroadcastQueue();
 			// Logistics drone network
 			RequestNetwork.updateEntries();
 			// Radar entry handling
 			TileEntityMachineRadarNT.updateSystem();
+			long radarDone = System.nanoTime();
 			// Networks! All of them!
 			UniNodespace.updateNodespace();
+			long nodesDone = System.nanoTime();
 			// Dyson Swarms
 			CelestialBody.updateSwarms();
 
 			SolarSystemWorldSavedData stationData = SolarSystemWorldSavedData.get();
 			if(stationData != null) stationData.tickMaintenance();
-		}
 
-
-		// There is an issue here somewhere...
-		// I cannot, for the life of me, figure out why a single certain bug happens.
-		// Every 20-30 or so ticks, players will receive wrong/outdated/weird information in packets
-		// I have tried everything to see if I can get this to stop, but it just doesn't seem to work.
-
-		// ^ Update ^ - I figured it out, when the packets were being made for some machines they were being created inside the thread,
-		// meaning sometimes the machine would change data *after* the packet was supposed to be sent, meaning incorrect data was being sent.
-		// This has since been fixed.
-
-		if(event.phase == Phase.END) {
-			// As ByteBufs are added to the queue in `com.hbm.packet.toclient.PacketThreading`, they are processed by the packet thread.
-			// This waits until the thread is finished, which most of the time will be instantly since it has plenty of time to process in parallel to everything else.
+			long end = System.nanoTime();
+			if(end - start >= SLOW_PHASE_NS && (lastSlowStart == 0 || end - lastSlowStart >= 5_000_000_000L)) {
+				lastSlowStart = end;
+				MainRegistry.logger.info("[NTM Tick] START us total={} weatherTraits={} radioLogisticsRadar={} networks={} swarmsStations={}",
+						(end - start) / 1000, (traitsDone - start) / 1000, (radarDone - traitsDone) / 1000,
+						(nodesDone - radarDone) / 1000, (end - nodesDone) / 1000);
+			}
+		} else if(event.phase == Phase.END) {
+			BunkerBusterTerrain.tick();
+			int packets = PacketThreading.totalCnt;
+			int workerTasks = PacketThreading.futureList.size();
+			long terrainDone = System.nanoTime();
 			PacketThreading.waitUntilThreadFinished();
+			long packetsDone = System.nanoTime();
+			NetworkHandler.flush();
 
-			NetworkHandler.flush(); // Flush ALL network packets.
+			long end = System.nanoTime();
+			if(end - start >= SLOW_PHASE_NS && (lastSlowEnd == 0 || end - lastSlowEnd >= 5_000_000_000L)) {
+				lastSlowEnd = end;
+				MainRegistry.logger.info("[NTM Tick] END us total={} terrain={} packetWait={} flush={} packets={} workerTasks={}",
+						(end - start) / 1000, (terrainDone - start) / 1000, (packetsDone - terrainDone) / 1000,
+						(end - packetsDone) / 1000, packets, workerTasks);
+			}
 		}
 	}
 
