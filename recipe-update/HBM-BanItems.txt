@@ -1,0 +1,533 @@
+HBM | BanItems
+==============
+
+This list covers the wdg_banitems section of hbm.cfg.
+382 item IDs and 18 block IDs are disabled. The 94 variant rules use @ followed
+by the metadata value. The disperser canister is also disabled as a whole item,
+so its variant 6 appears in both sets of restrictions.
+Names are for reference. Registry IDs and metadata identify the exact entries.
+
+Disabled items (382)
+--------------------
+  .22 Submachine Gun                                      hbm:item.gun_am180
+  'Creature' Energy Drink                                 hbm:item.can_creature
+  'Dr. Sugar' Soft Drink                                  hbm:item.can_mrsugar
+  'Red Bomb' Energy Drink                                 hbm:item.can_redbomb
+  'Smart' Energy Drink                                    hbm:item.can_smart
+  "Lemon"                                                 hbm:item.lemon
+  5-HTP Autoinjector                                      hbm:item.injector_5htp
+  8 Inch Blade Autoinjector                               hbm:item.injector_knife
+  Aberrator                                               hbm:item.gun_aberrator
+  Advanced Alloy Axe (LEGACY)                             hbm:item.alloy_axe
+  Advanced Alloy Boots (LEGACY)                           hbm:item.alloy_boots
+  Advanced Alloy Chestplate (LEGACY)                      hbm:item.alloy_plate
+  Advanced Alloy Helmet (LEGACY)                          hbm:item.alloy_helmet
+  Advanced Alloy Hoe (LEGACY)                             hbm:item.alloy_hoe
+  Advanced Alloy Leggings (LEGACY)                        hbm:item.alloy_legs
+  Advanced Alloy Pickaxe (LEGACY)                         hbm:item.alloy_pickaxe
+  Advanced Alloy Shovel (LEGACY)                          hbm:item.alloy_shovel
+  Advanced Alloy Sword (LEGACY)                           hbm:item.alloy_sword
+  Airliner Coin                                           hbm:item.coin_airliner
+  AJR Power Armor Boots                                   hbm:item.ajro_boots
+  AJR Power Armor Chestplate                              hbm:item.ajro_plate
+  AJR Power Armor Helmet                                  hbm:item.ajro_helmet
+  AJR Power Armor Leggings                                hbm:item.ajro_legs
+  Ammo Bag                                                hbm:item.ammo_bag
+  Ammo Container                                          hbm:item.ammo_container
+  An Old Classic                                          hbm:item.gun_double_barrel
+  Anti-Materiel Rifle                                     hbm:item.gun_amat
+  AriZona Mucho Mango                                     hbm:item.mucho_mango
+  Assault Rifle                                           hbm:item.gun_g3
+  Astolfium-Doped Doxium Insert                           hbm:item.insert_doxium
+  Atlas                                                   hbm:item.gun_light_revolver_atlas
+  Auto Shotgun                                            hbm:item.gun_autoshotgun
+  AWESOME                                                 hbm:item.syringe_awesome
+  B92 Energy Cell                                         hbm:item.gun_b92_ammo
+  B92 Energy Pistol                                       hbm:item.gun_b92
+  Back-Mounted Tesla Coil                                 hbm:item.back_tesla
+  Ballistic Gauntlet                                      hbm:item.ballistic_gauntlet
+  Balls-O-Tron Coin                                       hbm:item.coin_worm
+  Balls-O-Tron Prime                                      hbm:item.spawn_worm
+  Bepis                                                   hbm:item.can_bepis
+  Bismuth Axe                                             hbm:item.bismuth_axe
+  Bismuth Headdress                                       hbm:item.bismuth_helmet
+  Bismuth Kneeguards                                      hbm:item.bismuth_legs
+  Bismuth Pickaxe                                         hbm:item.bismuth_pickaxe
+  Bismuth Sandals                                         hbm:item.bismuth_boots
+  Bismuth Shoulderpads, Necklace & Loincloth              hbm:item.bismuth_plate
+  Black Diamond                                           hbm:item.black_diamond
+  Black Hole Missile                                      hbm:item.missile_bhole
+  Black Mesa Luna - Dark Cola                             hbm:item.can_luna
+  Blade on a Wrench                                       hbm:item.wrench_flipped
+  Blood Bag                                               hbm:item.iv_blood
+  Bolter                                                  hbm:item.gun_bolter
+  Boostpack                                               hbm:item.jetpack_boost
+  Bottle of Nuka Cherry                                   hbm:item.bottle_cherry
+  Bottle of Nuka Cola Quantum                             hbm:item.bottle_quantum
+  Bottle of S~Cola                                        hbm:item.bottle_sparkle
+  Bottle of S~Cola RAD                                    hbm:item.bottle_rad
+  Bottle of Scrumpy                                       hbm:item.scrumpy
+  Bottle of Spider Milk                                   hbm:item.spider_milk
+  Break-Action Revolver                                   hbm:item.gun_light_revolver
+  Broken                                                  hbm:item.gun_maresleg_broken
+  Bullet Casing Bag                                       hbm:item.casing_bag
+  Butter                                                  hbm:item.butter
+  Butter sword                                            hbm:item.butter_sword
+  Canned preserves                                        hbm:item.canned_conserve
+  Carbine                                                 hbm:item.gun_carbine
+  Casual Hoodie                                           hbm:item.robes_helmet
+  Casual Pants                                            hbm:item.robes_legs
+  Casual Sweater                                          hbm:item.robes_plate
+  Charge Thrower                                          hbm:item.gun_charge_thrower
+  Cheese                                                  hbm:item.cheese
+  Cheese Quesadilla                                       hbm:item.cheese_quesadilla
+  Chemthrower                                             hbm:item.gun_chemthrower
+  Chlorophyte Axe                                         hbm:item.chlorophyte_axe
+  Chlorophyte Pickaxe                                     hbm:item.chlorophyte_pickaxe
+  Chocolate Milk                                          hbm:item.chocolate_milk
+  CMB Steel Boots                                         hbm:item.cmb_boots
+  CMB Steel Chestplate                                    hbm:item.cmb_plate
+  CMB Steel Helmet                                        hbm:item.cmb_helmet
+  CMB Steel Leggings                                      hbm:item.cmb_legs
+  CMB Steel Sword                                         hbm:item.cmb_sword
+  Cobalt Boots                                            hbm:item.cobalt_boots
+  Cobalt Chestplate                                       hbm:item.cobalt_plate
+  Cobalt Helmet                                           hbm:item.cobalt_helmet
+  Cobalt Leggings                                         hbm:item.cobalt_legs
+  Cobalt Sword                                            hbm:item.cobalt_sword
+  Coffee                                                  hbm:item.coffee
+  Coilgun                                                 hbm:item.gun_coilgun
+  Comically Long Pistol                                   hbm:item.gun_lag
+  Congo Lake                                              hbm:item.gun_congolake
+  Coupling tool                                           hbm:item.coupling_tool
+  Crucible                                                hbm:item.crucible
+  Custom Nuke Antimatter Rod                              hbm:item.custom_amat
+  Custom Nuke Dirty Rod                                   hbm:item.custom_dirty
+  Custom Nuke Drop Upgrade                                hbm:item.custom_fall
+  Custom Nuke Explosive Charge                            hbm:item.custom_tnt
+  Custom Nuke Hydrogen Rod                                hbm:item.custom_hydro
+  Custom Nuke Kit                                         hbm:item.custom_kit
+  Custom Nuke Nuclear Rod                                 hbm:item.custom_nuke
+  Custom Nuke Schrabidium Rod                             hbm:item.custom_schrab
+  Damn Stylish Ballistic Jacket                           hbm:item.jackt
+  Damn Stylish Ballistic Jacket 2: Tokyo Drift            hbm:item.jackt2
+  Day And Night                                           hbm:item.gun_light_revolver_dani
+  Daybreaker                                              hbm:item.gun_flamer_daybreaker
+  Debug gun                                               hbm:item.gun_debug
+  Decorated Cobalt Sword                                  hbm:item.cobalt_decorated_sword
+  Desh Sword                                              hbm:item.desh_sword
+  Diamond Gavel                                           hbm:item.diamond_gavel
+  dienautronium boots                                     hbm:item.dnt_boots
+  Diesel-Powered Cybernetics                              hbm:item.dieselsuit_plate
+  Diesel-Powered Head-Mounted Environmental Sensor        hbm:item.dieselsuit_helmet
+  Diesel-Powered High Heels                               hbm:item.dieselsuit_boots
+  Diesel-Powered Leg Servos                               hbm:item.dieselsuit_legs
+  dineuterium legs                                        hbm:item.dnt_legs
+  dineutrom chestplate                                    hbm:item.dnt_plate
+  dinotroniumu helmet                                     hbm:item.dnt_helmet
+  dinuatureum sword                                       hbm:item.dnt_sword
+  Disperser Canister                                      hbm:item.disperser_canister
+  Disperser Canister                                      hbm:item.disperser_canister_empty
+  DNT Nano Suit Boots                                     hbm:item.dns_boots
+  DNT Nano Suit Chestplate                                hbm:item.dns_plate
+  DNT Nano Suit Helmet                                    hbm:item.dns_helmet
+  DNT Nano Suit Leggings                                  hbm:item.dns_legs
+  Dr>Breens Private Reserve                               hbm:item.can_breen
+  DU Insert                                               hbm:item.insert_du
+  Dual Miniguns                                           hbm:item.gun_minigun_dual
+  Dyatlov Instant Meltdown Applicator                     hbm:item.meltdown_tool
+  ESAPI Insert                                            hbm:item.insert_esapi
+  Euphemium Apple                                         hbm:item.apple_euphemium
+  Euphemium Boots                                         hbm:item.euphemium_boots
+  Euphemium Chestplate                                    hbm:item.euphemium_plate
+  Euphemium Helmet                                        hbm:item.euphemium_helmet
+  Euphemium Leggings                                      hbm:item.euphemium_legs
+  Explosive Reactive Armor Insert                         hbm:item.insert_era
+  Eyepatch with Thermal Sensor                            hbm:item.bj_helmet
+  Eyes Of The Tempest                                     hbm:item.gun_aberrator_eott
+  F.L.E.I.J.A. Kit                                        hbm:item.fleija_kit
+  Fabulous Hat                                            hbm:item.nossy_hat
+  Fat Man                                                 hbm:item.gun_fatman
+  Fau Boots                                               hbm:item.fau_boots
+  Fau Chestplate                                          hbm:item.fau_plate
+  Fau Helmet                                              hbm:item.fau_helmet
+  Fau Leggins                                             hbm:item.fau_legs
+  FFI-Brand Cigarette                                     hbm:item.cigarette
+  Field Boots                                             hbm:item.robes_boots
+  FIM-92 Stinger                                          hbm:item.gun_stinger
+  Flamethrower                                            hbm:item.gun_flamer
+  Flask infusions                                         hbm:item.flask_infusion
+  Folly                                                   hbm:item.gun_folly
+  food item                                               hbm:item.fooditem
+  Fritz Cola                                              hbm:item.bottle2_fritz
+  Fritz Cola Bottle Cap                                   hbm:item.cap_fritz
+  General Missile Loot Crate                              hbm:item.loot_misc
+  Gerald The Construction Android                         hbm:item.sat_gerald
+  Ghiorsium Insert                                        hbm:item.insert_ghiorsium
+  Glitch                                                  hbm:item.glitch
+  Glowing Mushroom Stew                                   hbm:item.glowing_stew
+  Glyphid's Fluid Gland                                   hbm:item.glyphid_gland_empty
+  Grease Gun                                              hbm:item.gun_greasegun
+  Grenade                                                 hbm:item.grenade_universal
+  Grenade charges                                         hbm:item.grenade_filling
+  Grenade extras                                          hbm:item.grenade_extra
+  Grenade fuzes                                           hbm:item.grenade_fuze
+  Grenade Machinegun                                      hbm:item.gun_mk108
+  Grenade shells                                          hbm:item.grenade_shell
+  Ham and Balefire Eggs                                   hbm:item.balefire_and_ham
+  Hangman                                                 hbm:item.gun_hangman
+  Health Pipe                                             hbm:item.crackpipe
+  Heart Booster                                           hbm:item.heart_booster
+  Heart Container                                         hbm:item.heart_container
+  Heart of Darkness                                       hbm:item.heart_fab
+  Heart Piece                                             hbm:item.heart_piece
+  Heavy Revolver                                          hbm:item.gun_heavy_revolver
+  Heavy Steel Insert                                      hbm:item.insert_steel
+  HEV Mark IV Boots                                       hbm:item.hev_boots
+  HEV Mark IV Chestplate                                  hbm:item.hev_plate
+  HEV Mark IV Helmet                                      hbm:item.hev_helmet
+  HEV Mark IV Leggings                                    hbm:item.hev_legs
+  Hidden Catalog                                          hbm:item.bobmazon_hidden
+  HIMRAAL                                                 hbm:item.gun_fliegerfaust
+  Hunter Chopper                                          hbm:item.chopper
+  Infinite Ammo Bag                                       hbm:item.ammo_bag_infinite
+  Ipecac Syrup                                            hbm:item.med_ipecac
+  IT Breakfast                                            hbm:item.loop_stew
+  Ithis-Brand Radium Chocolate                            hbm:item.chocolate
+  Kevlar Insert                                           hbm:item.insert_kevlar
+  Korl                                                    hbm:item.bottle2_korl
+  Korl Bottle Cap                                         hbm:item.cap_korl
+  Lacunae                                                 hbm:item.gun_minigun_lacunae
+  Laser Pistol                                            hbm:item.gun_laser_pistol
+  Laser Rifle                                             hbm:item.gun_lasrifle
+  Lead Apple                                              hbm:item.apple_lead
+  Leaden Gavel                                            hbm:item.lead_gavel
+  Lemegeton                                               hbm:item.book_lemegeton
+  Lever Action Rifle                                      hbm:item.gun_henry
+  Lever Action Shotgun                                    hbm:item.gun_maresleg
+  Lever Action Shotguns                                   hbm:item.gun_maresleg_akimbo
+  Liberator                                               hbm:item.gun_liberator
+  Limp Wings                                              hbm:item.wings_limp
+  Lincoln's Repeater                                      hbm:item.gun_henry_lincoln
+  Little Macintosh                                        hbm:item.gun_heavy_revolver_lilmac
+  Lööps                                                   hbm:item.loops
+  Lunar Cybernetic Leg Replacements                       hbm:item.bj_legs
+  Lunar Cybernetic Plating                                hbm:item.bj_plate
+  Lunar Cybernetic Plating (Winged)                       hbm:item.bj_plate_jetpack
+  Lunar Studded Boots                                     hbm:item.bj_boots
+  Lunge Mine                                              hbm:item.lunge_mine
+  Ma Deuce                                                hbm:item.gun_m2
+  Mark III Life Extender                                  hbm:item.australium_iii
+  Market Gardener                                         hbm:item.memespoon
+  Marshmallow on a Stick                                  hbm:item.marshmallow
+  Martian Invasion Ship                                   hbm:item.spawn_ufo
+  Mask of Infamy                                          hbm:item.mask_of_infamy
+  Maskman Coin                                            hbm:item.coin_maskman
+  Med-X                                                   hbm:item.syringe_metal_medx
+  Mese Axe                                                hbm:item.mese_axe
+  Mese Gavel                                              hbm:item.mese_gavel
+  Mese Pickaxe                                            hbm:item.mese_pickaxe
+  Meteorite Sword                                         hbm:item.meteorite_sword
+  Meteorite Sword (Alloyed)                               hbm:item.meteorite_sword_alloyed
+  Meteorite Sword (Baleful)                               hbm:item.meteorite_sword_baleful
+  Meteorite Sword (Bred)                                  hbm:item.meteorite_sword_bred
+  Meteorite Sword (Etched)                                hbm:item.meteorite_sword_etched
+  Meteorite Sword (Fused)                                 hbm:item.meteorite_sword_fused
+  Meteorite Sword (Hardened)                              hbm:item.meteorite_sword_hardened
+  Meteorite Sword (Irradiated)                            hbm:item.meteorite_sword_irradiated
+  Meteorite Sword (Machined)                              hbm:item.meteorite_sword_machined
+  Meteorite Sword (Reforged)                              hbm:item.meteorite_sword_reforged
+  Meteorite Sword (Seared)                                hbm:item.meteorite_sword_seared
+  Meteorite Sword (Treated)                               hbm:item.meteorite_sword_treated
+  Minigun                                                 hbm:item.gun_minigun
+  Minmus Mint Ice Cream                                   hbm:item.min_cream
+  Mint Slice                                              hbm:item.chocolate_mint_billet
+  Missile Kit                                             hbm:item.missile_kit
+  Missile Launcher                                        hbm:item.gun_missile_launcher
+  Mister Topaz                                            hbm:item.gun_flamer_topaz
+  Molten Axe                                              hbm:item.volcanic_axe
+  Molten Pickaxe                                          hbm:item.volcanic_pickaxe
+  Morning Glory                                           hbm:item.gun_laser_pistol_morning_glory
+  Morning Glory                                           hbm:item.morning_glory
+  MRE                                                     hbm:item.definitelyfood
+  MUG Root Beer                                           hbm:item.can_mug
+  Murky Wings                                             hbm:item.wings_murk
+  N I 4 N I                                               hbm:item.gun_n_i_4_n_i
+  NCR Ranger Power Armor Boots                            hbm:item.ncrpa_boots
+  NCR Ranger Power Armor Chestplate                       hbm:item.ncrpa_plate
+  NCR Ranger Power Armor Helmet                           hbm:item.ncrpa_helmet
+  NCR Ranger Power Armor Leggings                         hbm:item.ncrpa_legs
+  Nuclear Creeper Coin                                    hbm:item.coin_creeper
+  Nuka Cola Quantum Bottle Cap                            hbm:item.cap_quantum
+  Overcharge Delirium XT                                  hbm:item.can_overcharge
+  PaA "good ol' shoes"                                    hbm:item.paa_boots
+  PaA Chest Protection Plate                              hbm:item.paa_plate
+  PaA Leg Reinforcements                                  hbm:item.paa_legs
+  Pancake made from Scrap Metal, Nails and Gem Dust       hbm:item.pancake
+  Panzerschreck                                           hbm:item.gun_panzerschreck
+  Penance                                                 hbm:item.gun_amat_penance
+  Pepperbox                                               hbm:item.gun_pepperbox
+  Pew Pew                                                 hbm:item.gun_laser_pistol_pew_pew
+  Plastic Bag                                             hbm:item.plastic_bag
+  Plutonic Quartz                                         hbm:item.quartz_plutonium
+  Polonium Insert                                         hbm:item.insert_polonium
+  Power Armor - Melee Controller                          hbm:item.gun_pa_melee
+  Power Armor - Ranged Controller                         hbm:item.gun_pa_ranged
+  Problematic Meal                                        hbm:item.animan
+  Protège                                                 hbm:item.gun_heavy_revolver_protege
+  Prototype Kit                                           hbm:item.prototype_kit
+  Psycho                                                  hbm:item.syringe_metal_psycho
+  PTSD Medication                                         hbm:item.med_ptsd
+  Pudding                                                 hbm:item.pudding
+  Quad Rocket Launcher                                    hbm:item.gun_quadro
+  Radiation Coin                                          hbm:item.coin_radiation
+  Radioactive Cotton Candy                                hbm:item.cotton_candy
+  Radium Coffee                                           hbm:item.coffee_radium
+  Recall Device                                           hbm:item.anchor_remote
+  Remnants Power Armor Boots                              hbm:item.rpa_boots
+  Remnants Power Armor Chestplate                         hbm:item.rpa_plate
+  Remnants Power Armor Helmet                             hbm:item.rpa_helmet
+  Remnants Power Armor Leggings                           hbm:item.rpa_legs
+  Rigged Star Blaster Energy Cell                         hbm:item.weaponized_starblaster_cell
+  Rod of Discord                                          hbm:item.rod_of_discord
+  S~Cola Bottle Cap                                       hbm:item.cap_sparkle
+  S~Cola RAD Bottle Cap                                   hbm:item.cap_rad
+  Sacred Dragon                                           hbm:item.gun_double_barrel_sacred_dragon
+  Sandwich Garnished with TV Static                       hbm:item.static_sandwich
+  SAPI Insert                                             hbm:item.insert_sapi
+  Schrabidium Apple                                       hbm:item.apple_schrabidium
+  Schrabidium Boots                                       hbm:item.schrabidium_boots
+  Schrabidium Chestplate                                  hbm:item.schrabidium_plate
+  Schrabidium Hammer                                      hbm:item.schrabidium_hammer
+  Schrabidium Helmet                                      hbm:item.schrabidium_helmet
+  Schrabidium Leggings                                    hbm:item.schrabidium_legs
+  Schrabidium Missile                                     hbm:item.missile_schrabidium
+  Schrabidium Sword                                       hbm:item.schrabidium_sword
+  Scrambled Balefire Egg                                  hbm:item.balefire_scrambled
+  Security Boots                                          hbm:item.security_boots
+  Security Chestplate                                     hbm:item.security_plate
+  Security Helmet                                         hbm:item.security_helmet
+  Security Leggings                                       hbm:item.security_legs
+  Serum                                                   hbm:item.serum
+  Sexy                                                    hbm:item.gun_autoshotgun_sexy
+  Shackles                                                hbm:item.shackles
+  Shimmer Axe                                             hbm:item.shimmer_axe
+  Shimmer Sledge                                          hbm:item.shimmer_sledge
+  ShiningArmor™ Armor Polish                              hbm:item.armor_polish
+  Shredder                                                hbm:item.gun_autoshotgun_shredder
+  Size 10 Missile Loot Crate                              hbm:item.loot_10
+  Size 15 Boxcar?                                         hbm:item.mp_warhead_15_boxcar
+  Size 15 Missile Loot Crate                              hbm:item.loot_15
+  Size 15 Nuclear Warhead (Discount Bullet Bill)          hbm:item.mp_warhead_15_nuclear_shark
+  South Star                                              hbm:item.gun_mas36
+  SPAS-12                                                 hbm:item.gun_spas12
+  Spawn Radioactive Angel                                 hbm:item.spawn_angel
+  Spongebob Macaroni                                      hbm:item.spongebob_macaroni
+  Starmetal Boots                                         hbm:item.starmetal_boots
+  Starmetal Chestplate                                    hbm:item.starmetal_plate
+  Starmetal Helmet                                        hbm:item.starmetal_helmet
+  Starmetal Leggings                                      hbm:item.starmetal_legs
+  Starmetal Sword                                         hbm:item.starmetal_sword
+  Steam Suit Boots                                        hbm:item.steamsuit_boots
+  Steam Suit Chestplate                                   hbm:item.steamsuit_plate
+  Steam Suit Leggings                                     hbm:item.steamsuit_legs
+  Steam Suit Respirator Helmet                            hbm:item.steamsuit_helmet
+  Steel Ranger Boots                                      hbm:item.ajr_boots
+  Steel Ranger Chestplate                                 hbm:item.ajr_plate
+  Steel Ranger Helmet                                     hbm:item.ajr_helmet
+  Steel Ranger Leggings                                   hbm:item.ajr_legs
+  StG 77                                                  hbm:item.gun_stg77
+  Stick of Dynamite                                       hbm:item.stick_dynamite
+  Stick of Fishing Dynamite                               hbm:item.stick_dynamite_fishing
+  Stimpak                                                 hbm:item.syringe_metal_stimpak
+  Strawberry Ice Cream                                    hbm:item.s_cream
+  Strawberry Milk Glass                                   hbm:item.glass_smilk
+  Stunstick                                               hbm:item.elec_sword
+  Stylish Flask                                           hbm:item.canteen_vodka
+  Subtlety                                                hbm:item.gun_amat_subtlety
+  Super Stimpak                                           hbm:item.syringe_metal_super
+  T-51b Power Armor Boots                                 hbm:item.t51_boots
+  T-51b Power Armor Chestplate                            hbm:item.t51_plate
+  T-51b Power Armor Helmet                                hbm:item.t51_helmet
+  T-51b Power Armor Leggings                              hbm:item.t51_legs
+  Taint-Tipped Missile                                    hbm:item.missile_taint
+  Target Pistol                                           hbm:item.gun_star_f
+  Target Pistols                                          hbm:item.gun_star_f_akimbo
+  Tau Cannon                                              hbm:item.gun_tau
+  Taurun Boots                                            hbm:item.taurun_boots
+  Taurun Chestplate                                       hbm:item.taurun_plate
+  Taurun Helmet                                           hbm:item.taurun_helmet
+  Taurun Leggings                                         hbm:item.taurun_legs
+  Telelinker                                              hbm:item.linker
+  Tem Flakes                                              hbm:item.tem_flakes
+  Tesla Cannon                                            hbm:item.gun_tesla_cannon
+  The Heretic                                             hbm:item.gun_autoshotgun_heretic
+  Tier 1 Missile Targeting Circuit                        hbm:item.mp_c_1
+  Tier 2 Missile Targeting Circuit                        hbm:item.mp_c_2
+  Tier 3 Missile Targeting Circuit                        hbm:item.mp_c_3
+  Tier 4 Missile Targeting Circuit                        hbm:item.mp_c_4
+  Tier 5 Missile Targeting Circuit                        hbm:item.mp_c_5
+  Toxic Soapy Water                                       hbm:item.bathwater
+  Toxic Soapy Water (Horse Scented)                       hbm:item.bathwater_mk2
+  Trenchmaster's Boots                                    hbm:item.trenchmaster_boots
+  Trenchmaster's Chestplate                               hbm:item.trenchmaster_plate
+  Trenchmaster's Helmet                                   hbm:item.trenchmaster_helmet
+  Trenchmaster's Leggings                                 hbm:item.trenchmaster_legs
+  UFO Coin                                                hbm:item.coin_ufo
+  Ullapool Caber                                          hbm:item.ullapool_caber
+  Uzi                                                     hbm:item.gun_uzi
+  Uzis                                                    hbm:item.gun_uzi_akimbo
+  V1                                                      hbm:item.v1
+  Vectored Jetpack                                        hbm:item.jetpack_vector
+  Vegan Schnitzel                                         hbm:item.schnitzel_vegan
+  Velvet Band-Aid                                         hbm:item.bandaid
+  VT-40                                                   hbm:item.wd40
+  Waffle of Mass Destruction                              hbm:item.bomb_waffle
+  Watery Taint Injection                                  hbm:item.syringe_taint
+  Wild Pegasus Dry Whiskey                                hbm:item.wild_p
+  Xenium Resonator Satellite                              hbm:item.sat_resonator
+  XSAPI Insert                                            hbm:item.insert_xsapi
+  Yharonite Insert                                        hbm:item.insert_yharonite
+  Zebra Rifle                                             hbm:item.gun_g3_zebra
+  Zirconium Pants                                         hbm:item.zirconium_legs
+  林 Ink                                                   hbm:item.ink
+
+Disabled blocks (18)
+--------------------
+  Antimatter Bomb                                         hbm:tile.nuke_antimatter
+  Balefire Bomb                                           hbm:tile.nuke_fstbmb
+  Compact Launcher Core Component                         hbm:tile.struct_launcher_core
+  Corrupted Broadcaster                                   hbm:tile.broadcaster_pc
+  Custom Nuke                                             hbm:tile.nuke_custom
+  F.L.E.I.J.A.                                            hbm:tile.nuke_fleija
+  Flame War in a Box                                      hbm:tile.flame_war
+  Hbm's Nuclear Tech Mod Manual [LEGACY]                  hbm:tile.book_guide
+  High-Energy MASER Turret "Maxwell"                      hbm:tile.turret_maxwell
+  IMP Residue Barrel                                      hbm:tile.taint_barrel
+  Launch Table Core Component                             hbm:tile.struct_launcher_core_large
+  Levitation Bomb                                         hbm:tile.float_bomb
+  Missile Assembly Station                                hbm:tile.machine_missile_assembly
+  Shrapnel Mine                                           hbm:tile.mine_shrap
+  Teleportation Anchor                                    hbm:tile.teleanchor
+  Teleporter                                              hbm:tile.machine_teleporter
+  The Prototype                                           hbm:tile.nuke_prototype
+  XVL1456 Prototype Turret "Tauon"                        hbm:tile.turret_tauon
+
+Disabled variants (94)
+----------------------
+  .22 LR Round (Armor Piercing)                           hbm:item.ammo_standard@19
+  .22 LR Round (Full Metal Jacket)                        hbm:item.ammo_standard@17
+  .22 LR Round (Jacketed Hollow Point)                    hbm:item.ammo_standard@18
+  .22 LR Round (Soft Point)                               hbm:item.ammo_standard@16
+  .44 Magnum Round (Armor Piercing)                       hbm:item.ammo_standard@14
+  .44 Magnum Round (Black Powder)                         hbm:item.ammo_standard@10
+  .44 Magnum Round (FMJ Express)                          hbm:item.ammo_standard@15
+  .44 Magnum Round (Full Metal Jacket)                    hbm:item.ammo_standard@12
+  .44 Magnum Round (Jacketed Hollow Point)                hbm:item.ammo_standard@13
+  .44 Magnum Round (Soft Point)                           hbm:item.ammo_standard@11
+  .45 Round (Armor Piercing)                              hbm:item.ammo_standard@88
+  .45 Round (Depleted Uranium)                            hbm:item.ammo_standard@89
+  .45 Round (Full Metal Jacket)                           hbm:item.ammo_standard@86
+  .45 Round (Jacketed Hollow Point)                       hbm:item.ammo_standard@87
+  .45 Round (Soft Point)                                  hbm:item.ammo_standard@85
+  .50 BMG Bypass Round                                    hbm:item.ammo_secret@6
+  .50 BMG Round (Armor Piercing)                          hbm:item.ammo_standard@36
+  .50 BMG Round (Depleted Uranium)                        hbm:item.ammo_standard@37
+  .50 BMG Round (High-Explosive)                          hbm:item.ammo_standard@83
+  .50 BMG Round (Jacketed Hollow Point)                   hbm:item.ammo_standard@35
+  .50 BMG Round (Starmetal)                               hbm:item.ammo_standard@94
+  .75 Bolt                                                hbm:item.ammo_standard@38
+  .75 Bolt (Explosive)                                    hbm:item.ammo_standard@40
+  .75 Bolt (Incendiary)                                   hbm:item.ammo_standard@39
+  .357 Magnum Round (Armor Piercing)                      hbm:item.ammo_standard@8
+  .357 Magnum Round (Black Powder)                        hbm:item.ammo_standard@4
+  .357 Magnum Round (FMJ Express)                         hbm:item.ammo_standard@9
+  .357 Magnum Round (Full Metal Jacket)                   hbm:item.ammo_standard@6
+  .357 Magnum Round (Jacketed Hollow Point)               hbm:item.ammo_standard@7
+  .357 Magnum Round (Soft Point)                          hbm:item.ammo_standard@5
+  5.56mm Round (Armor Piercing)                           hbm:item.ammo_standard@27
+  5.56mm Round (Jacketed Hollow Point)                    hbm:item.ammo_standard@26
+  7.62mm Round (Armor Piercing)                           hbm:item.ammo_standard@31
+  7.62mm Round (Depleted Uranium)                         hbm:item.ammo_standard@32
+  7.62mm Round (Full Metal Jacket)                        hbm:item.ammo_standard@29
+  7.62mm Round (High-Explosive)                           hbm:item.ammo_standard@82
+  7.62mm Round (Jacketed Hollow Point)                    hbm:item.ammo_standard@30
+  7.62mm Round (Soft Point)                               hbm:item.ammo_standard@28
+  9mm Round (Armor Piercing)                              hbm:item.ammo_standard@23
+  9mm Round (Jacketed Hollow Point)                       hbm:item.ammo_standard@22
+  10 Gauge Buckshot                                       hbm:item.ammo_standard@78
+  10 Gauge Explosive Buckshot                             hbm:item.ammo_standard@84
+  10 Gauge Shrapnel Buckshot                              hbm:item.ammo_standard@79
+  10 Gauge Slug                                           hbm:item.ammo_standard@81
+  10 Gauge Uranium Buckshot                               hbm:item.ammo_standard@80
+  12 Gauge Black Powder Buckshot                          hbm:item.ammo_standard@41
+  12 Gauge Black Powder Magnum Shell                      hbm:item.ammo_standard@42
+  12 Gauge Black Powder Slug                              hbm:item.ammo_standard@43
+  12 Gauge Buckshot                                       hbm:item.ammo_standard@44
+  12 Gauge Explosive Shell                                hbm:item.ammo_standard@48
+  12 Gauge Flechette Shell                                hbm:item.ammo_standard@46
+  12 Gauge Magnum Shell                                   hbm:item.ammo_standard@47
+  12 Gauge Phosphorus Shell                               hbm:item.ammo_standard@49
+  12 Gauge Slug                                           hbm:item.ammo_standard@45
+  16" Micro Nuclear Artillery Shell                       hbm:item.ammo_arty@3
+  16" Nuclear Artillery Shell                             hbm:item.ammo_arty@4
+  40mm Grenade, Demolition                                hbm:item.ammo_standard@55
+  40mm Grenade, High-Explosive                            hbm:item.ammo_standard@53
+  40mm Grenade, Incendiary                                hbm:item.ammo_standard@56
+  40mm Grenade, Shaped Charge                             hbm:item.ammo_standard@54
+  40mm Grenade, White Phosphorus                          hbm:item.ammo_standard@57
+  227mm Guided Artillery Rocket Pod (Lava)                hbm:item.ammo_himars@7
+  227mm Guided Artillery Rocket Pod (Mini Nuke)           hbm:item.ammo_himars@6
+  227mm Guided Artillery Rocket Pod (Thermobaric)         hbm:item.ammo_himars@4
+  240mm APFSDS-DU                                         hbm:item.ammo_shell@3
+  240mm APFSDS-T                                          hbm:item.ammo_shell@2
+  240mm W9 Nuclear Shell                                  hbm:item.ammo_shell@4
+  610mm Guided Artillery Rocket Pod (Thermobaric)         hbm:item.ammo_himars@5
+  Airstrike Designator                                    hbm:item.bomb_caller@4
+  Block of Fritz Cola Bottle Caps                         hbm:tile.block_cap@5
+  Block of Korl Bottle Caps                               hbm:tile.block_cap@4
+  Block of Nuka Cola Quantum Bottle Caps                  hbm:tile.block_cap@1
+  Block of S~Cola Bottle Caps                             hbm:tile.block_cap@2
+  Block of S~Cola RAD Bottle Caps                         hbm:tile.block_cap@3
+  Capacitor (Low Wavelength)                              hbm:item.ammo_standard@69
+  Capacitor (Overcharge)                                  hbm:item.ammo_standard@68
+  Capacitor (Standard)                                    hbm:item.ammo_standard@67
+  Coilgun Ferrouranium Ball                               hbm:item.ammo_standard@72
+  Coilgun Tungsten Ball                                   hbm:item.ammo_standard@71
+  Demolition Charge                                       hbm:item.ammo_standard@91
+  Depleted Uranium-235 Box                                hbm:item.ammo_standard@70
+  Disperser Canister (fluid 6)                            hbm:item.disperser_canister@6
+  Flamer Fuel, Balefire                                   hbm:item.ammo_standard@66
+  Glyphid Gland (fluid 75)                                hbm:item.glyphid_gland@75
+  Glyphid Gland (fluid 172)                               hbm:item.glyphid_gland@172
+  Grappling Hook                                          hbm:item.ammo_standard@90
+  Heavy Demolition Charge                                 hbm:item.ammo_standard@92
+  Micro Rocket                                            hbm:item.ammo_standard@96
+  Mini Nuke, Balefire Egg                                 hbm:item.ammo_standard@93
+  Mini Nuke, Tiny Tots                                    hbm:item.ammo_standard@76
+  Rocket Hive                                             hbm:item.ammo_standard@77
+  Rocket, Demolition                                      hbm:item.ammo_standard@60
+  Rocket, Shaped Charge                                   hbm:item.ammo_standard@59
+  Rocket, White Phosphorus                                hbm:item.ammo_standard@62
+
+Re-enabled for recipes (14)
+---------------------------
+  Size 10 Bunker Buster Warhead                           hbm:item.mp_warhead_10_buster
+  Size 10 HE Warhead                                      hbm:item.mp_warhead_10_he
+  Size 10 Incendiary Warhead                              hbm:item.mp_warhead_10_incendiary
+  Size 10 Micro Nuclear Warhead                           hbm:item.mp_warhead_10_nuclear
+  Size 10 Nuclear Warhead                                 hbm:item.mp_warhead_10_nuclear_large
+  Size 10 Pink Cloud Warhead                              hbm:item.mp_warhead_10_cloud
+  Size 10 Tainted Warhead                                 hbm:item.mp_warhead_10_taint
+  Size 15 BF Warhead                                      hbm:item.mp_warhead_15_balefire
+  Size 15 HE Warhead                                      hbm:item.mp_warhead_15_he
+  Size 15 Incendiary Warhead                              hbm:item.mp_warhead_15_incendiary
+  Size 15 N² Mine                                         hbm:item.mp_warhead_15_n2
+  Size 15 Nuclear Warhead                                 hbm:item.mp_warhead_15_nuclear
+  Tectonic Missile                                        hbm:item.missile_volcano
+  Tectonic Warhead                                        hbm:item.warhead_volcano
+
+Other restrictions left in place
+--------------------------------
+Hunter Chopper, BOTPrime, UFO and Radioactive Angel remain disabled.
+The selected boss reward and smelting bonus restrictions remain on.

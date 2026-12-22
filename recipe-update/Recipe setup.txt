@@ -1,0 +1,25 @@
+HBM missile and warhead recipes
+
+Use a mod build with coin_warhead and coin_missile_t1, coin_missile_t2 and coin_missile_t3.
+Extract HBM-Recipes.zip into the instance or server root. The three JSON files belong together in config/hbmRecipes. Back up any active overrides first. The Assembly Machine file uses your supplied recipes. The Arc Welder and Anvil files use the mod defaults for unrelated recipes.
+
+If you use the default WDG item profile, open config/hbm.cfg on the server and clients. Under wdg_banitems, remove these exact lines from S:disabledRegistrations if present. Leave the other entries alone. The list covers 12 custom warheads, the Tectonic Warhead and its missile. Restart after changing registrations.
+
+hbm:item.missile_volcano
+hbm:item.mp_warhead_10_buster
+hbm:item.mp_warhead_10_cloud
+hbm:item.mp_warhead_10_he
+hbm:item.mp_warhead_10_incendiary
+hbm:item.mp_warhead_10_nuclear
+hbm:item.mp_warhead_10_nuclear_large
+hbm:item.mp_warhead_10_taint
+hbm:item.mp_warhead_15_balefire
+hbm:item.mp_warhead_15_he
+hbm:item.mp_warhead_15_incendiary
+hbm:item.mp_warhead_15_n2
+hbm:item.mp_warhead_15_nuclear
+hbm:item.warhead_volcano
+
+The 17 missiles moved from the Arc Welder need a fourth input for their token. The Anti-Ballistic Missile stays in the Arc Welder and shares its T1 cost with the small crafting-table missiles through the Small Missile Assembly. The Doomsday repair takes T3 at the Anvil.
+
+Basic missiles use T1, strong and enhanced missiles use T2, and top missiles including nuclear missiles use T3. Nuclear and thermonuclear warheads take one Nuclear Warhead Token. Space launch vehicles are unchanged.

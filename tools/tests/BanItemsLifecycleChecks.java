@@ -118,7 +118,9 @@ public class BanItemsLifecycleChecks {
         check(!BanItems.disabled(new ItemStack(ModItems.ammo_standard, 1, artillery.ordinal())), "artillery flare remains available");
         check(com.hbm.items.weapon.sedna.factory.GunFactory.EnumAmmo.ROCKET_MICRO.ordinal() == 96, "micro rocket follows existing WDG ammo");
         check(BanItems.disabled(new ItemStack(ModItems.ammo_standard, 1, 96)) == BanItems.enabled, "Micro Rocket follows profile");
-        for(Item retainedItem : new Item[]{ModItems.book_guide, ModItems.coin_nuke, ModItems.missile_micro,
+        check(!Item.itemRegistry.containsKey("hbm:item.coin_nuke"), "old Nuclear Token retired");
+        for(Item retainedItem : new Item[]{ModItems.book_guide, ModItems.coin_missile_t1, ModItems.coin_missile_t2,
+                ModItems.coin_missile_t3, ModItems.coin_warhead, ModItems.missile_micro,
                 ModItems.missile_custom, ModItems.mp_warhead_15_nuclear_mimi, ModItems.mp_warhead_15_turbine}) {
             check(Item.getIdFromItem(retainedItem) > 0 && !BanItems.disabled(new ItemStack(retainedItem)),
                     "unrelated item remains registered " + retainedItem.getUnlocalizedName());

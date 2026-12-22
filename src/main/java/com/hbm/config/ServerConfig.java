@@ -34,7 +34,12 @@ public class ServerConfig extends RunningConfig {
 	public static ConfigWrapper<Boolean> ULTRA_LARP_MODE =				new ConfigWrapper(false);
 	public static ConfigWrapper<Boolean> DEBUG_PORT_VIEW =				new ConfigWrapper(false);
 
+	public static final ConfigWrapper<Integer> SERVO_COMBAT_SLOW_PERCENT = new ConfigWrapper<>(10);
+	public static final ConfigWrapper<Integer> DESH_SERVO_COMBAT_SLOW_PERCENT = new ConfigWrapper<>(15);
+
 	private static void initDefaults() {
+		configMap.put("SERVO_COMBAT_SLOW_PERCENT", SERVO_COMBAT_SLOW_PERCENT);
+		configMap.put("DESH_SERVO_COMBAT_SLOW_PERCENT", DESH_SERVO_COMBAT_SLOW_PERCENT);
 		configMap.put("DAMAGE_COMPATIBILITY_MODE", DAMAGE_COMPATIBILITY_MODE);
 		configMap.put("MINE_HE_VEHICLE_DAMAGE", MINE_HE_VEHICLE_DAMAGE);
 		configMap.put("MINE_NAVAL_VEHICLE_DAMAGE", MINE_NAVAL_VEHICLE_DAMAGE);

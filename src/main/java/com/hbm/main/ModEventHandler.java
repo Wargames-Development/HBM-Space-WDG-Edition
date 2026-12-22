@@ -58,6 +58,7 @@ import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.BobmazonOfferFactory;
 import com.hbm.handler.BossSpawnHandler;
 import com.hbm.handler.EntityEffectHandler;
+import com.hbm.handler.ServoHandler;
 import com.hbm.handler.HTTPHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
@@ -568,6 +569,12 @@ public class ModEventHandler {
 	}
 
 	@SubscribeEvent
+	public void onServoWearerJoin(EntityJoinWorldEvent event) {
+		if(!event.world.isRemote && event.entity instanceof EntityLivingBase)
+			ServoHandler.removeLegacyModifiers((EntityLivingBase)event.entity);
+	}
+
+	@SubscribeEvent
 	public void addAITasks(EntityJoinWorldEvent event) {
 		if(event.world.isRemote || !(event.entity instanceof EntityLiving)) return;
 
@@ -756,6 +763,8 @@ public class ModEventHandler {
 			}
 		}
 
+		int chestServo = 0;
+		int legServo = 0;
 		ItemStack[] prevArmor = event.entityLiving.previousEquipment;
 
 		if(event.entityLiving instanceof EntityPlayerMP && prevArmor != null && event.entityLiving.getHeldItem() != null
@@ -794,6 +803,12 @@ public class ModEventHandler {
 				for(ItemStack mod : ArmorModHandler.pryMods(armor)) {
 
 					if(mod != null && mod.getItem() instanceof ItemArmorMod) {
+						// Reuse this pass over installed mods. Penalties apply once per wearer.
+						if(mod.getItem() == ModItems.servo_set || mod.getItem() == ModItems.servo_set_desh) {
+							int tier = mod.getItem() == ModItems.servo_set_desh ? 2 : 1;
+							if(i == 3) chestServo = tier;
+							if(i == 2) legServo = tier;
+						}
 						((ItemArmorMod)mod.getItem()).modUpdate(event.entityLiving, armor);
 						HazardSystem.applyHazards(mod, event.entityLiving);
 
@@ -809,6 +824,7 @@ public class ModEventHandler {
 			}
 		}
 
+		ServoHandler.update(event.entityLiving, chestServo, legServo);
 		EntityEffectHandler.onUpdate(event.entityLiving);
 
 		if(!event.entity.worldObj.isRemote && !(event.entityLiving instanceof EntityPlayer)) {
@@ -1146,7 +1162,13 @@ public class ModEventHandler {
 	}
 
 	@SubscribeEvent
+	public void onServoMining(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed event) {
+		event.newSpeed *= ServoHandler.miningMultiplier(event.entityPlayer);
+	}
+
+	@SubscribeEvent
 	public void onEntityJump(LivingJumpEvent event) {
+		event.entityLiving.motionY += ServoHandler.extraJumpLevels(event.entityLiving) * 0.1F;
 
 		EntityLivingBase e = event.entityLiving;
 
@@ -1171,6 +1193,8 @@ public class ModEventHandler {
 
 		if(e instanceof EntityPlayer && ((EntityPlayer)e).inventory.armorInventory[2] != null && ((EntityPlayer)e).inventory.armorInventory[2].getItem() instanceof ArmorFSB)
 			((ArmorFSB)((EntityPlayer)e).inventory.armorInventory[2].getItem()).handleFall((EntityPlayer)e, event.distance);
+
+		event.distance -= ServoHandler.extraJumpLevels(e);
 	}
 
 	//this exists!?
@@ -1723,6 +1747,8 @@ public class ModEventHandler {
 		originalProps.serialize(buf);
 		clonedProps.deserialize(buf);
 		clonedProps.copyDriveCrateDataFrom(originalProps);
+		clonedProps.servoReadyAtMillis = originalProps.servoReadyAtMillis;
+		clonedProps.holdingFmurGun = originalProps.holdingFmurGun;
 		buf.release();
 	}
 
