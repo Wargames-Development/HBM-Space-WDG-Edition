@@ -41,7 +41,6 @@ import cpw.mods.fml.relauncher.ReflectionHelper;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockLeaves;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -246,22 +245,10 @@ public class ItemToolAbility extends ItemTool implements IDepthRockTool, IGUIPro
 		if(!canOperate(stack))
 			return false;
 
-		ToolPreset preset = getConfiguration(stack).getActivePreset();
-		if(preset.harvestAbility == IToolHarvestAbility.SILK)
-			return true;
-
-		if(toolType == EnumToolType.AXE && preset.areaAbility == IToolAreaAbility.RECURSION && block.getMaterial() == Material.leaves)
+		if(this.getConfiguration(stack).getActivePreset().harvestAbility == IToolHarvestAbility.SILK)
 			return true;
 
 		return getDigSpeed(stack, block, 0) > 1;
-	}
-
-	public boolean matchesVeinMetadata(Block block, int meta, int refMeta) {
-		// Breaking a leaf sets the decay-check bit on its neighbors during traversal.
-		if(toolType == EnumToolType.AXE && block instanceof BlockLeaves)
-			return (meta & ~8) == (refMeta & ~8);
-
-		return meta == refMeta;
 	}
 
 	@Override

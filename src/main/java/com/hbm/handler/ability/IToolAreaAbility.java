@@ -173,7 +173,7 @@ public interface IToolAreaAbility extends IBaseAbility {
 			if(!isSameBlock(b, ref, te1, te2))
 				return;
 
-			if(!tool.matchesVeinMetadata(b, meta, refMeta))
+			if(meta != refMeta)
 				return;
 
 			if(player.getHeldItem() == null)
