@@ -3,8 +3,10 @@ package com.hbm.tileentity.machine;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hbm.blocks.BlockCrop;
 import com.hbm.blocks.generic.BlockTallPlant;
 import com.hbm.blocks.generic.BlockTallPlant.EnumTallFlower;
+import com.hbm.blocks.generic.BlockTallPlantWater;
 import com.hbm.handler.threading.PacketThreading;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTank;
@@ -18,7 +20,6 @@ import com.hbm.tileentity.IBufPacketReceiver;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.tileentity.TilePort.PortDef;
-import com.hbm.util.TrackerUtil;
 
 import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
@@ -26,22 +27,23 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockCrops;
+import net.minecraft.block.BlockDirectional;
+import net.minecraft.block.BlockNetherWart;
 import net.minecraft.block.BlockStem;
 import net.minecraft.block.IGrowable;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.EntityTrackerEntry;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.play.server.S12PacketEntityVelocity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.EnumPlantType;
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -173,7 +175,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
 						}
 
 						// NTM tall plants like hemp
-						if(b instanceof BlockTallPlant) {
+						if(b instanceof BlockTallPlant || b instanceof BlockTallPlantWater) {
 							this.cutTallPlant(b, meta, hitX, yCoord, hitZ);
 							continue;
 						}
@@ -280,7 +282,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
 	
 	public static boolean canCut(Block b) {
 		if(b instanceof IGrowable) return true;
-		if(b == Blocks.nether_wart) return true;
+		if(b instanceof BlockNetherWart) return true;
 		if(b == Blocks.melon_block || b == Blocks.pumpkin) return true;
 		return false;
 	}
@@ -288,7 +290,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
 	public static boolean shouldIgnore(World world, int x, int y, int z, Block b, int meta) {
 		
 		if(b instanceof BlockStem) return true;
-		if(b == Blocks.nether_wart) return meta < 3;
+		if(b instanceof BlockNetherWart) return meta < 3;
 		
 		if((b instanceof IGrowable)) {
 			return ((IGrowable) b).func_149851_a(world, x, y, z, world.isRemote);
@@ -310,85 +312,102 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
 		// ignore immature willow
 		if(meta == EnumTallFlower.CD2.ordinal() + 8 || meta == EnumTallFlower.CD3.ordinal() + 8) return;
 
-		worldObj.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(b) + (meta << 12));
-		ArrayList<ItemStack> drops = b.getDrops(worldObj, x, y, z, meta, 0);
-		for(ItemStack drop : drops) dropItem(drop);
-		worldObj.setBlock(x, y, z, Blocks.air);
+		harvestBlock(b, meta, x, y, z, b instanceof BlockTallPlantWater ? Blocks.water : Blocks.air);
 	}
 	
-	/** Removes the to two blocks from a three block crop like cacti and sugar cane */
+	/** Cut up to two contiguous segments, leaving the base to regrow. */
 	protected void cutCane(Block target, int x, int y, int z) {
-		
-		// people may be inclined to incorrectly place this thing one block above
-		// the intended operating level, so we compensate for that
-		int offset = worldObj.getBlock(x, y - 1, z) == target ? -1 : 0;
-		
-		// top to bottom
-		for(int i = 2 + offset; i > 0 + offset; i--) {
-			Block b = worldObj.getBlock(x, y + i, z);
-			int meta = worldObj.getBlockMetadata(x, y + i, z);
-			worldObj.playAuxSFX(2001, x, y + i, z, Block.getIdFromBlock(b) + (meta << 12));
-			ArrayList<ItemStack> drops = b.getDrops(worldObj, x, y + i, z, meta, 0);
-			for(ItemStack drop : drops) dropItem(drop);
-			worldObj.setBlock(x, y + i, z, Blocks.air);
+		int base = worldObj.getBlock(x, y - 1, z) == target ? y - 1 : y;
+		if(worldObj.getBlock(x, base + 1, z) != target) return;
+		for(int cutY = base + 2; cutY > base; cutY--) {
+			if(worldObj.getBlock(x, cutY, z) != target) continue;
+			harvestBlock(target, worldObj.getBlockMetadata(x, cutY, z), x, cutY, z, Blocks.air);
 		}
 	}
 
-	/** Harvests and re-plants crops like wheat */
+	private void harvestBlock(Block b, int meta, int x, int y, int z, Block replacement) {
+		if(worldObj.isRemote || worldObj.restoringBlockSnapshots) return;
+		ArrayList<ItemStack> drops = b.getDrops(worldObj, x, y, z, meta, 0);
+		if(drops == null || !worldObj.setBlock(x, y, z, replacement, 0, 3)) return;
+		ejectHarvest(b, meta, x, y, z, drops);
+	}
+
+	/** Harvest ripe crops in place, even if this harvest didn't roll a seed. */
 	protected void cutCrop(Block b, int meta, int x, int y, int z) {
+		if(worldObj.isRemote || worldObj.restoringBlockSnapshots) return;
+		if(b == Blocks.melon_block || b == Blocks.pumpkin) {
+			harvestBlock(b, meta, x, y, z, Blocks.air);
+			return;
+		}
 
-		Block soil = worldObj.getBlock(x, y - 1, z);
+		ArrayList<ItemStack> drops = b.getDrops(worldObj, x, y, z, meta, 0);
+		if(drops == null || drops.isEmpty()) return;
 
-		worldObj.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(b) + (meta << 12));
-
-		Block replacementBlock = Blocks.air;
-		int replacementMeta = 0;
-
-		if (!worldObj.isRemote && !worldObj.restoringBlockSnapshots) {
-			ArrayList<ItemStack> drops = b.getDrops(worldObj, x, y, z, meta, 0);
-			boolean replanted = false;
-
-			for (ItemStack drop : drops) {
-				if (!replanted && drop.getItem() instanceof IPlantable) {
-					IPlantable seed = (IPlantable) drop.getItem();
-
-					if(soil.canSustainPlant(worldObj, x, y - 1, z, ForgeDirection.UP, seed)) {
-						replacementBlock = seed.getPlant(worldObj, x, y, z);
-						replacementMeta = seed.getPlantMetadata(worldObj, x, y, z);
-						replanted = true;
-						drop.stackSize -= 1;
-					}
+		String name = Block.blockRegistry.getNameForObject(b);
+		int replantMeta = -1;
+		ItemStack seedDrop = null;
+		if(b == Blocks.cocoa) {
+			replantMeta = BlockDirectional.getDirection(meta);
+			for(ItemStack drop : drops) {
+				if(validDrop(drop) && drop.getItem() == Items.dye && drop.getItemDamage() == 3) {
+					seedDrop = drop;
+					break;
 				}
-				
-				dropItem(drop);
+			}
+		} else if("etfuturum:sweet_berry_bush".equals(name)) {
+			replantMeta = 1;
+		} else if("etfuturum:cave_vine".equals(name) || "etfuturum:cave_vine_plant".equals(name)) {
+			replantMeta = 0;
+		} else if(b instanceof BlockCrops && name != null && name.startsWith("harvestcraft:") && b.quantityDropped(worldObj.rand) == 0) {
+			// Pam's right-click mode already excludes the replanted item from the harvest.
+			replantMeta = 0;
+		} else {
+			if(b instanceof BlockCrops || b instanceof BlockCrop || b instanceof BlockNetherWart ||
+					(b instanceof IPlantable && ((IPlantable) b).getPlantType(worldObj, x, y, z) == EnumPlantType.Crop)) {
+				replantMeta = 0;
 			}
 
-			// Apparently, until 1.14 full-grown wheat could sometimes drop no seeds at all
-			// This is a quick and dirty workaround for that.
-			if (b == Blocks.wheat && !replanted) {
-				replacementBlock = b;
-				replacementMeta = 0;
-				replanted = true;
+			for(ItemStack drop : drops) {
+				if(!validDrop(drop) || !(drop.getItem() instanceof IPlantable)) continue;
+				IPlantable seed = (IPlantable) drop.getItem();
+				if(seed.getPlant(worldObj, x, y, z) != b) continue;
+				if(!worldObj.getBlock(x, y - 1, z).canSustainPlant(worldObj, x, y - 1, z, ForgeDirection.UP, seed)) continue;
+				int stage = seed.getPlantMetadata(worldObj, x, y, z);
+				if(stage < 0 || stage > 15 || stage == meta) continue;
+				replantMeta = stage;
+				seedDrop = drop;
+				break;
 			}
 		}
 
-		worldObj.setBlock(x, y, z, replacementBlock, replacementMeta, 3);
+		// IGrowable also includes non-crops. Never clear an unknown plant or pay out a failed harvest.
+		if(replantMeta < 0 || replantMeta == meta || !worldObj.setBlockMetadataWithNotify(x, y, z, replantMeta, 3)) return;
+		if(seedDrop != null) seedDrop.stackSize--;
+		ejectHarvest(b, meta, x, y, z, drops);
+	}
+
+	private void ejectHarvest(Block b, int meta, int x, int y, int z, List<ItemStack> drops) {
+		worldObj.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(b) + (meta << 12));
+		for(ItemStack drop : drops) dropItem(drop);
+	}
+
+	private static boolean validDrop(ItemStack drop) {
+		return drop != null && drop.stackSize > 0 && drop.getItem() != null;
 	}
 	
 	protected void dropItem(ItemStack drop) {
-		
+		if(!validDrop(drop)) return;
+
 		ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata());
 		double spawnX = xCoord + 0.5 - dir.offsetX * 0.75;
 		double spawnZ = zCoord + 0.5 - dir.offsetZ * 0.75;
 
 		EntityItem entityItem = new EntityItem(worldObj, spawnX, yCoord, spawnZ, drop);
 		entityItem.delayBeforeCanPickup = 10;
-		worldObj.spawnEntityInWorld(entityItem);
-		
+		// The tracker sends initial velocity on spawn. Cancelled spawns have no tracker entry.
 		entityItem.motionX = dir.offsetX * -0.2 + 0.2;
 		entityItem.motionZ = dir.offsetZ * -0.2;
-		EntityTrackerEntry entry = TrackerUtil.getTrackerEntry((WorldServer) worldObj, entityItem.getEntityId());
-		entry.func_151259_a(new S12PacketEntityVelocity(entityItem.getEntityId(), entityItem.motionX, entityItem.motionY, entityItem.motionZ));
+		worldObj.spawnEntityInWorld(entityItem);
 	}
 
 	@Override
