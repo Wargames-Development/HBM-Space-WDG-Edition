@@ -910,6 +910,7 @@ public class MainRegistry {
 		ignoreMappings.add("hbm:item.rubber_gloves");
 		ignoreMappings.add("hbm:item.pirfenidone");
 		ignoreMappings.add("hbm:item.coin_siege");
+		ignoreMappings.add("hbm:item.coin_nuke");
 		ignoreMappings.add("hbm:item.source");
 		ignoreMappings.add("hbm:item.gun_brimstone");
 		ignoreMappings.add("hbm:item.stamp_schrabidium_flat");

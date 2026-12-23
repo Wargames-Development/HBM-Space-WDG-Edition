@@ -58,6 +58,7 @@ import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.BobmazonOfferFactory;
 import com.hbm.handler.BossSpawnHandler;
 import com.hbm.handler.EntityEffectHandler;
+import com.hbm.handler.ServoHandler;
 import com.hbm.handler.HTTPHandler;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
@@ -569,6 +570,12 @@ public class ModEventHandler {
 	}
 
 	@SubscribeEvent
+	public void onServoWearerJoin(EntityJoinWorldEvent event) {
+		if(!event.world.isRemote && event.entity instanceof EntityLivingBase)
+			ServoHandler.removeLegacyModifiers((EntityLivingBase)event.entity);
+	}
+
+	@SubscribeEvent
 	public void addAITasks(EntityJoinWorldEvent event) {
 		if(event.world.isRemote || !(event.entity instanceof EntityLiving)) return;
 
@@ -757,6 +764,8 @@ public class ModEventHandler {
 			}
 		}
 
+		int chestServo = 0;
+		int legServo = 0;
 		ItemStack[] prevArmor = event.entityLiving.previousEquipment;
 
 		if(event.entityLiving instanceof EntityPlayerMP && prevArmor != null && event.entityLiving.getHeldItem() != null
@@ -795,6 +804,12 @@ public class ModEventHandler {
 				for(ItemStack mod : ArmorModHandler.pryMods(armor)) {
 
 					if(mod != null && mod.getItem() instanceof ItemArmorMod) {
+						// Reuse this pass over installed mods. Penalties apply once per wearer.
+						if(mod.getItem() == ModItems.servo_set || mod.getItem() == ModItems.servo_set_desh) {
+							int tier = mod.getItem() == ModItems.servo_set_desh ? 2 : 1;
+							if(i == 3) chestServo = tier;
+							if(i == 2) legServo = tier;
+						}
 						((ItemArmorMod)mod.getItem()).modUpdate(event.entityLiving, armor);
 						HazardSystem.applyHazards(mod, event.entityLiving);
 
@@ -810,6 +825,7 @@ public class ModEventHandler {
 			}
 		}
 
+		ServoHandler.update(event.entityLiving, chestServo, legServo);
 		EntityEffectHandler.onUpdate(event.entityLiving);
 
 		if(!event.entity.worldObj.isRemote && !(event.entityLiving instanceof EntityPlayer)) {
@@ -1147,7 +1163,13 @@ public class ModEventHandler {
 	}
 
 	@SubscribeEvent
+	public void onServoMining(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed event) {
+		event.newSpeed *= ServoHandler.miningMultiplier(event.entityPlayer);
+	}
+
+	@SubscribeEvent
 	public void onEntityJump(LivingJumpEvent event) {
+		event.entityLiving.motionY += ServoHandler.extraJumpLevels(event.entityLiving) * 0.1F;
 
 		EntityLivingBase e = event.entityLiving;
 
@@ -1172,6 +1194,8 @@ public class ModEventHandler {
 
 		if(e instanceof EntityPlayer && ((EntityPlayer)e).inventory.armorInventory[2] != null && ((EntityPlayer)e).inventory.armorInventory[2].getItem() instanceof ArmorFSB)
 			((ArmorFSB)((EntityPlayer)e).inventory.armorInventory[2].getItem()).handleFall((EntityPlayer)e, event.distance);
+
+		event.distance -= ServoHandler.extraJumpLevels(e);
 	}
 
 	//this exists!?
@@ -1549,9 +1573,12 @@ public class ModEventHandler {
 		}
 	}
 
+	private static final long SLOW_PHASE_NS = 5_000_000L;
+	private long lastSlowStart, lastSlowEnd;
+
 	@SubscribeEvent
 	public void onServerTick(TickEvent.ServerTickEvent event) {
-		if(event.phase == Phase.END) BunkerBusterTerrain.tick();
+		long start = System.nanoTime();
 
 		if(event.phase == Phase.START) {
 			CBT_Weather.updateGlobalWeather();
@@ -1562,37 +1589,45 @@ public class ModEventHandler {
 				}
 			}
 
-			// do other shit I guess?
+			long traitsDone = System.nanoTime();
 			RTTYSystem.updateBroadcastQueue();
 			// Logistics drone network
 			RequestNetwork.updateEntries();
 			// Radar entry handling
 			TileEntityMachineRadarNT.updateSystem();
+			long radarDone = System.nanoTime();
 			// Networks! All of them!
 			UniNodespace.updateNodespace();
+			long nodesDone = System.nanoTime();
 			// Dyson Swarms
 			CelestialBody.updateSwarms();
 
 			SolarSystemWorldSavedData stationData = SolarSystemWorldSavedData.get();
 			if(stationData != null) stationData.tickMaintenance();
-		}
 
-
-		// There is an issue here somewhere...
-		// I cannot, for the life of me, figure out why a single certain bug happens.
-		// Every 20-30 or so ticks, players will receive wrong/outdated/weird information in packets
-		// I have tried everything to see if I can get this to stop, but it just doesn't seem to work.
-
-		// ^ Update ^ - I figured it out, when the packets were being made for some machines they were being created inside the thread,
-		// meaning sometimes the machine would change data *after* the packet was supposed to be sent, meaning incorrect data was being sent.
-		// This has since been fixed.
-
-		if(event.phase == Phase.END) {
-			// As ByteBufs are added to the queue in `com.hbm.packet.toclient.PacketThreading`, they are processed by the packet thread.
-			// This waits until the thread is finished, which most of the time will be instantly since it has plenty of time to process in parallel to everything else.
+			long end = System.nanoTime();
+			if(end - start >= SLOW_PHASE_NS && (lastSlowStart == 0 || end - lastSlowStart >= 5_000_000_000L)) {
+				lastSlowStart = end;
+				MainRegistry.logger.info("[NTM Tick] START us total={} weatherTraits={} radioLogisticsRadar={} networks={} swarmsStations={}",
+						(end - start) / 1000, (traitsDone - start) / 1000, (radarDone - traitsDone) / 1000,
+						(nodesDone - radarDone) / 1000, (end - nodesDone) / 1000);
+			}
+		} else if(event.phase == Phase.END) {
+			BunkerBusterTerrain.tick();
+			int packets = PacketThreading.totalCnt;
+			int workerTasks = PacketThreading.futureList.size();
+			long terrainDone = System.nanoTime();
 			PacketThreading.waitUntilThreadFinished();
+			long packetsDone = System.nanoTime();
+			NetworkHandler.flush();
 
-			NetworkHandler.flush(); // Flush ALL network packets.
+			long end = System.nanoTime();
+			if(end - start >= SLOW_PHASE_NS && (lastSlowEnd == 0 || end - lastSlowEnd >= 5_000_000_000L)) {
+				lastSlowEnd = end;
+				MainRegistry.logger.info("[NTM Tick] END us total={} terrain={} packetWait={} flush={} packets={} workerTasks={}",
+						(end - start) / 1000, (terrainDone - start) / 1000, (packetsDone - terrainDone) / 1000,
+						(end - packetsDone) / 1000, packets, workerTasks);
+			}
 		}
 	}
 
@@ -1715,6 +1750,8 @@ public class ModEventHandler {
 		originalProps.serialize(buf);
 		clonedProps.deserialize(buf);
 		clonedProps.copyDriveCrateDataFrom(originalProps);
+		clonedProps.servoReadyAtMillis = originalProps.servoReadyAtMillis;
+		clonedProps.holdingFmurGun = originalProps.holdingFmurGun;
 		buf.release();
 	}
 

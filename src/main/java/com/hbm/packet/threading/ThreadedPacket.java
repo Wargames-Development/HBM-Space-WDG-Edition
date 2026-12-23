@@ -20,6 +20,14 @@ public abstract class ThreadedPacket implements IMessage {
 		this.toBytes(compiledBuffer); // Create buffer and read data to it.
 	}
 
+	/** Encoding consumes the readable bytes. Cleanup must never serialize a second time. */
+	public final void releaseCompiledBuffer() {
+		if(compiledBuffer != null) {
+			compiledBuffer.release();
+			compiledBuffer = null;
+		}
+	}
+
 	/**
 	 * Returns the compiled buffer.
 	 */

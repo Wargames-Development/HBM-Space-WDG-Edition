@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "hbm-placeable-nuclear-bombs-ban",
+  "scope": {},
+  "rules": [
+    {
+      "id": "deny-hbm-placeable-nuclear-bombs",
+      "effect": "deny",
+      "priority": 1000000,
+      "actions": ["all"],
+      "targets": [
+        {"kind": "item", "registry": "hbm:tile.nuke_gadget", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_gadget", "required": true},
+        {"kind": "item", "registry": "hbm:tile.nuke_boy", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_boy", "required": true},
+        {"kind": "item", "registry": "hbm:tile.nuke_man", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_man", "required": true},
+        {"kind": "item", "registry": "hbm:tile.nuke_mike", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_mike", "required": true},
+        {"kind": "item", "registry": "hbm:tile.nuke_tsar", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_tsar", "required": true},
+        {"kind": "item", "registry": "hbm:tile.nuke_solinium", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_solinium", "required": true},
+        {"kind": "item", "registry": "hbm:tile.nuke_n2", "required": true},
+        {"kind": "block", "registry": "hbm:tile.nuke_n2", "required": true}
+      ],
+      "message": "Placeable nuclear bombs are disabled on this server."
+    }
+  ]
+}

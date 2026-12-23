@@ -2,13 +2,10 @@ package com.hbm.items.armor;
 
 import java.util.List;
 
-import com.google.common.collect.Multimap;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.ModItems;
 
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
@@ -21,100 +18,44 @@ public class ItemModServos extends ItemArmorMod {
 	public ItemModServos() {
 		super(ArmorModHandler.servos, false, true, true, false);
 	}
-    
+
+	private String chestBonus() {
+		return this == ModItems.servo_set_desh ? "Haste III" : "Haste I";
+	}
+
+	private String legBonus() {
+		return this == ModItems.servo_set_desh ? "Speed +50% / Jump III" : "Speed +25% / Jump II";
+	}
+
+	private void addWarning(List list) {
+		list.add(EnumChatFormatting.RED + "FMUR guns disable servos until 15s after holstering.");
+		list.add(EnumChatFormatting.RED + "Combat tag disables servos and slows you (no stacking).");
+	}
+
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
-		
-		if(this == ModItems.servo_set) {
-			list.add(EnumChatFormatting.DARK_PURPLE + "Chestplate: Haste I / Damage +50%");
-			list.add(EnumChatFormatting.DARK_PURPLE + "Leggings: Speed +25% / Jump II");
-		}
-		if(this == ModItems.servo_set_desh) {
-			list.add(EnumChatFormatting.DARK_PURPLE + "Chestplate: Haste III / Damage +150%");
-			list.add(EnumChatFormatting.DARK_PURPLE + "Leggings: Speed +50% / Jump III");
-		}
-		
+		list.add(EnumChatFormatting.DARK_PURPLE + "Chestplate: " + chestBonus());
+		list.add(EnumChatFormatting.DARK_PURPLE + "Leggings: " + legBonus());
+		addWarning(list);
 		list.add("");
 		super.addInformation(itemstack, player, list, bool);
 	}
 
 	@Override
 	public void addDesc(List list, ItemStack stack, ItemStack armor) {
-		
 		ItemArmor item = (ItemArmor)armor.getItem();
-		
-		if(item.armorType == 1) {
-
-			if(this == ModItems.servo_set) {
-				list.add(EnumChatFormatting.DARK_PURPLE + "  " + stack.getDisplayName() + " (Haste I / Damage +50%)");
-			}
-			if(this == ModItems.servo_set_desh) {
-				list.add(EnumChatFormatting.DARK_PURPLE + "  " + stack.getDisplayName() + " (Haste III / Damage +150%)");
-			}
-		}
-		
-		if(item.armorType == 2) {
-
-			if(this == ModItems.servo_set) {
-				list.add(EnumChatFormatting.DARK_PURPLE + "  " + stack.getDisplayName() + " (Speed +25% / Jump II)");
-			}
-			if(this == ModItems.servo_set_desh) {
-				list.add(EnumChatFormatting.DARK_PURPLE + "  " + stack.getDisplayName() + " (Speed +50% / Jump III)");
-			}
-		}
+		String bonus = item.armorType == 1 ? chestBonus() : legBonus();
+		list.add(EnumChatFormatting.DARK_PURPLE + "  " + stack.getDisplayName() + " (" + bonus + ")");
+		addWarning(list);
 	}
-	
-	public void modUpdate(EntityLivingBase entity, ItemStack armor) {
-		
-		ItemArmor item = (ItemArmor)armor.getItem();
-		
-		if(item.armorType == 1) {
 
-			if(this == ModItems.servo_set) {
-				entity.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 60, 0));
-			}
-			if(this == ModItems.servo_set_desh) {
-				entity.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 60, 2));
-			}
-		}
-		
-		if(item.armorType == 2) {
-
-			if(this == ModItems.servo_set) {
-				entity.addPotionEffect(new PotionEffect(Potion.jump.id, 60, 1));
-			}
-			if(this == ModItems.servo_set_desh) {
-				entity.addPotionEffect(new PotionEffect(Potion.jump.id, 60, 2));
-			}
-		}
-	}
-	
 	@Override
-	public Multimap getModifiers(ItemStack armor) {
-		Multimap multimap = super.getAttributeModifiers(armor);
-		
-		ItemArmor item = (ItemArmor)armor.getItem();
-		
-		if(item.armorType == 1) {
-			if(this == ModItems.servo_set)
-				multimap.put(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName(),
-						new AttributeModifier(ArmorModHandler.UUIDs[((ItemArmor)armor.getItem()).armorType], "NTM Armor Mod Servos", 0.5, 2));
-			
-			if(this == ModItems.servo_set_desh)
-				multimap.put(SharedMonsterAttributes.attackDamage.getAttributeUnlocalizedName(),
-						new AttributeModifier(ArmorModHandler.UUIDs[((ItemArmor)armor.getItem()).armorType], "NTM Armor Mod Servos", 1.5, 2));
-		}
-		
-		if(item.armorType == 2) {
-			if(this == ModItems.servo_set)
-				multimap.put(SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
-						new AttributeModifier(ArmorModHandler.UUIDs[((ItemArmor)armor.getItem()).armorType], "NTM Armor Mod Servos", 0.25, 2));
-			
-			if(this == ModItems.servo_set_desh)
-				multimap.put(SharedMonsterAttributes.movementSpeed.getAttributeUnlocalizedName(),
-						new AttributeModifier(ArmorModHandler.UUIDs[((ItemArmor)armor.getItem()).armorType], "NTM Armor Mod Servos", 0.5, 2));
-		}
-		
-		return multimap;
+	public void modUpdate(EntityLivingBase entity, ItemStack armor) {
+		// Player bonuses are handled separately so they never merge with real potions.
+		if(entity instanceof EntityPlayer) return;
+		boolean desh = this == ModItems.servo_set_desh;
+		int type = ((ItemArmor)armor.getItem()).armorType;
+		if(type == 1) entity.addPotionEffect(new PotionEffect(Potion.digSpeed.id, 60, desh ? 2 : 0));
+		if(type == 2) entity.addPotionEffect(new PotionEffect(Potion.jump.id, 60, desh ? 2 : 1));
 	}
 }

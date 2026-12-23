@@ -71,6 +71,11 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 
 	public int lastDimension = 0;
 	
+	/** Server-only holster deadline, independent of the equipped armour. */
+	public long servoReadyAtMillis;
+	public boolean holdingFmurGun;
+	public int servoHasteLevel;
+
 	/** Maskman timer */
 	public int maskManTimer = 0;
 
@@ -282,6 +287,8 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 		props.setBoolean("hasWarped", hasWarped);
 		props.setInteger("lastDimension", lastDimension);
 		props.setInteger("maskManTimer", maskManTimer);
+		if(servoReadyAtMillis > System.currentTimeMillis())
+			props.setLong("servoReadyAtMillis", servoReadyAtMillis);
 
 		NBTTagList driveInventory = new NBTTagList();
 		for(int i = 0; i < driveCrateInventory.length; i++) {
@@ -324,6 +331,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 			this.hasWarped = props.getBoolean("hasWarped");
 			this.lastDimension = props.getInteger("lastDimension");
 			this.maskManTimer = props.getInteger("maskManTimer");
+			this.servoReadyAtMillis = props.getLong("servoReadyAtMillis");
 
 			this.driveCrateInventory = new ItemStack[InventoryDriveCrate.SIZE];
 			this.driveCrateRecovery.clear();

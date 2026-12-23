@@ -123,6 +123,10 @@ public final class Integrations {
         return cause != null ? new IllegalStateException(message, cause) : new IllegalStateException(message);
     }
 
+    public static boolean isCombatTagged(World world, UUID player) {
+        return backend().isCombatTagged(world, player);
+    }
+
     public static boolean canTargetPlayerWGC(UUID party, UUID targetedPlayer, World world) {
         return backend().canTargetPlayer(party, targetedPlayer, world);
     }
@@ -442,6 +446,7 @@ public final class Integrations {
 }
 
 interface IntegrationBackend {
+    boolean isCombatTagged(World world, UUID player);
     boolean canTargetPlayer(UUID party, UUID targetedPlayer, World world);
     boolean canHarmPlayer(UUID party, UUID targetedPlayer, World world);
     boolean canTargetChunk(UUID party, World world, ChunkCoordIntPair chunkCoords);
@@ -480,6 +485,10 @@ interface IntegrationBackend {
 }
 
 final class NoOpIntegrationBackend implements IntegrationBackend {
+
+    public boolean isCombatTagged(World world, UUID player) {
+        return false;
+    }
 
     public boolean supportsBunkerBusterTerrain() {
         return false;
@@ -636,6 +645,13 @@ final class NoOpIntegrationBackend implements IntegrationBackend {
  * present, keeping the public facade loadable without WGCore at runtime.
  */
 final class WGCoreIntegrationBackend implements IntegrationBackend {
+    private final com.wdg.wgcore.player.service.CombatTagService combatTags =
+            new com.wdg.wgcore.player.service.CombatTagService();
+
+    public boolean isCombatTagged(World world, UUID player) {
+        return combatTags.isCombatTagged(world, player);
+    }
+
     static boolean canAttackSatellite(World world, UUID party, UUID satelliteFaction) {
         MinecraftServer server = MinecraftServer.getServer();
         if (server == null || WGCore.instance == null) return false;
