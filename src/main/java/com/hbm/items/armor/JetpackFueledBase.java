@@ -3,6 +3,8 @@ package com.hbm.items.armor;
 import java.util.List;
 
 import com.hbm.handler.ArmorModHandler;
+import com.hbm.handler.ServoHandler;
+import com.hbm.util.i18n.I18nUtil;
 import com.hbm.inventory.fluid.FluidType;
 
 import api.hbm.fluidmk2.IFillableItem;
@@ -10,6 +12,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.world.World;
 
 public abstract class JetpackFueledBase extends JetpackBase implements IFillableItem {
 
@@ -22,9 +25,18 @@ public abstract class JetpackFueledBase extends JetpackBase implements IFillable
 		this.maxFuel = maxFuel;
 	}
 	
+	// Both worn and installed packs tick here. The NASA suit calls JetpackBreak.fly directly.
+	@Override
+	public final void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
+		if(!ServoHandler.blocksFueledJetpack(player)) tickJetpack(world, player, stack);
+	}
+
+	protected abstract void tickJetpack(World world, EntityPlayer player, ItemStack stack);
+
 	@Override
 	public void addInformation(ItemStack itemstack, EntityPlayer player, List list, boolean bool) {
 		list.add(EnumChatFormatting.LIGHT_PURPLE + fuel.getLocalizedName() + ": " + this.getFuel(itemstack) + "mB / " + this.maxFuel + "mB");
+		list.add(EnumChatFormatting.RED + I18nUtil.format("armor.jetpack.combat"));
 		list.add("");
 		super.addInformation(itemstack, player, list, bool);
 	}

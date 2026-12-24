@@ -34,7 +34,7 @@ public class JetpackBreak extends JetpackFueledBase {
 	}
 
 	@Override
-	public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
+	protected void tickJetpack(World world, EntityPlayer player, ItemStack stack) {
 		if(getFuel(stack) <= 0) return;
 
 		Flight mode = fly(player, CelestialBody.getGravity(player), 1F, false);

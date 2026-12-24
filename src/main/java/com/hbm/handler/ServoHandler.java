@@ -38,6 +38,17 @@ public final class ServoHandler {
 		return previous > now && previous <= now + HOLSTER_MILLIS ? previous : 0L;
 	}
 
+	/** Installed packs can tick before update(), so include the gun held this tick. */
+	public static boolean blocksFueledJetpack(EntityPlayer player) {
+		HbmPlayerProps props = HbmPlayerProps.getData(player);
+		if(player.worldObj.isRemote) return props.fueledJetpackBlocked || holdingGun(player);
+
+		props.fueledJetpackBlocked = deadline(props.servoReadyAtMillis, System.currentTimeMillis(),
+				holdingGun(player), props.holdingFmurGun) != 0L
+				|| Integrations.isCombatTagged(player.worldObj, player.getUniqueID());
+		return props.fueledJetpackBlocked;
+	}
+
 	static double speed(int chest, int legs, boolean tagged, boolean suppressed, int standard, int desh) {
 		int tier = Math.max(chest, legs);
 		if(tier == 0) return 0;

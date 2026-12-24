@@ -75,6 +75,8 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 	public long servoReadyAtMillis;
 	public boolean holdingFmurGun;
 	public int servoHasteLevel;
+	/** Server decision for equipped fuel packs. Independent of the backpack toggle and NASA flight. */
+	public boolean fueledJetpackBlocked;
 
 	/** Maskman timer */
 	public int maskManTimer = 0;
@@ -256,6 +258,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 		buf.writeInt(this.reputation);
 		buf.writeBoolean(this.isOnLadder);
 		buf.writeBoolean(this.enableMagnet);
+		buf.writeBoolean(this.fueledJetpackBlocked);
 	}
 
 	public void deserialize(ByteBuf buf) {
@@ -267,6 +270,7 @@ public class HbmPlayerProps implements IExtendedEntityProperties {
 			this.reputation = buf.readInt();
 			this.isOnLadder = buf.readBoolean();
 			this.enableMagnet = buf.readBoolean();
+			this.fueledJetpackBlocked = buf.isReadable() && buf.readBoolean();
 		}
 	}
 

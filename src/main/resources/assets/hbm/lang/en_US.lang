@@ -148,6 +148,7 @@ armor.cap=Hard damage cap of %s
 armor.damageModifier=Damage modifier of %s against %s
 armor.dash=Grants %s dashes
 armor.electricJetpack=Ion Jetpack
+armor.jetpack.combat=Disabled in combat, while holding an FMUR gun and for 15s after holstering.
 armor.nasa.jetpack=Built-in Builder's Jetpack (uses all four batteries)
 armor.nasa.requirements=Requires a charged NASA suit and a filled PLSS.
 armor.nasa.gravity=Full thrust in zero gravity. Thrust fades to zero at 1g.

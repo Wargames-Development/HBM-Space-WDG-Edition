@@ -31,8 +31,8 @@ public class JetpackVectorized extends JetpackFueledBase {
 		return "hbm:textures/models/JetPackGreen.png";
 	}
 
-	public void onArmorTick(World world, EntityPlayer player, ItemStack stack) {
-
+	@Override
+	protected void tickJetpack(World world, EntityPlayer player, ItemStack stack) {
 		HbmPlayerProps props = HbmPlayerProps.getData(player);
 
 		if(!world.isRemote) {

@@ -1,5 +1,8 @@
 package com.hbm.handler;
 
+import com.hbm.extprop.HbmPlayerProps;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.ai.attributes.RangedAttribute;
@@ -8,6 +11,38 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ServoHandlerTest {
+
+	@Test
+	public void jetpackRestrictionSyncsWithoutChangingTheBackpackToggle() {
+		HbmPlayerProps server = new HbmPlayerProps(null);
+		HbmPlayerProps client = new HbmPlayerProps(null);
+		ByteBuf buf = Unpooled.buffer();
+		try {
+			server.fueledJetpackBlocked = true;
+			server.serialize(buf);
+			client.deserialize(buf);
+			assertTrue(client.fueledJetpackBlocked);
+			assertTrue(client.enableBackpack);
+			assertFalse(buf.isReadable());
+
+			server.fueledJetpackBlocked = false;
+			server.enableBackpack = false;
+			server.serialize(buf.clear());
+			client.deserialize(buf);
+			assertFalse(client.fueledJetpackBlocked);
+			assertFalse(client.enableBackpack);
+
+			// Older servers end the packet after the magnet toggle.
+			client.fueledJetpackBlocked = true;
+			server.serialize(buf.clear());
+			buf.writerIndex(buf.writerIndex() - 1);
+			client.deserialize(buf);
+			assertFalse(client.fueledJetpackBlocked);
+			assertTrue(client.enableMagnet);
+		} finally {
+			buf.release();
+		}
+	}
 
 	@Test
 	public void fullDelayStartsOnHolsterAndRestartsAfterRedraw() {
