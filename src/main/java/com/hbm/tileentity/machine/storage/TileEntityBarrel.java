@@ -18,6 +18,7 @@ import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.fluid.trait.FluidTrait;
 import com.hbm.inventory.fluid.trait.FluidTrait.FluidReleaseType;
 import com.hbm.inventory.gui.GUIBarrel;
+import com.hbm.inventory.recipes.ChemicalPlantRecipes;
 import com.hbm.saveddata.TomSaveData;
 import com.hbm.tileentity.IFluidCopiable;
 import com.hbm.tileentity.IGUIProvider;
@@ -118,7 +119,11 @@ public class TileEntityBarrel extends TileEntityMachineBase implements SimpleCom
 
 			tank.setType(0, 1, slots);
 			tank.loadTank(2, 3, slots);
-			tank.unloadTank(4, 5, slots);
+			if(ChemicalPlantRecipes.INSTANCE.isFuelCan(slots[4])) {
+				if(refillFuelCan()) markDirty();
+			} else {
+				tank.unloadTank(4, 5, slots);
+			}
 
 			if(tank.getFill() > 0) {
 				checkFluidInteraction();
@@ -128,6 +133,19 @@ public class TileEntityBarrel extends TileEntityMachineBase implements SimpleCom
 		}
 	}
 	
+	// Storage tanks only. Do not make every machine's fluid output a fuel-can filler.
+	protected boolean refillFuelCan() {
+		if(slots[5] != null) return false;
+		ItemStack can = slots[4];
+		int cost = ChemicalPlantRecipes.INSTANCE.fuelRefillCost(tank, can);
+		if(cost == 0 || tank.getFill() < cost) return false;
+		tank.setFill(tank.getFill() - cost);
+		can.setItemDamage(0);
+		slots[4] = null;
+		slots[5] = can;
+		return true;
+	}
+
 	public int trackingRange() {
 		return 50;
 	}
@@ -148,6 +166,10 @@ public class TileEntityBarrel extends TileEntityMachineBase implements SimpleCom
 
 	@Override
 	public boolean isItemValidForSlot(int i, ItemStack itemStack) {
+		if(ChemicalPlantRecipes.INSTANCE.isFuelCan(itemStack)) {
+			int cost = ChemicalPlantRecipes.INSTANCE.fuelRefillCost(tank, itemStack);
+			return i == 4 && cost > 0 && cost <= tank.getMaxFill();
+		}
 		ItemStack full = FluidContainerRegistry.getFullContainer(itemStack, tank.getTankType());
 		//if fillable and the fill being possible for this tank size
 		if(i == 4 && full != null && FluidContainerRegistry.getFluidContent(full, tank.getTankType()) <= tank.getMaxFill())

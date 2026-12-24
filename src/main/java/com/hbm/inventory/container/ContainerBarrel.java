@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.recipes.ChemicalPlantRecipes;
 import com.hbm.tileentity.machine.storage.TileEntityBarrel;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -53,10 +54,13 @@ public class ContainerBarrel extends Container {
 			var3 = var5.copy();
 			
             if (par2 <= 5) {
-				if (!this.mergeItemStack(var5, 7, this.inventorySlots.size(), true))
+				if (!this.mergeItemStack(var5, 6, this.inventorySlots.size(), true))
 				{
 					return null;
 				}
+			}
+			else if (ChemicalPlantRecipes.INSTANCE.isFuelCan(var5)) {
+				if (!diFurnace.isItemValidForSlot(4, var5) || !this.mergeItemStack(var5, 4, 5, false)) return null;
 			}
 			else if (!this.mergeItemStack(var5, 0, 6, false))
 			{

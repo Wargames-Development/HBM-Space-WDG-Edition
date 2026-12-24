@@ -13,7 +13,9 @@ import com.hbm.inventory.OreDictManager.DictFrame;
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
 import com.hbm.inventory.RecipesCommon.OreDictStack;
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 import com.hbm.items.ItemEnums.EnumFuelAdditive;
@@ -27,7 +29,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.oredict.OreDictionary;
 
 public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 
@@ -534,63 +535,73 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 				.inputItems(new OreDictStack(ANY_PLASTIC.ingot()), new ComparableStack(Items.string, 4))
 				.outputItems(new ItemStack(Items.leather)));
 
+		// Keep the stock can in the editable template, never inject it into an override.
+		Item can = GameRegistry.findItem("mcheli", "fuel");
+		if(can != null) {
+			register(new GenericRecipe("chem.mcheliFuel").setup(40, 100)
+					.inputItems(new ComparableStack(ModItems.fluid_barrel_empty))
+					.inputFluids(new FluidStack(Fluids.DIESEL, 1_000))
+					.outputItems(new ItemStack(can)));
+		}
+	}
+
+	private Item fuelCan;
+	private final HashMap<FluidType, Integer> fuelCosts = new HashMap<>();
+
+	@Override
+	public void deleteRecipes() {
+		super.deleteRecipes();
+		fuelCosts.clear();
+		fuelCan = null;
 	}
 
 	@Override
 	public void registerPost() {
-		// The server can supply its own Chemical Plant list. Match its cost after recipe sync.
-		Item can = GameRegistry.findItem("mcheli", "fuel");
-		if(can == null || recipeNameMap.containsKey(FuelRefill.ID)) return;
-
-		GenericRecipe filling = findDieselFilling(can);
-		int amount = filling == null ? 1_000 : filling.inputFluid[0].fill;
-		if(filling == null && !modified && !recipeNameMap.containsKey("chem.mcheliFuel")) {
-			register(new GenericRecipe("chem.mcheliFuel").setup(40, 100)
-					.inputItems(new ComparableStack(ModItems.fluid_barrel_empty))
-					.inputFluids(new FluidStack(Fluids.DIESEL, amount))
-					.outputItems(new ItemStack(can)));
-		}
-		FuelRefill refill = new FuelRefill(can, amount);
-		if(filling != null) refill.setup(filling.duration, filling.power);
-		register(refill);
+		indexFuelCosts(GameRegistry.findItem("mcheli", "fuel"));
 	}
 
-	GenericRecipe findDieselFilling(Item can) {
+	// Called after the active pack or synced server recipes have been loaded and filtered.
+	void indexFuelCosts(Item can) {
+		fuelCan = can;
+		fuelCosts.clear();
+		if(can == null) return;
+
 		for(GenericRecipe recipe : recipeOrderedList) {
-			if(recipe.inputFluid == null || recipe.inputFluid.length != 1 || recipe.inputFluid[0].type != Fluids.DIESEL
-					|| recipe.inputFluid[0].fill <= 0 || recipe.outputItem == null || recipe.outputItem.length != 1) continue;
-			ItemStack output = recipe.outputItem[0].getSingle();
-			if(output != null && output.getItem() == can && output.getItemDamage() == 0 && output.stackSize == 1) return recipe;
+			if(!makesFuelCan(recipe) || recipe.isPooled() || recipe.inputFluid == null || recipe.inputFluid.length != 1) continue;
+			if(recipe.outputFluid != null && recipe.outputFluid.length != 0) continue;
+			if(recipe.inputItem != null && recipe.inputItem.length > 0) {
+				AStack input = recipe.inputItem[0];
+				if(recipe.inputItem.length != 1 || input.stacksize != 1) continue;
+				if(input instanceof ComparableStack && ((ComparableStack) input).item == can) continue;
+			}
+			FluidStack fluid = recipe.inputFluid[0];
+			if(fluid.type == null || fluid.type == Fluids.NONE || fluid.fill <= 0 || fluid.pressure != 0) continue;
+			// Match the first full-can recipe in pack order for each fluid.
+			fuelCosts.putIfAbsent(fluid.type, fluid.fill);
 		}
-		return null;
 	}
 
-	public static final class FuelRefill extends GenericRecipe {
-		static final String ID = "chem.mcheliFuelRefill";
+	public boolean isFuelCan(ItemStack stack) {
+		return fuelCan != null && stack != null && stack.getItem() == fuelCan;
+	}
 
-		FuelRefill(Item can, int amount) {
-			super(ID);
-			setupNamed(40, 100);
-			inputItems(new ComparableStack(can, 1, OreDictionary.WILDCARD_VALUE) {
-				@Override public boolean matchesRecipe(ItemStack stack, boolean ignoreSize) {
-					return super.matchesRecipe(stack, ignoreSize) && stack.stackSize == 1
-							&& stack.getItemDamage() > 0 && stack.getItemDamage() <= stack.getMaxDamage();
-				}
+	public boolean makesFuelCan(GenericRecipe recipe) {
+		if(recipe == null || recipe.outputItem == null || recipe.outputItem.length != 1
+				|| !(recipe.outputItem[0] instanceof ChanceOutput)) return false;
+		ChanceOutput output = (ChanceOutput) recipe.outputItem[0];
+		return output.chance == 1F && isFuelCan(output.stack) && output.stack.stackSize == 1
+				&& output.stack.getItemDamage() == 0 && !output.stack.hasTagCompound();
+	}
 
-				@Override public ItemStack toStack() {
-					ItemStack empty = new ItemStack(item);
-					empty.setItemDamage(empty.getMaxDamage());
-					return empty;
-				}
-			});
-			inputFluids(new FluidStack(Fluids.DIESEL, amount));
-			outputItems(new ItemStack(can));
-		}
-
-		public int dieselRequired(ItemStack can) {
-			int capacity = can.getMaxDamage();
-			return (int) (((long) inputFluid[0].fill * can.getItemDamage() + capacity - 1) / capacity);
-		}
+	/** Zero means this can cannot be topped up in this tank. Round up to whole millibuckets. */
+	public int fuelRefillCost(FluidTank tank, ItemStack stack) {
+		if(!isFuelCan(stack) || stack.stackSize != 1 || tank.getPressure() != 0) return 0;
+		Integer fullCost = fuelCosts.get(tank.getTankType());
+		if(fullCost == null) return 0;
+		int missing = stack.getItemDamage();
+		int capacity = stack.getMaxDamage();
+		if(missing <= 0 || missing > capacity) return 0;
+		return (int) (((long) fullCost * missing + capacity - 1) / capacity);
 	}
 
 	public static HashMap getRecipes() {
