@@ -19,7 +19,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentProtection;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.item.EntityTNTPrimed;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
@@ -284,7 +283,7 @@ public class ExplosionNT extends Explosion {
 						double d10 = (double)this.worldObj.getBlockDensity(vec3, entity.boundingBox);
 						double d11 = (1.0D - d4) * d10;
 
-						entity.attackEntityFrom(com.hbm.lib.CombatDamageSource.enrich(setExplosionSource(this), this.exploder, this.ownerParty, this.worldObj), (float)((int)((d11 * d11 + d11) / 2.0D * 8.0D * (double)this.explosionSize + 1.0D)));
+						entity.attackEntityFrom(com.hbm.lib.CombatDamageSource.forBlastTarget(setExplosionSource(this), this.exploder, this.ownerParty, entity), (float)((int)((d11 * d11 + d11) / 2.0D * 8.0D * (double)this.explosionSize + 1.0D)));
 						double d8 = EnchantmentProtection.func_92092_a(entity, d11);
 						entity.motionX += currentX * d8;
 						entity.motionY += currentY * d8;
@@ -458,8 +457,10 @@ public class ExplosionNT extends Explosion {
 		return this.affectedEntities;
 	}
 
+	@Override
 	public EntityLivingBase getExplosivePlacedBy() {
-		return this.exploder == null ? null : (this.exploder instanceof EntityTNTPrimed ? ((EntityTNTPrimed) this.exploder).getTntPlacedBy() : (this.exploder instanceof EntityLivingBase ? (EntityLivingBase) this.exploder : null));
+		EntityLivingBase placer = super.getExplosivePlacedBy();
+		return placer != null || ownerParty == null ? placer : worldObj.func_152378_a(ownerParty);
 	}
 
 	public boolean has(ExAttrib attrib) {

@@ -3,6 +3,7 @@ package com.hbm.lib;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSourceIndirect;
 import net.minecraft.world.World;
@@ -65,8 +66,53 @@ public final class CombatDamageSource extends EntityDamageSourceIndirect {
         if (ignite != null) try { ignite.invoke(null, victim, projectile, seconds); }
         catch (ReflectiveOperationException error) { org.apache.logging.log4j.LogManager.getLogger("WGQOL").warn("Cannot record NTM fire provenance", error); }
     }
+
+    public static DamageSource forBlastTarget(DamageSource original, Entity projectile, UUID ownerId, Entity target) {
+        return forBlastTarget(enrich(original, projectile, ownerId, target.worldObj), target);
+    }
+
+    public static DamageSource forBlastTarget(DamageSource source, Entity target) {
+        if (!(target instanceof EntityPlayer) || !source.isExplosion() || source.getEntity() != target) return source;
+        return new SelfExplosion(source);
+    }
+
+    // EntityPlayerMP treats EntityDamageSource as PvP even when the attacker is the
+    // victim. Retain attribution for Forge and WGCore without treating this as a team hit.
+    private static final class SelfExplosion extends DamageSource {
+        private final DamageSource source;
+        public final net.minecraft.item.ItemStack combatItem;
+
+        SelfExplosion(DamageSource source) {
+            super(source.getDamageType());
+            this.source = source;
+            this.combatItem = source instanceof CombatDamageSource ? ((CombatDamageSource)source).combatItem : null;
+            setExplosion();
+        }
+
+        @Override public Entity getEntity() { return source.getEntity(); }
+        @Override public Entity getSourceOfDamage() { return source.getSourceOfDamage(); }
+        @Override public boolean isProjectile() { return source.isProjectile(); }
+        @Override public boolean isUnblockable() { return source.isUnblockable(); }
+        @Override public boolean isDamageAbsolute() { return source.isDamageAbsolute(); }
+        @Override public boolean canHarmInCreative() { return source.canHarmInCreative(); }
+        @Override public boolean isFireDamage() { return source.isFireDamage(); }
+        @Override public boolean isMagicDamage() { return source.isMagicDamage(); }
+        @Override public float getHungerDamage() { return source.getHungerDamage(); }
+        @Override public boolean isDifficultyScaled() { return source.isDifficultyScaled(); }
+        @Override public net.minecraft.util.IChatComponent func_151519_b(EntityLivingBase victim) {
+            return source.func_151519_b(victim);
+        }
+    }
+
     public static DamageSource enrich(DamageSource original, Entity projectile, UUID ownerId, World world) {
-        if (!cpw.mods.fml.common.Loader.isModLoaded("wgqol")) return original;
+        boolean trackItems = cpw.mods.fml.common.Loader.isModLoaded("wgqol");
+        // Nuclear blasts and shrapnel can have just a saved owner. Team and claim
+        // checks still need that player when the optional stats mod is absent.
+        if (!trackItems) {
+            if (!original.isExplosion() || original.getEntity() != null || ownerId == null || world == null) return original;
+            EntityPlayer placer = world.func_152378_a(ownerId);
+            return placer == null ? original : new CombatDamageSource(original, projectile, placer);
+        }
         com.hbm.entity.missile.EntityMissileBaseNT impact = IMPACT.get();
         if (projectile == null && impact != null && java.util.Objects.equals(ownerId, impact.getOwner())) projectile = impact;
         Entity owner = original.getEntity();

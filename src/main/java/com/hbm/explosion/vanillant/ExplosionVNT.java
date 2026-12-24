@@ -19,6 +19,7 @@ import com.hbm.explosion.vanillant.standard.ExplosionEffectStandard;
 import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.ChunkPosition;
@@ -69,6 +70,14 @@ public class ExplosionVNT {
 		this.ownerParty = ownerParty;
 
 		this.compat = new Explosion(world, exploder, x, y, z, size) {
+
+			@Override
+			public EntityLivingBase getExplosivePlacedBy() {
+				EntityLivingBase placer = super.getExplosivePlacedBy();
+				UUID owner = ExplosionVNT.this.ownerParty;
+				// Placed charges have a saved owner but no exploder for Forge to inspect.
+				return placer != null || owner == null ? placer : ExplosionVNT.this.world.func_152378_a(owner);
+			}
 
 			@Override
 			public Map func_77277_b() {

@@ -174,7 +174,7 @@ public class EntityProcessorCross implements IEntityProcessor {
 	}
 
 	public void attackEntity(Entity entity, ExplosionVNT source, float amount) {
-		entity.attackEntityFrom(com.hbm.lib.CombatDamageSource.enrich(setExplosionSource(source.compat), source.exploder, source.getOwnerParty(), entity.worldObj), amount);
+		entity.attackEntityFrom(com.hbm.lib.CombatDamageSource.forBlastTarget(setExplosionSource(source.compat), source.exploder, source.getOwnerParty(), entity), amount);
 	}
 
 	public float calculateDamage(double distanceScaled, double density, double knockback, float size) {

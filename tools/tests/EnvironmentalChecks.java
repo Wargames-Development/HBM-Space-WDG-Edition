@@ -2,6 +2,10 @@ import java.lang.reflect.Field;
 import java.util.*;
 import com.hbm.entity.particle.*;
 import com.hbm.explosion.ExplosionChaos;
+import com.hbm.explosion.ExplosionNT;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.EntityProcessorStandard;
+import com.hbm.lib.CombatDamageSource;
 import com.hbm.render.util.RenderAccessoryUtility;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
@@ -32,6 +36,10 @@ public class EnvironmentalChecks {
     }
     public static class TestWorld extends World {
         Block terrain;
+        Player placer;
+        @Override public net.minecraft.entity.player.EntityPlayer func_152378_a(UUID id) {
+            return placer != null && placer.id.equals(id) ? placer : null;
+        }
         public int getBlockMetadata(int x,int y,int z) { return 0; }
         public void markTileEntityChunkModified(int x,int y,int z,net.minecraft.tileentity.TileEntity tile) { }
         public void func_147453_f(int x,int y,int z,Block block) { }
@@ -84,11 +92,37 @@ public class EnvironmentalChecks {
         rand.set(p, new Random() { public int nextInt(int bound) { return poison ? 0 : bound-1; } });
         return p;
     }
+    static void checkBlastOwnership() throws Exception {
+        TestWorld world = world(false);
+        Player owner = (Player)unsafe.allocateInstance(Player.class);
+        Player teammate = (Player)unsafe.allocateInstance(Player.class);
+        world.placer = owner;
+        owner.id = UUID.randomUUID();
+        Explosion charge = new ExplosionVNT(world, 0, 64, 0, 15F, owner.id).compat;
+        Explosion legacy = new ExplosionNT(world, null, 0, 64, 0, 15F, owner.id);
+        for(Explosion blast : new Explosion[] {charge, legacy}) {
+            check(blast.exploder == null && blast.getExplosivePlacedBy() == owner, "Forge sees the saved placer");
+            DamageSource source = EntityProcessorStandard.setExplosionSource(blast);
+            DamageSource self = CombatDamageSource.forBlastTarget(source, owner);
+            check(!(self instanceof EntityDamageSource) && self.isExplosion(), "own blast avoids the PvP gate");
+            check(self.getEntity() == owner && self.getDamageType().equals(source.getDamageType()), "owner and damage type survive");
+            check(CombatDamageSource.forBlastTarget(source, teammate) == source && source instanceof EntityDamageSource,
+                    "other players still use the PvP gate");
+        }
+        DamageSource melee = DamageSource.causePlayerDamage(owner);
+        check(CombatDamageSource.forBlastTarget(melee, owner) == melee, "non-explosion damage stays unchanged");
+        check(new ExplosionVNT(world, 0, 64, 0, 1F, owner.id, teammate).compat.getExplosivePlacedBy() == teammate,
+                "an explicit vanilla placer takes precedence");
+        world.placer = null;
+        check(charge.getExplosivePlacedBy() == null && legacy.getExplosivePlacedBy() == null, "no stale owner after logout");
+    }
+
     public static void main(String[] args) throws Exception {
         Field f = Unsafe.class.getDeclaredField("theUnsafe"); f.setAccessible(true); unsafe = (Unsafe)f.get(null);
         // Supply only the terrain identities needed here; full Forge bootstrap needs a game launcher.
         setBlock("grass", new TestBlock(net.minecraft.block.material.Material.grass));
         setBlock("dirt", new TestBlock(net.minecraft.block.material.Material.ground));
+        checkBlastOwnership();
         TestWorld client = world(true);
         EntityOrangeFX orange = particle(EntityOrangeFX.class, client, true);
         orange.onUpdate();

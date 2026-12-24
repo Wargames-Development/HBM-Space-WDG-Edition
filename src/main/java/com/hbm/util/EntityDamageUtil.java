@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.ModItems;
+import com.hbm.lib.CombatDamageSource;
 
 import com.hbm.config.ServerConfig;
 
@@ -71,22 +72,24 @@ public class EntityDamageUtil {
 
 	/** New and improved entity damage calc - only use this one */
 	public static boolean attackEntityFromNT(EntityLivingBase living, DamageSource source, float amount, boolean ignoreIFrame, boolean allowSpecialCancel, double knockbackMultiplier, float pierceDT, float pierce) {
+		boolean useVanilla = ServerConfig.DAMAGE_COMPATIBILITY_MODE.get();
 		if(living instanceof EntityPlayerMP && source.getEntity() instanceof EntityPlayer) {
-			EntityPlayerMP playerMP = (EntityPlayerMP) living;
+			EntityPlayerMP player = (EntityPlayerMP) living;
 			EntityPlayer attacker = (EntityPlayer) source.getEntity();
-			if(!playerMP.canAttackPlayer(attacker)) return false; //handles wack-ass no PVP rule as well as scoreboard friendly fire
+			if(player == attacker && source.isExplosion()) {
+				// Use the normal player damage path so spawn protection and Forge still apply.
+				source = CombatDamageSource.forBlastTarget(source, player);
+				useVanilla = true;
+			} else if(!player.canAttackPlayer(attacker)) return false;
 		}
 		DamageResistanceHandler.setup(pierceDT, pierce);
-		boolean ret = attackEntityFromNTInternal(living, source, amount, ignoreIFrame, allowSpecialCancel, knockbackMultiplier);
-		DamageResistanceHandler.reset();
-		return ret;
-	}
-
-	private static boolean attackEntityFromNTInternal(EntityLivingBase living, DamageSource source, float amount, boolean ignoreIFrame, boolean allowSpecialCancel, double knockbackMultiplier) {
-		boolean superCompatibility = ServerConfig.DAMAGE_COMPATIBILITY_MODE.get();
-		return superCompatibility
-				? attackEntitySuperCompatibility(living, source, amount, ignoreIFrame, allowSpecialCancel, knockbackMultiplier)
-				: attackEntitySEDNAPatch(living, source, amount, ignoreIFrame, allowSpecialCancel, knockbackMultiplier);
+		try {
+			return useVanilla
+					? attackEntitySuperCompatibility(living, source, amount, ignoreIFrame, allowSpecialCancel, knockbackMultiplier)
+					: attackEntitySEDNAPatch(living, source, amount, ignoreIFrame, allowSpecialCancel, knockbackMultiplier);
+		} finally {
+			DamageResistanceHandler.reset();
+		}
 	}
 
 	/**
@@ -98,8 +101,8 @@ public class EntityDamageUtil {
 		if(ignoreIFrame) { living.lastDamage = 0F; living.hurtResistantTime = 0; }
 		//cache last velocity
 		double motionX = living.motionX;
-		double motionY = living.motionX;
-		double motionZ = living.motionX;
+		double motionY = living.motionY;
+		double motionZ = living.motionZ;
 		//bam!
 		boolean ret = living.attackEntityFrom(source, amount);
 		//restore last velocity
