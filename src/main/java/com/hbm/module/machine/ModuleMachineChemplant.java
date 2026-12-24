@@ -2,6 +2,8 @@ package com.hbm.module.machine;
 
 import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.recipes.ChemicalPlantRecipes;
+import com.hbm.inventory.recipes.ChemicalPlantRecipes.FuelRefill;
+import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipes;
 
 import api.hbm.energymk2.IEnergyHandlerMK2;
@@ -26,6 +28,39 @@ public class ModuleMachineChemplant extends ModuleMachineBase {
 	@Override
 	public GenericRecipes getRecipeSet() {
 		return ChemicalPlantRecipes.INSTANCE;
+	}
+
+	@Override
+	protected boolean hasInput(GenericRecipe recipe) {
+		if(!(recipe instanceof FuelRefill)) return super.hasInput(recipe);
+		ItemStack can = slots[inputSlots[0]];
+		return recipe.inputItem[0].matchesRecipe(can, false)
+				&& inputTanks[0].getTankType() == recipe.inputFluid[0].type
+				&& inputTanks[0].getFill() >= ((FuelRefill) recipe).dieselRequired(can);
+	}
+
+	@Override
+	protected void consumeInput(GenericRecipe recipe) {
+		if(!(recipe instanceof FuelRefill)) {
+			super.consumeInput(recipe);
+			return;
+		}
+		FluidTank tank = inputTanks[0];
+		tank.setFill(tank.getFill() - ((FuelRefill) recipe).dieselRequired(slots[inputSlots[0]]));
+	}
+
+	@Override
+	protected void produceItem(GenericRecipe recipe) {
+		if(!(recipe instanceof FuelRefill)) {
+			super.produceItem(recipe);
+			return;
+		}
+		// Move the original can so a refill retains its name and other item tags.
+		ItemStack can = slots[inputSlots[0]];
+		slots[inputSlots[0]] = null;
+		can.setItemDamage(0);
+		slots[outputSlots[0]] = can;
+		markDirty = true;
 	}
 
 	public ModuleMachineChemplant itemInput(int a, int b, int c) { inputSlots[0] = a; inputSlots[1] = b; inputSlots[2] = c; return this; }

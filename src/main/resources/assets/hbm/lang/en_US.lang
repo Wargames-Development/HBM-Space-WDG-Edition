@@ -645,6 +645,7 @@ cannery.schottky.8=Note that virtual particles will never use the same Diode exi
 cannery.schottky.9=Your Schottky Particle Diode should be properly enclosed, with free paths for each intersection exit
 
 chem.hydrogen=Hydrogen
+chem.mcheliFuelRefill=Refill MCHR Fuel Can (Diesel)
 chem.hydrogencoke=Hydrogen from Coke
 chem.oxygen=Oxygen
 chem.xenon=Xenon Gas

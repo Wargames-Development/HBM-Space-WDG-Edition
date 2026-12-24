@@ -22,9 +22,12 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.items.machine.ItemBatteryPack.EnumBatteryPack;
 
+import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
 
 public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 
@@ -531,6 +534,63 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 				.inputItems(new OreDictStack(ANY_PLASTIC.ingot()), new ComparableStack(Items.string, 4))
 				.outputItems(new ItemStack(Items.leather)));
 
+	}
+
+	@Override
+	public void registerPost() {
+		// The server can supply its own Chemical Plant list. Match its cost after recipe sync.
+		Item can = GameRegistry.findItem("mcheli", "fuel");
+		if(can == null || recipeNameMap.containsKey(FuelRefill.ID)) return;
+
+		GenericRecipe filling = findDieselFilling(can);
+		int amount = filling == null ? 1_000 : filling.inputFluid[0].fill;
+		if(filling == null && !modified && !recipeNameMap.containsKey("chem.mcheliFuel")) {
+			register(new GenericRecipe("chem.mcheliFuel").setup(40, 100)
+					.inputItems(new ComparableStack(ModItems.fluid_barrel_empty))
+					.inputFluids(new FluidStack(Fluids.DIESEL, amount))
+					.outputItems(new ItemStack(can)));
+		}
+		FuelRefill refill = new FuelRefill(can, amount);
+		if(filling != null) refill.setup(filling.duration, filling.power);
+		register(refill);
+	}
+
+	GenericRecipe findDieselFilling(Item can) {
+		for(GenericRecipe recipe : recipeOrderedList) {
+			if(recipe.inputFluid == null || recipe.inputFluid.length != 1 || recipe.inputFluid[0].type != Fluids.DIESEL
+					|| recipe.inputFluid[0].fill <= 0 || recipe.outputItem == null || recipe.outputItem.length != 1) continue;
+			ItemStack output = recipe.outputItem[0].getSingle();
+			if(output != null && output.getItem() == can && output.getItemDamage() == 0 && output.stackSize == 1) return recipe;
+		}
+		return null;
+	}
+
+	public static final class FuelRefill extends GenericRecipe {
+		static final String ID = "chem.mcheliFuelRefill";
+
+		FuelRefill(Item can, int amount) {
+			super(ID);
+			setupNamed(40, 100);
+			inputItems(new ComparableStack(can, 1, OreDictionary.WILDCARD_VALUE) {
+				@Override public boolean matchesRecipe(ItemStack stack, boolean ignoreSize) {
+					return super.matchesRecipe(stack, ignoreSize) && stack.stackSize == 1
+							&& stack.getItemDamage() > 0 && stack.getItemDamage() <= stack.getMaxDamage();
+				}
+
+				@Override public ItemStack toStack() {
+					ItemStack empty = new ItemStack(item);
+					empty.setItemDamage(empty.getMaxDamage());
+					return empty;
+				}
+			});
+			inputFluids(new FluidStack(Fluids.DIESEL, amount));
+			outputItems(new ItemStack(can));
+		}
+
+		public int dieselRequired(ItemStack can) {
+			int capacity = can.getMaxDamage();
+			return (int) (((long) inputFluid[0].fill * can.getItemDamage() + capacity - 1) / capacity);
+		}
 	}
 
 	public static HashMap getRecipes() {
